@@ -463,31 +463,115 @@ a.o-card:hover{filter:brightness(.98)}
   .htbl th{white-space:nowrap;width:1%}
   .backbtn{display:none}
   .navgroup{font-family:var(--mono);font-size:10px;color:var(--ink-3);padding:14px 10px 4px;border-top:1px solid var(--stone);margin-top:10px}
-  /* ---- model scores ---- */
-  .sc-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 12px}
-  .sc-bar button{background:var(--paper);border:1px solid var(--stone-2);border-radius:var(--r-sm);padding:4px 12px;font-size:13px;cursor:pointer;color:var(--ink-2)}
-  .sc-bar button.on{color:var(--ground);background:var(--accent-mark);border-color:var(--accent-mark)}
-  .sc-bar label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center;margin-left:auto;cursor:pointer}
-  .sc .tbl{margin:0 0 8px}
-  .sc table{border-collapse:separate;border-spacing:2px;font-size:13px;min-width:0}
-  .sc th,.sc td{border:0;padding:6px 5px;text-align:center;white-space:nowrap}
-  .sc th{font-family:var(--mono);font-size:10px;color:var(--ink-2);cursor:pointer;vertical-align:bottom;white-space:normal;min-width:48px;line-height:1.25}
+  /* ---- model scores (3 Dec 2026): a leaderboard in four parts. Leader
+     cards (top five, or every model), a table to tick models and compare them
+     side by side, a trade-off scatter of overall against any other score, and
+     a top-five board for each remaining test. Bars and dots are grey for
+     models with no route to us and moss for ones we could use. ---- */
+  .sc{margin:var(--s2) 0 var(--s6)}
+  .sc-bar{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center;margin:0 0 var(--s4)}
+  .sc-bar > label{font-size:var(--t-sm);color:var(--ink-2);display:flex;gap:var(--s2);align-items:center;cursor:pointer;min-height:34px}
+  .sc-legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-size:var(--t-xs);color:var(--ink-2)}
+  .sc-legend span{display:inline-flex;align-items:center}
+  .cu{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-3);flex:none;margin-right:var(--s2);vertical-align:-1px}
+  .cu.can{background:var(--accent-mark);box-shadow:none}
+  .cu.inuse{background:var(--accent-mark);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--accent-mark)}
+  .sc-sub{font-size:var(--t-xs);color:var(--ink-3);margin:var(--s1) 0 var(--s3);line-height:1.45}
+  .sc-foot{font-size:var(--t-xs);color:var(--ink-3);margin:var(--s2) 0 0}
+  .sc-h{font-family:var(--serif);font-weight:500;font-size:1.6rem;line-height:1.1;margin:var(--s7) 0 var(--s3)}
+  .sc-btn{background:none;border:0;box-shadow:inset 0 0 0 1px var(--ink-3);border-radius:var(--r-sm);min-height:32px;padding:0 var(--s3);font-family:var(--type);font-size:var(--t-sm);color:var(--ink);cursor:pointer}
+  .sc-btn:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+  /* leader cards */
+  .sc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));grid-auto-flow:dense;gap:var(--s3)}
+  .sc-card{background:var(--paper);border-radius:var(--r-lg);padding:var(--s4) var(--s4) var(--s3);min-width:0}
+  .sc-card.open{grid-column:1/-1}
+  .sc-card-h{display:flex;align-items:center;gap:var(--s2)}
+  .sc-card h3,.sc-board h3{font-family:var(--serif);font-weight:500;font-size:1.3rem;line-height:1.15;margin:0}
+  .sc-x{margin-left:auto;background:none;border:0;border-radius:var(--r-sm);width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2);font-size:20px;flex:none}
+  .sc-x:hover{background:var(--stone);color:var(--ink)}
+  .vb{display:flex;align-items:stretch}
+  .sc-card.open .vb{overflow-x:auto;padding-bottom:var(--s1)}
+  .vb-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .sc-card.open .vb-col{min-width:50px}
+  .vb-plot{position:relative;height:150px;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--stone) calc(25% - 1px) 25%)}
+  .vb-zero{position:absolute;left:0;right:0;height:1px;background:var(--stone-2)}
+  .vb-bar{position:absolute;left:50%;width:min(56%,34px);transform:translateX(-50%);background:var(--ink-3);border-radius:4px 4px 0 0}
+  .vb-bar.neg{border-radius:0 0 4px 4px}
+  .vb-col.can .vb-bar{background:var(--accent-mark)}
+  .vb-val{position:absolute;left:0;right:0;text-align:center;font-family:var(--mono);font-size:var(--t-xs);color:var(--ink);line-height:1;padding-bottom:4px}
+  .vb-val.neg{transform:translateY(100%);padding:4px 0 0}
+  .vb-nm{font-size:11px;line-height:1.25;color:var(--ink-2);text-align:center;padding:var(--s2) 2px 0;overflow-wrap:break-word;hyphens:auto}
+  .vb-col.can .vb-nm{color:var(--ink)}
+  /* compare table */
+  .sc-pick{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);background:var(--paper);border-radius:var(--r-md);padding:var(--s3) var(--s4);font-size:var(--t-sm);color:var(--ink-2);margin:0 0 var(--s2)}
+  .sc-pick strong{color:var(--ink)}
+  .sc-pick .sc-btn{margin-left:auto}
+  .sc .tbl{background:var(--paper);border-radius:var(--r-md);margin:0 0 var(--s2)}
+  .sc table{border-collapse:collapse;font-size:var(--t-sm);min-width:0;width:100%}
+  .sc th,.sc td{border:0;border-bottom:1px solid var(--stone);padding:var(--s2) var(--s3);text-align:right;white-space:nowrap;vertical-align:middle}
+  .sc tbody tr:last-child td{border-bottom:0}
+  .sc th{font-family:var(--type);font-size:var(--t-xs);font-weight:700;color:var(--ink);vertical-align:bottom;line-height:1.3}
+  .sc th[data-ssort]{cursor:pointer}
+  .sc th[data-ssort]:hover{color:var(--accent-deep)}
+  .sc th .dir{display:block;font-weight:400;color:var(--ink-3)}
   .sc th.on{color:var(--accent-deep)}
-  .sc th.m,.sc td.m{text-align:left;position:sticky;left:0;background:var(--ground);z-index:1;min-width:132px}
+  .sc .ck{position:sticky;left:0;background:var(--paper);z-index:1;width:40px;min-width:40px;padding-right:0;text-align:left}
+  .sc .ck input{width:18px;height:18px;margin:0;vertical-align:middle;cursor:pointer}
+  .sc th.m,.sc td.m{text-align:left;position:sticky;left:40px;background:var(--paper);z-index:1;min-width:150px}
+  .sc-cmp th.m,.sc-cmp td.m{left:0}
+  .sc-cmp th .lab{display:block;font-weight:400;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
   .sc td.m .lab{display:block;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
-  .sc td.v{font-family:var(--mono);border-radius:5px;background:color-mix(in srgb,var(--moss) var(--h),transparent)}
-  .sc td.v.best{box-shadow:inset 0 0 0 1.5px var(--accent-mark);font-weight:600}
-  .sc td.v.na{color:var(--ink-3);background:none}
-  .sc tr.ours td.m{box-shadow:inset 3px 0 0 var(--ok)}
+  .sc td.v{font-family:var(--mono)}
+  .sc td.best{font-weight:700;color:var(--accent-deep)}
+  .sc td.na{color:var(--ink-3)}
+  .sc tr.pick td{background:var(--accent-tint)}
+  .sc td .ph-trophy{color:var(--accent-mark);font-size:15px;vertical-align:-2px;margin-left:2px}
+  .sc-no{font-size:var(--t-xs);color:var(--ink-3)}
+  /* trade-off scatter */
+  .sc-h2row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin:var(--s7) 0 var(--s3)}
+  .sc-h2row .sc-h{margin:0}
+  .sc-sel{font-size:var(--t-sm);color:var(--ink-2);display:flex;gap:var(--s2);align-items:center;margin-left:auto}
+  .sc-sel select{font:inherit;color:var(--ink);background:var(--stone);border:0;border-radius:var(--r-sm);min-height:36px;padding:0 var(--s3);cursor:pointer}
+  .sc-trade{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:var(--s4);background:var(--paper);border-radius:var(--r-lg);padding:var(--s4)}
+  .sc-plot{position:relative;min-width:0}
+  .sc-plot svg{display:block;width:100%;height:auto;overflow:visible}
+  .sc-plot .empty{padding:var(--s7) 0}
+  .sc-list{max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:1px;font-size:var(--t-sm)}
+  .sc-list label{display:flex;gap:var(--s2);align-items:center;min-height:30px;padding:0 var(--s2);border-radius:var(--r-sm);cursor:pointer;color:var(--ink-2);line-height:1.2}
+  .sc-list label:hover{background:var(--stone);color:var(--ink)}
+  .sc-list label[hidden]{display:none}
+  .sc-list label.all{font-weight:700;color:var(--ink)}
+  .sc-list input[type=checkbox]{flex:none;margin:0}
+  .sc-find{background:var(--stone);border:0;border-radius:var(--r-sm);min-height:36px;padding:0 var(--s3);font:inherit;color:var(--ink);margin-bottom:var(--s2);position:sticky;top:0;z-index:1}
+  .sc-find:focus{outline:none;background:var(--ground);box-shadow:inset 0 0 0 1.5px var(--accent-mark)}
+  .sc-plot .tg{stroke:var(--stone);stroke-width:1}
+  .sc-plot .tz{stroke:var(--stone-2);stroke-width:1}
+  .sc-plot .tq{fill:var(--accent-tint)}
+  .sc-plot .tql{fill:var(--accent-deep);font-family:var(--type);font-size:12px}
+  .sc-plot .tl{fill:var(--ink-3);font-family:var(--mono);font-size:11px}
+  .sc-plot .tt{fill:var(--ink-2);font-family:var(--type);font-size:12px}
+  .sc-plot .dn{fill:var(--paper);stroke:var(--ink-3);stroke-width:2}
+  .sc-plot .dc{fill:var(--accent-mark);stroke:var(--paper);stroke-width:2}
+  .sc-plot .dr{fill:none;stroke:var(--accent-mark);stroke-width:1.5}
+  .sc-plot .dl{fill:var(--ink-2);font-family:var(--type);font-size:12px}
+  .sc-plot .dl.can{fill:var(--ink)}
+  .sc-plot .dl.inuse{font-weight:700}
+  .sc-plot .hit{fill:transparent;cursor:pointer}
+  .sc-plot .hit:focus{outline:none}
+  .sc-plot .hot{stroke:var(--ink);stroke-width:2}
+  .sc-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);border-radius:var(--r-sm);padding:var(--s2) var(--s3);font-size:var(--t-xs);line-height:1.45;white-space:nowrap;z-index:5;display:none}
+  .sc-tip strong{display:block;font-weight:700}
+  .sc-tip span{display:block}
+  /* leaderboards by test */
+  .sc-boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3)}
+  .sc-board{background:var(--paper);border-radius:var(--r-lg);padding:var(--s4)}
+  .sc-board table{font-size:var(--t-sm)}
+  .sc-board th,.sc-board td{text-align:left;padding:var(--s1) var(--s2);white-space:normal}
+  .sc-board th:first-child,.sc-board td:first-child{width:44px;padding-left:0}
+  .sc-board .n{text-align:right;font-family:var(--mono);white-space:nowrap;padding-right:0}
+  .sc-board td.nm{display:flex;align-items:center}
   .route{display:inline-block;font-family:var(--mono);font-size:10px;border-radius:var(--r-sm);padding:0 6px;margin-top:2px;border:1px solid currentColor}
   .route.inuse{color:var(--ok-text)} .route.possible{color:var(--accent-deep)} .route.selfhost{color:color-mix(in oklab, var(--sea), var(--ink) 45%)} .route.eu{color:color-mix(in oklab, var(--heather), var(--ink) 45%)}
-  .bars{display:grid;grid-template-columns:minmax(120px,170px) 1fr auto;gap:5px 10px;align-items:center;font-size:14px;margin:6px 0 10px}
-  .bars .track{height:16px;background:var(--paper);border-radius:4px;overflow:hidden}
-  .bars .fill{height:100%;background:var(--moss);border-radius:4px}
-  .bars .ours .fill{background:var(--ok)}
-  .bars .val{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;min-width:42px}
-  .bars .nm.ours{color:var(--ok-text)}
-  .sc-key{font-size:13px;color:var(--ink-3);margin:0 0 6px}
   .body pre{background:var(--paper);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:12px}
   /* ---- page tools (Download PDF) and editable tables ---- */
   .tools{float:right;display:flex;gap:6px;margin:2px 0 8px 12px}
@@ -586,18 +670,10 @@ a.o-card:hover{filter:brightness(.98)}
   .body th{font-family:var(--type);font-size:var(--t-sm);font-weight:700}
   .cloud{border:0;background:var(--accent-tint);color:var(--ink-2);border-radius:var(--r-xs);padding:0 var(--s1);font-size:var(--t-xs);letter-spacing:0}
   .hbar{font-size:var(--t-xs)}
-  .sc-bar button,.tools button,.rg-bar button,.rg-bar label,.rgform button{background:none;border:0;box-shadow:inset 0 0 0 1px var(--ink-3);border-radius:var(--r-sm);min-height:34px;padding:0 var(--s3);font-family:var(--type);font-size:var(--t-sm);color:var(--ink);display:inline-flex;align-items:center}
-  .sc-bar button:hover,.tools button:hover,.rg-bar button:hover,.rg-bar label:hover,.rgform button:hover{box-shadow:inset 0 0 0 1px var(--ink);border-color:transparent;color:var(--ink)}
-  .sc-bar button.on{background:var(--accent-tint);color:var(--accent-deep);box-shadow:none}
-  .sc th{font-family:var(--type);font-size:var(--t-xs);font-weight:700}
-  .sc th.on{color:var(--accent-deep)}
-  .sc td.v{background:color-mix(in oklab,var(--accent) var(--h),transparent)}
+  .tools button,.rg-bar button,.rg-bar label,.rgform button{background:none;border:0;box-shadow:inset 0 0 0 1px var(--ink-3);border-radius:var(--r-sm);min-height:34px;padding:0 var(--s3);font-family:var(--type);font-size:var(--t-sm);color:var(--ink);display:inline-flex;align-items:center}
+  .tools button:hover,.rg-bar button:hover,.rg-bar label:hover,.rgform button:hover{box-shadow:inset 0 0 0 1px var(--ink);border-color:transparent;color:var(--ink)}
   .route{border:0;background:var(--stone);color:var(--ink-2);border-radius:var(--r-xs);padding:0 var(--s1)}
   .route.inuse{background:var(--ok-tint);color:var(--ink)} .route.possible{background:var(--warn-tint);color:var(--ink)} .route.selfhost,.route.eu{background:var(--stone);color:var(--ink-2)}
-  .bars .track{background:var(--stone)}
-  .bars .fill{background:var(--ink-3)}
-  .bars .ours .fill{background:var(--accent-mark)}
-  .bars .nm.ours{color:var(--accent-deep);font-weight:700}
   .body pre{background:var(--stone);border-radius:var(--r-sm)}
   .rg-view{border:0;background:var(--stone);border-radius:var(--r-sm);padding:2px}
   .rg-view button{border-radius:var(--r-xs);min-height:30px;font-family:var(--type);font-size:var(--t-sm)}
@@ -641,7 +717,9 @@ a.o-card:hover{filter:brightness(.98)}
     .sec{white-space:nowrap;width:auto;padding:7px 10px}
     .sec .n{display:none}
     .navgroup{border-top:0;border-left:1px solid var(--stone-2);margin:0 0 0 6px;padding:9px 4px 0 12px;white-space:nowrap}
-    .bars{grid-template-columns:minmax(90px,120px) 1fr auto}
+    .sc-trade{grid-template-columns:1fr;padding:var(--s3)}
+    .sc-list{max-height:240px}
+    .sc-sel{margin-left:0}
     .navfoot{display:none}
     main{grid-template-columns:1fr}
     .list{height:auto;position:static;border-right:0;padding:14px 16px}
@@ -666,7 +744,7 @@ a.o-card:hover{filter:brightness(.98)}
     :root{--ground:#fff;--paper:#F6F5F2;--stone:#E1DFD8;--stone-2:#CAC4BE;--ink:#2B2B28;--ink-2:#55544F;--ink-3:#7E7C75;--accent:#4C6A3A}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     html,body{background:#fff;color:var(--ink);font-size:11pt}
-    nav,.list,.backbtn,.tools,.chips,.copy,.sc-bar,.rg-bar,.rgform,.rg-top,.totop{display:none!important}
+    nav,.list,.backbtn,.tools,.chips,.copy,.sc-bar > label,.sc-x,.sc-sel,.sc-list,.sc-pick .sc-btn,.sc .ck,.rg-bar,.rgform,.rg-top,.totop{display:none!important}
     .rg .tbl{max-height:none;overflow:visible;border:0}
     .rg thead th{position:static}
     .rg-cards{display:block}
@@ -680,6 +758,8 @@ a.o-card:hover{filter:brightness(.98)}
     .detail.wide .body{max-width:none}
     .tbl{overflow:visible}
     .body table,.sc table,.rg table{min-width:0!important;width:100%}
+    .sc-trade{display:block}
+    .sc-card,.sc-board,.sc-trade{break-inside:avoid}
     .sc th.m,.sc td.m,.rg th:first-child,.rg td:first-child{position:static}
     .rg table{font-size:7.5pt;table-layout:fixed}
     .rg th,.rg td{padding:4px 5px}
@@ -891,11 +971,14 @@ const SCORE_COLS = [
   { k: 'accuracy', label: 'Accuracy',       tip: 'AA-Omniscience: right minus wrong, −100 to 100' },
   { k: 'science',  label: 'Science',        tip: 'GPQA Diamond, %' },
   { k: 'arena',    label: 'People’s pick',  tip: 'LMArena text rating (blind votes)' },
-  { k: 'price',    label: '$ per M tokens', tip: 'Blended price, lower is better', low: true },
+  { k: 'price',    label: '$ per M tokens', tip: 'Blended $ per million tokens', low: true },
   { k: 'speed',    label: 'Speed',          tip: 'Output tokens per second' },
 ];
 const ROUTES = { inuse: 'In use', possible: 'Possible', selfhost: 'Self-host', eu: 'EU lab' };
-let scoreView = { mode: 'grid', sort: 'overall', metric: 'overall', usable: false };
+// The four scores that get a leader card; every other one gets a board.
+const HEADLINE = ['overall', 'accuracy', 'speed', 'price'];
+let scoreView = { sort: 'overall', usable: false, open: null, picked: [], x: 'price', hidden: [], find: '' };
+let scoreRows = null; // the open note's rows, so the leaderboard can redraw alone
 
 const HEALTH = '__health';
 // <owner>
@@ -1060,58 +1143,251 @@ function extractScores(content) {
   return { rows: Array.isArray(rows) ? rows : null, rest: content.replace(m[0], '') };
 }
 
+// The leaderboard (3 Dec 2026), drawn from the note's rows:
+//   1. a card for each HEADLINE score: the top five as bars (the arrows button
+//      opens every model);
+//   2. a table of every model and score; tick models to compare them side by side;
+//   3. a trade-off scatter: overall against any other score, with the
+//      better-on-both corner shaded and a list to hide models (drawTradeoff,
+//      run after the page is in place because it needs the plot's width);
+//   4. a top-five board for every other test.
+// "Only models we could use" filters all four.
+const isNum = (v) => typeof v === 'number' && isFinite(v);
+const canUse = (r) => !!ROUTES[r.route];
+const scoreCol = (k) => SCORE_COLS.find(c => c.k === k);
+const scoreFmt = (c, v) => !isNum(v) ? '–' : c.k === 'price' ? '$' + (v < 1 ? v.toFixed(2) : v.toFixed(v % 1 ? 2 : 0)) : String(v);
+const scoreBy = (k) => (a, b) => {
+  const c = scoreCol(k), av = a[k], bv = b[k];
+  if (!isNum(av)) return isNum(bv) ? 1 : 0; if (!isNum(bv)) return -1;
+  return c.low ? av - bv : bv - av;
+};
+const lcFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+const betterWord = (c) => c.low ? 'lower is better' : 'higher is better';
+const scoreShown = (all) => scoreView.usable ? all.filter(canUse) : all.slice();
+const useDot = (r) => '<span class="cu' + (r.route === 'inuse' ? ' inuse' : canUse(r) ? ' can' : '') + '" title="' + esc(ROUTES[r.route] || 'No route to us') + '"></span>';
+
 function scoresHtml(all) {
-  const rows = scoreView.usable ? all.filter(r => r.route && r.route !== 'none') : all.slice();
-  const col = (k) => SCORE_COLS.find(c => c.k === k);
-  const range = {};
-  for (const c of SCORE_COLS) {
-    const vs = all.map(r => r[c.k]).filter(v => typeof v === 'number');
-    range[c.k] = vs.length ? [Math.min(...vs), Math.max(...vs)] : [0, 1];
-  }
-  // 0 = worst in the column, 1 = best (price inverted).
-  const rel = (c, v) => { const [lo, hi] = range[c.k]; const t = hi === lo ? 1 : (v - lo) / (hi - lo); return c.low ? 1 - t : t; };
-  const fmt = (c, v) => typeof v !== 'number' ? '–' : c.k === 'price' ? '$' + (v < 1 ? v.toFixed(2) : v.toFixed(v % 1 ? 2 : 0)) : String(v);
-  const byKey = (k) => (a, b) => {
-    const c = col(k), av = a[k], bv = b[k];
-    if (typeof av !== 'number') return 1; if (typeof bv !== 'number') return -1;
-    return c.low ? av - bv : bv - av;
-  };
+  scoreRows = all;
+  const rows = scoreShown(all);
+  const ranked = (k) => rows.filter(r => isNum(r[k])).sort(scoreBy(k));
+  // Standard competition ranks: ties share a place (1, 2, 2, 4).
+  const ranks = (list, k) => list.map(r => list.findIndex(o => o[k] === r[k]) + 1);
   const routeTag = (r) => ROUTES[r.route] ? '<span class="route ' + esc(r.route) + '">' + esc(ROUTES[r.route]) + '</span>' : '';
   const name = (r) => esc(r.model) + '<span class="lab">' + esc(r.lab) + (r.setting ? ' · ' + esc(r.setting) : '') + '</span>' + routeTag(r);
 
-  let view;
-  if (scoreView.mode === 'grid') {
-    rows.sort(byKey(scoreView.sort));
-    view = '<p class="sc-key">Deeper green is better within each column; the gold outline marks the leader. Tap a column to rank by it.</p>' +
-      '<div class="tbl"><table><thead><tr><th class="m">Model</th>' +
-      SCORE_COLS.map(c => '<th title="' + esc(c.tip) + '" data-ssort="' + c.k + '"' + (c.k === scoreView.sort ? ' class="on"' : '') + '>' + esc(c.label) + (c.k === scoreView.sort ? ' ▾' : '') + '</th>').join('') +
-      '</tr></thead><tbody>' +
-      rows.map(r => '<tr' + (r.route === 'inuse' ? ' class="ours"' : '') + '><td class="m">' + name(r) + '</td>' +
-        SCORE_COLS.map(c => {
-          const v = r[c.k];
-          if (typeof v !== 'number') return '<td class="v na" title="Not tested yet">–</td>';
-          const t = rel(c, v);
-          const best = all.every(o => typeof o[c.k] !== 'number' || rel(c, o[c.k]) <= t);
-          return '<td class="v' + (best ? ' best' : '') + '" style="--h:' + Math.round(8 + t * 62) + '%" title="' + esc(c.tip) + '">' + fmt(c, v) + '</td>';
-        }).join('') + '</tr>').join('') +
+  // 1. leader cards
+  const card = (k) => {
+    const c = scoreCol(k), list = ranked(k), open = scoreView.open === k;
+    const shown = open ? list : list.slice(0, 5), missing = rows.length - list.length;
+    const vs = shown.map(r => r[k]);
+    const lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
+    const dlo = lo < 0 ? lo * 1.3 : 0, dhi = hi > 0 ? hi * 1.16 : 0, span = (dhi - dlo) || 1;
+    const y = (v) => (v - dlo) / span * 100;
+    const bars = shown.map(r => {
+      const v = r[k], y0 = y(0), y1 = y(v);
+      return '<div class="vb-col' + (canUse(r) ? ' can' : '') + '" title="' + esc(r.model + ': ' + scoreFmt(c, v) + (canUse(r) ? ' · ' + ROUTES[r.route] : '')) + '">' +
+        '<div class="vb-plot"><span class="vb-zero" style="bottom:' + y0.toFixed(1) + '%"></span>' +
+        '<span class="vb-bar' + (v < 0 ? ' neg' : '') + '" style="bottom:' + Math.min(y0, y1).toFixed(1) + '%;height:' + Math.max(0.8, Math.abs(y1 - y0)).toFixed(1) + '%"></span>' +
+        '<span class="vb-val' + (v < 0 ? ' neg' : '') + '" style="bottom:' + y1.toFixed(1) + '%">' + scoreFmt(c, v) + '</span></div>' +
+        '<div class="vb-nm">' + esc(r.model) + '</div></div>';
+    }).join('');
+    return '<section class="sc-card' + (open ? ' open' : '') + '"><div class="sc-card-h"><h3>' + esc(c.label) + '</h3>' +
+      (list.length > 5 ? '<button class="sc-x" data-sopen="' + k + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Show the top five' : 'Show every model') + '" title="' + (open ? 'Show the top five' : 'Show every model') + '"><i class="ph-light ph-arrows-' + (open ? 'in' : 'out') + '-line-horizontal" aria-hidden="true"></i></button>' : '') + '</div>' +
+      '<p class="sc-sub">' + esc(c.tip) + '; ' + betterWord(c) + '</p>' +
+      (list.length ? '<div class="vb">' + bars + '</div>' : '<p class="sc-foot">Not tested yet.</p>') +
+      (missing && list.length ? '<p class="sc-foot">' + missing + ' not tested yet</p>' : '') + '</section>';
+  };
+
+  // 2. compare: the table, and the picked models side by side above it
+  const tableCols = HEADLINE.map(scoreCol).concat(SCORE_COLS.filter(c => !HEADLINE.includes(c.k)));
+  const leader = {};
+  for (const c of SCORE_COLS) { const l = ranked(c.k); leader[c.k] = l.length ? l[0][c.k] : null; }
+  const picked = scoreView.picked.map(m => all.find(r => r.model === m)).filter(Boolean);
+  const n = picked.length;
+  let compare = '';
+  if (n >= 2) {
+    compare = '<div class="tbl sc-cmp"><table><thead><tr><th class="m">Test</th>' +
+      picked.map(r => '<th>' + esc(r.model) + '<span class="lab">' + esc(r.lab) + '</span></th>').join('') + '</tr></thead><tbody>' +
+      SCORE_COLS.map(c => {
+        const vs = picked.map(r => r[c.k]).filter(isNum);
+        const top = vs.length > 1 ? (c.low ? Math.min(...vs) : Math.max(...vs)) : null;
+        return '<tr><td class="m" title="' + esc(c.tip) + '">' + esc(c.label) + '</td>' +
+          picked.map(r => '<td class="v' + (!isNum(r[c.k]) ? ' na' : r[c.k] === top ? ' best' : '') + '">' + scoreFmt(c, r[c.k]) + '</td>').join('') + '</tr>';
+      }).join('') +
+      '<tr><td class="m">Can we use it</td>' + picked.map(r => '<td>' + (routeTag(r) || '<span class="sc-no">No route</span>') + '</td>').join('') + '</tr>' +
       '</tbody></table></div>';
-  } else {
-    const c = col(scoreView.metric);
-    const ranked = rows.filter(r => typeof r[c.k] === 'number').sort(byKey(c.k));
-    const missing = rows.length - ranked.length;
-    view = '<div class="sc-bar">' + SCORE_COLS.map(o => '<button data-smetric="' + o.k + '"' + (o.k === c.k ? ' class="on"' : '') + '>' + esc(o.label) + '</button>').join('') + '</div>' +
-      '<p class="sc-key">' + esc(c.tip) + (missing ? ' · ' + missing + ' not tested yet' : '') + '</p>' +
-      '<div class="bars">' + ranked.map(r => {
-        const ours = r.route === 'inuse' ? ' ours' : '';
-        return '<div class="nm' + ours + '">' + esc(r.model) + '</div><div class="track' + ours + '"><div class="fill" style="width:' + Math.max(3, Math.round(rel(c, r[c.k]) * 100)) + '%"></div></div><div class="val">' + fmt(c, r[c.k]) + '</div>';
-      }).join('') + '</div>';
   }
-  return '<div class="sc"><div class="sc-bar">' +
-    '<button data-smode="grid"' + (scoreView.mode === 'grid' ? ' class="on"' : '') + '>Grid</button>' +
-    '<button data-smode="bars"' + (scoreView.mode === 'bars' ? ' class="on"' : '') + '>Ranked bars</button>' +
-    '<label><input type="checkbox" data-susable' + (scoreView.usable ? ' checked' : '') + '> Only models we could use</label></div>' +
-    view + '</div>';
+  const sorted = rows.slice().sort(scoreBy(scoreView.sort));
+  const table = '<div class="tbl sc-tbl"><table><thead><tr><th class="ck"></th><th class="m">Model</th>' +
+    tableCols.map(c => '<th title="' + esc(c.tip) + '" data-ssort="' + c.k + '"' + (c.k === scoreView.sort ? ' class="on" aria-sort="' + (c.low ? 'ascending' : 'descending') + '"' : '') + '>' +
+      esc(c.label) + (c.k === scoreView.sort ? ' ▾' : '') + '<span class="dir">' + (c.low ? 'Lower' : 'Higher') + ' is better</span></th>').join('') +
+    '</tr></thead><tbody>' +
+    sorted.map(r => {
+      const on = scoreView.picked.includes(r.model);
+      return '<tr' + (on ? ' class="pick"' : '') + '><td class="ck"><input type="checkbox" data-spick="' + esc(r.model) + '"' + (on ? ' checked' : '') + ' aria-label="Compare ' + esc(r.model) + '"></td>' +
+        '<td class="m">' + name(r) + '</td>' +
+        tableCols.map(c => {
+          const v = r[c.k], top = isNum(v) && v === leader[c.k];
+          return '<td class="v' + (!isNum(v) ? ' na' : top ? ' best' : '') + '" title="' + esc(c.label + (top ? ': leader' : !isNum(v) ? ': not tested yet' : '')) + '">' + scoreFmt(c, v) +
+            (top && c.k === 'overall' ? '<i class="ph-light ph-trophy" aria-label="Leader"></i>' : '') + '</td>';
+        }).join('') + '</tr>';
+    }).join('') +
+    '</tbody></table></div>';
+
+  // 3. trade-off: the plot is drawn by drawTradeoff once this is on the page
+  const xc = scoreCol(scoreView.x) || scoreCol('price');
+  const hidden = new Set(scoreView.hidden);
+  const find = scoreView.find.trim().toLowerCase();
+  const trade = '<div class="sc-h2row"><h2 class="sc-h">Trade-off</h2>' +
+      '<label class="sc-sel">Compare overall against <select data-sx>' +
+      SCORE_COLS.filter(c => c.k !== 'overall').map(c => '<option value="' + c.k + '"' + (c.k === xc.k ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('') +
+      '</select></label></div>' +
+    '<p class="sc-sub">Overall score against ' + esc(lcFirst(xc.label)) + ' (' + esc(xc.tip) + '; ' + betterWord(xc) + '). The shaded corner holds the models better than the middle model on both. Point at a dot for its figures.</p>' +
+    '<div class="sc-trade"><div class="sc-plot" id="scplot"></div>' +
+      '<div class="sc-list"><input type="search" class="sc-find" data-sfind placeholder="Search models" aria-label="Search models" value="' + esc(scoreView.find) + '" autocomplete="off">' +
+        '<label class="all"><input type="checkbox" data-sall' + (rows.every(r => !hidden.has(r.model)) ? ' checked' : '') + '> All (' + rows.length + ')</label>' +
+        rows.map(r => '<label data-sname="' + esc(r.model.toLowerCase()) + '"' + (find && !r.model.toLowerCase().includes(find) ? ' hidden' : '') + '><input type="checkbox" data-shide="' + esc(r.model) + '"' + (hidden.has(r.model) ? '' : ' checked') + '>' + useDot(r) + esc(r.model) + '</label>').join('') +
+      '</div></div>';
+
+  // 4. a board for every other test
+  const boards = SCORE_COLS.filter(c => !HEADLINE.includes(c.k)).map(c => {
+    const l = ranked(c.k), rk = ranks(l, c.k), top = l.slice(0, 5), missing = rows.length - l.length;
+    return '<section class="sc-board"><h3>' + esc(c.label) + '</h3><p class="sc-sub">' + esc(c.tip) + '; ' + betterWord(c) + '</p>' +
+      (top.length
+        ? '<table><thead><tr><th>Rank</th><th>Model</th><th class="n">Score</th></tr></thead><tbody>' +
+          top.map((r, i) => '<tr><td class="n">' + rk[i] + '</td><td class="nm">' + useDot(r) + esc(r.model) + '</td><td class="n">' + scoreFmt(c, r[c.k]) + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="sc-foot">Not tested yet.</p>') +
+      (missing && top.length ? '<p class="sc-foot">' + missing + ' not tested yet</p>' : '') + '</section>';
+  }).join('');
+
+  const legend = '<span class="sc-legend"><span>' + useDot({ route: 'possible' }).replace(/ title="[^"]*"/, '') + 'We could use</span>' +
+    '<span>' + useDot({ route: 'inuse' }).replace(/ title="[^"]*"/, '') + 'In use</span>' +
+    '<span>' + useDot({}).replace(/ title="[^"]*"/, '') + 'No route to us</span></span>';
+  return '<div class="sc">' +
+    '<div class="sc-bar"><label><input type="checkbox" data-susable' + (scoreView.usable ? ' checked' : '') + '> Only models we could use</label>' + legend + '</div>' +
+    '<div class="sc-cards">' + HEADLINE.map(card).join('') + '</div>' +
+    '<h2 class="sc-h">Compare models</h2>' +
+    '<div class="sc-pick"><span><strong>' + n + ' model' + (n === 1 ? '' : 's') + ' selected:</strong> ' +
+      (n >= 2 ? 'every score side by side, the best of them in bold.' : n === 1 ? 'tick one more to compare.' : 'tick models in the table to compare every score side by side. Tap a column to rank by it.') + '</span>' +
+      (n ? '<button class="sc-btn" data-sclear>Clear</button>' : '') + '</div>' +
+    compare + table +
+    trade +
+    '<h2 class="sc-h">Leaderboards by test</h2><div class="sc-boards">' + boards + '</div>' +
+    '</div>';
 }
+
+// Redraws only the leaderboard, keeping the page where it is.
+function refreshScores(focusSel) {
+  const el = $('.sc');
+  if (!el || !scoreRows) return;
+  el.outerHTML = scoresHtml(scoreRows);
+  drawTradeoff();
+  if (focusSel) { const f = $(focusSel); if (f) f.focus({ preventScroll: true }); }
+}
+
+// Even steps covering lo..hi: { lo, hi, ticks }.
+function niceScale(lo, hi, count) {
+  const raw = ((hi - lo) || Math.abs(hi) || 1) / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s >= raw);
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, ticks = [];
+  for (let v = a; v <= b + step / 2; v += step) ticks.push(+v.toFixed(6));
+  return { lo: a, hi: b, ticks };
+}
+
+// The trade-off scatter, as SVG sized to its box. Scales come from every
+// model with both scores, so hiding one never moves the others.
+function drawTradeoff() {
+  const box = $('#scplot');
+  if (!box || !scoreRows) return;
+  const xc = scoreCol(scoreView.x) || scoreCol('price'), yc = scoreCol('overall');
+  const pts = scoreShown(scoreRows).filter(r => isNum(r[yc.k]) && isNum(r[xc.k]));
+  const hidden = new Set(scoreView.hidden);
+  const shown = pts.filter(r => !hidden.has(r.model));
+  if (!pts.length) { box.innerHTML = '<div class="empty">No model has both scores yet.</div>'; return; }
+  const W = Math.max(280, Math.round(box.clientWidth)), H = Math.round(Math.min(480, Math.max(300, W * 0.75)));
+  const m = { l: 40, r: 12, t: 26, b: 46 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const log = xc.k === 'price' && pts.every(r => r.price > 0);
+  const xv = pts.map(r => r[xc.k]), yv = pts.map(r => r[yc.k]);
+  let xs;
+  if (log) {
+    const a = Math.floor(Math.log2(Math.min(...xv))), b = Math.max(a + 1, Math.ceil(Math.log2(Math.max(...xv))));
+    xs = { lo: Math.pow(2, a), hi: Math.pow(2, b), ticks: [] };
+    for (let i = a; i <= b; i++) xs.ticks.push(Math.pow(2, i));
+  } else {
+    const pad = (Math.max(...xv) - Math.min(...xv)) * 0.06 || 1;
+    xs = niceScale(Math.min(...xv) - pad, Math.max(...xv) + pad, W < 520 ? 4 : 6);
+  }
+  const ys = niceScale(Math.min(...yv) - 3, Math.max(...yv) + 3, ph < 260 ? 4 : 6);
+  const tx = (v) => log ? Math.log2(v) : v;
+  const sx = (v) => m.l + (tx(v) - tx(xs.lo)) / ((tx(xs.hi) - tx(xs.lo)) || 1) * pw;
+  const sy = (v) => m.t + ph - (v - ys.lo) / ((ys.hi - ys.lo) || 1) * ph;
+  const tickFmt = (v) => xc.k === 'price' ? '$' + (v < 1 ? +v.toFixed(2) : v) : String(+v.toFixed(2));
+  const median = (a) => { const s = a.slice().sort((p, q) => p - q), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
+  const mx = sx(median(xv)), my = sy(median(yv));
+  const qx0 = xc.low ? m.l : mx, qx1 = xc.low ? mx : m.l + pw;
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Scatter chart: overall score against ' + esc(lcFirst(xc.label)) + ' for ' + shown.length + ' models. The table above has the same figures.">';
+  svg += '<rect class="tq" x="' + qx0.toFixed(1) + '" y="' + m.t + '" width="' + Math.max(0, qx1 - qx0).toFixed(1) + '" height="' + Math.max(0, my - m.t).toFixed(1) + '" rx="4"/>';
+  for (const v of ys.ticks) svg += '<line class="tg" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + sy(v).toFixed(1) + '" y2="' + sy(v).toFixed(1) + '"/><text class="tl" x="' + (m.l - 8) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + v + '</text>';
+  for (const v of xs.ticks) svg += '<line class="tg" x1="' + sx(v).toFixed(1) + '" x2="' + sx(v).toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/><text class="tl" x="' + sx(v).toFixed(1) + '" y="' + (m.t + ph + 18) + '" text-anchor="middle">' + esc(tickFmt(v)) + '</text>';
+  svg += '<line class="tz" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + (m.t + ph) + '" y2="' + (m.t + ph) + '"/>';
+  svg += '<text class="tt" x="' + m.l + '" y="14">Overall ↑ higher is better</text>';
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '12px ' + getComputedStyle(box).fontFamily;
+  const better = xc.low ? ' ← lower is better' : ' → higher is better';
+  const xTitle = [xc.label + (log ? ', doubling at each line' : '') + better, xc.label + better, xc.label].find(t => ctx.measureText(t).width <= pw);
+  svg += '<text class="tt" x="' + (m.l + pw) + '" y="' + (H - 6) + '" text-anchor="end">' + esc(xTitle || xc.label) + '</text>';
+  svg += '<text class="tql" x="' + (xc.low ? qx0 + 8 : qx1 - 8).toFixed(1) + '" y="' + (m.t + 16) + '" text-anchor="' + (xc.low ? 'start' : 'end') + '">Better on both</text>';
+
+  // Dots: no route first, so the ones we could use sit on top.
+  const order = shown.map((r, i) => ({ r, i, x: sx(r[xc.k]), y: sy(r[yc.k]) }))
+    .sort((a, b) => (canUse(a.r) - canUse(b.r)) || ((a.r.route === 'inuse') - (b.r.route === 'inuse')));
+  for (const p of order) {
+    if (p.r.route === 'inuse') svg += '<circle class="dr" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="10"/>';
+    svg += '<circle class="' + (canUse(p.r) ? 'dc' : 'dn') + '" data-d="' + p.i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="6"/>';
+  }
+  // Labels: placed greedily (in use, could use, then by overall), each in the
+  // first spot that clears the plot edge, the dots and the labels already
+  // down. A model with no room keeps its tooltip.
+  const taken = order.map(p => { const d = p.r.route === 'inuse' ? 11 : 8; return [p.x - d, p.y - d, p.x + d, p.y + d]; }).concat([[qx0, m.t, qx0 + (xc.low ? 120 : 0), m.t + 22], [qx1 - (xc.low ? 0 : 120), m.t, qx1, m.t + 22]]);
+  const clash = (b) => b[0] < m.l || b[2] > m.l + pw || b[1] < m.t || b[3] > m.t + ph || taken.some(o => b[0] < o[2] + 2 && b[2] + 2 > o[0] && b[1] < o[3] + 1 && b[3] + 1 > o[1]);
+  const byPriority = order.slice().sort((a, b) => ((b.r.route === 'inuse') - (a.r.route === 'inuse')) || (canUse(b.r) - canUse(a.r)) || (b.r[yc.k] - a.r[yc.k]));
+  for (const p of byPriority) {
+    const w = Math.ceil(ctx.measureText(p.r.model).width) + 2, h = 14, g = p.r.route === 'inuse' ? 4 : 0;
+    const spots = [[p.x + 10 + g, p.y - 7], [p.x - 10 - g - w, p.y - 7], [p.x - w / 2, p.y - 23 - g], [p.x - w / 2, p.y + 9 + g], [p.x + 7 + g, p.y - 21 - g], [p.x + 7 + g, p.y + 7 + g], [p.x - 7 - g - w, p.y - 21 - g], [p.x - 7 - g - w, p.y + 7 + g]];
+    const s = spots.map(([bx, by]) => [bx, by, bx + w, by + h]).find(b => !clash(b));
+    if (!s) continue;
+    taken.push(s);
+    svg += '<text class="dl' + (canUse(p.r) ? ' can' : '') + (p.r.route === 'inuse' ? ' inuse' : '') + '" x="' + s[0].toFixed(1) + '" y="' + (s[1] + 11).toFixed(1) + '">' + esc(p.r.model) + '</text>';
+  }
+  // Hit areas, bigger than the dots, on top of everything.
+  for (const p of order) svg += '<circle class="hit" data-i="' + p.i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="14" tabindex="0" aria-label="' + esc(p.r.model + ': overall ' + p.r[yc.k] + ', ' + lcFirst(xc.label) + ' ' + scoreFmt(xc, p.r[xc.k])) + '"/>';
+  svg += '</svg>';
+  box.innerHTML = svg + '<div class="sc-tip" role="status"></div>' + (shown.length ? '' : '<div class="empty">Every model is hidden. Tick some in the list.</div>');
+
+  const tip = box.querySelector('.sc-tip');
+  const show = (hit) => {
+    const r = shown[+hit.dataset.i];
+    box.querySelectorAll('.hot').forEach(d => d.classList.remove('hot'));
+    const dot = box.querySelector('[data-d="' + hit.dataset.i + '"]'); if (dot) dot.classList.add('hot');
+    tip.innerHTML = '<strong>' + esc(r.model) + '</strong><span>' + esc(r.lab) + ' · ' + esc(ROUTES[r.route] || 'No route to us') + '</span>' +
+      '<span>Overall ' + scoreFmt(yc, r[yc.k]) + '</span><span>' + esc(xc.label) + ' ' + scoreFmt(xc, r[xc.k]) + '</span>';
+    tip.style.display = 'block';
+    const cx = +hit.getAttribute('cx') * box.clientWidth / W, cy = +hit.getAttribute('cy') * box.clientWidth / W;
+    const left = cx + 16 + tip.offsetWidth > box.clientWidth ? cx - 16 - tip.offsetWidth : cx + 16;
+    tip.style.left = Math.max(0, left) + 'px';
+    tip.style.top = Math.max(0, cy - tip.offsetHeight / 2) + 'px';
+  };
+  const hide = () => { tip.style.display = 'none'; box.querySelectorAll('.hot').forEach(d => d.classList.remove('hot')); };
+  box.onpointerover = (e) => { const h = e.target.closest('[data-i]'); h ? show(h) : hide(); };
+  box.onpointerdown = box.onpointerover;
+  box.onpointerleave = hide;
+  box.onfocusin = (e) => { const h = e.target.closest('[data-i]'); if (h) show(h); };
+  box.onfocusout = hide;
+}
+let tradeTimer;
+window.addEventListener('resize', () => { clearTimeout(tradeTimer); tradeTimer = setTimeout(drawTradeoff, 120); });
 
 /* ---------- tables ---------- */
 // Tables (14 Oct 2026): a note can carry a ```table JSON block,
@@ -1433,6 +1709,7 @@ function render() {
       '</main>' +
     '</div>';
   setupTableScroll();
+  drawTradeoff();
   saveView();
 }
 
@@ -1468,7 +1745,7 @@ async function start() {
 }
 
 /* ---------- events ---------- */
-let CLICKABLE = '[data-sec],[data-note],[data-check],[data-healthrun],[data-jump],[data-refresh],[data-lock],[data-forget],[data-back],[data-ssort],[data-smode],[data-smetric],[data-susable],[data-tview],[data-top],[data-pdf],.copy';
+let CLICKABLE = '[data-sec],[data-note],[data-check],[data-healthrun],[data-jump],[data-refresh],[data-lock],[data-forget],[data-back],[data-ssort],[data-sopen],[data-sclear],[data-tview],[data-top],[data-pdf],.copy';
 CLICKABLE += ',[data-tadd],[data-tcsv],[data-trow],[data-tcancel],[data-tdel]'; // owner
 document.addEventListener('click', async (e) => {
   const t = e.target.closest(CLICKABLE);
@@ -1499,10 +1776,9 @@ document.addEventListener('click', async (e) => {
   if (t.hasAttribute('data-healthrun')) { t.textContent = 'Checking…'; t.disabled = true; await loadHealth(true); render(); return; } // owner
   if (t.dataset.tview) { tableView = t.dataset.tview; try { localStorage.setItem('aidesk.tableView', tableView); } catch (_) {} render(); return; }
   if (t.hasAttribute('data-top')) { window.scrollTo({ top: 0, behavior: 'smooth' }); const d = $('.detail'); if (d) d.scrollTop = 0; return; }
-  if (t.dataset.ssort) { scoreView.sort = t.dataset.ssort; render(); return; }
-  if (t.dataset.smode) { scoreView.mode = t.dataset.smode; render(); return; }
-  if (t.dataset.smetric) { scoreView.metric = t.dataset.smetric; render(); return; }
-  if (t.hasAttribute('data-susable')) { scoreView.usable = t.checked; render(); return; }
+  if (t.dataset.ssort) { scoreView.sort = t.dataset.ssort; refreshScores('[data-ssort="' + t.dataset.ssort + '"]'); return; }
+  if (t.dataset.sopen) { scoreView.open = scoreView.open === t.dataset.sopen ? null : t.dataset.sopen; refreshScores('[data-sopen="' + t.dataset.sopen + '"]'); return; }
+  if (t.hasAttribute('data-sclear')) { scoreView.picked = []; refreshScores(); return; }
   if (t.hasAttribute('data-forget')) { try { localStorage.removeItem('aidesk-pass'); } catch (_) {} location.reload(); return; }
   if (t.matches('.copy')) {
     const txt = t.parentElement.getAttribute('data-copy');
@@ -1537,8 +1813,38 @@ document.addEventListener('change', (e) => {
   uploadCsv(e.target.files[0]); e.target.value = '';
 });
 // </owner>
+// Leaderboard controls: the filter, ticks to compare, the trade-off axis and
+// the trade-off's model list (which redraws only the plot).
+document.addEventListener('change', (e) => {
+  const t = e.target, attr = (s) => '[' + s + '="' + CSS.escape(t.getAttribute(s)) + '"]';
+  if (t.hasAttribute('data-susable')) { scoreView.usable = t.checked; refreshScores('[data-susable]'); return; }
+  if (t.hasAttribute('data-spick')) {
+    const m = t.dataset.spick;
+    scoreView.picked = scoreView.picked.filter(x => x !== m).concat(t.checked ? [m] : []);
+    refreshScores(attr('data-spick')); return;
+  }
+  if (t.hasAttribute('data-sx')) { scoreView.x = t.value; refreshScores('[data-sx]'); return; }
+  if (t.hasAttribute('data-shide')) {
+    const m = t.dataset.shide;
+    scoreView.hidden = scoreView.hidden.filter(x => x !== m).concat(t.checked ? [] : [m]);
+    const all = $('[data-sall]'); if (all) all.checked = ![...document.querySelectorAll('[data-shide]')].some(b => !b.checked);
+    drawTradeoff(); return;
+  }
+  if (t.hasAttribute('data-sall')) {
+    const boxes = [...document.querySelectorAll('[data-shide]')];
+    boxes.forEach(b => (b.checked = t.checked));
+    scoreView.hidden = t.checked ? [] : boxes.map(b => b.dataset.shide);
+    drawTradeoff();
+  }
+});
 let qTimer;
 document.addEventListener('input', (e) => {
+  if (e.target.hasAttribute('data-sfind')) {
+    scoreView.find = e.target.value;
+    const f = scoreView.find.trim().toLowerCase();
+    document.querySelectorAll('.sc-list [data-sname]').forEach(l => (l.hidden = !!f && !l.dataset.sname.includes(f)));
+    return;
+  }
   if (e.target.id !== 'q') return;
   clearTimeout(qTimer);
   qTimer = setTimeout(() => {
