@@ -396,6 +396,17 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .o-note,.note-text,.note-text.md{font-family:var(--read); font-size:1.0625rem; line-height:1.65}
 .note-text h1,.note-text h2,.note-text h3,.o-note h1,.o-note h2{font-family:var(--read)}
 .note-text code,.note-text pre{font-family:var(--mono)}
+
+/* Paper is white: printing (and a PDF made by printing) always uses the Day colours. */
+@media print{
+  :root,:root[data-theme],:root [data-hue]{
+    --ground:#FFFFFF; --side:#FFFFFF; --paper:#FFFFFF; --stone:#EEF2F2; --stone-2:#C9D4D4;
+    --ink:#13202A; --ink-2:#46545C; --ink-3:#56646C; --ink-dim:#A6B3B5; --on-ink:#FFFFFF;
+    --teal:#0E6B6A; --accent:#0E6B6A; --accent-deep:#0E6B6A; --accent-mark:#0E6B6A;
+    --gold:#7A5612; --gold-tint:#F3E7CC; color-scheme:light;
+  }
+  body{background:#fff !important; color:#13202A}
+}
 /* open-brain-design:end */
 /* This app's own additions, moved out of the Otter block at the v2.2 re-sync (16 Nov 2026). */
 .o-task__open{background:none; border:0; padding:0; margin:0; text-align:left; font:inherit; color:inherit; cursor:pointer}
@@ -5955,6 +5966,7 @@ function selectThought(t, mark) {
         <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Show the buttons, colour, details, links and tags" aria-label="Show everything"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show everything</span></button>
+        <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
         <button type="button" class="icon-btn icon-btn--word note-full-btn" id="noteFullBtn" title="Just the note, filling the screen. Write there to edit; Close comes back here."><i class="ph ph-arrows-out" aria-hidden="true"></i><span class="icon-btn-word">Full page</span></button>
       </div>
       <h1 class="note-clean-title">${escapeHtml(t.title || t.content.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled note')}</h1>
@@ -6021,6 +6033,7 @@ function selectThought(t, mark) {
   // twice; Full page replaces Edit there (Write in its bar edits). The phone,
   // already one thing at a time, keeps Edit.
   document.getElementById('noteFullBtn').addEventListener('click', () => openWritingView(t, false));
+  document.getElementById('noteCleanExport').addEventListener('click', () => document.getElementById('exportBtn').click());
 
   const cardMetaToggle = document.getElementById('cardMetaToggle');
   const cardMeta = document.getElementById('cardMeta');
@@ -7025,7 +7038,8 @@ async function noteArticleNode(t, inlinePhotos) {
 // saved file always matches the app.
 function exportCss() {
   const all = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
-  const otter = all.slice(all.indexOf('/* otter:start'), all.indexOf('/* otter:end */') + 15);
+  // The design block (Night tide since 7 Dec 2026; it was Otter's markers before).
+  const otter = all.slice(all.indexOf('/* open-brain-design:start'), all.indexOf('/* open-brain-design:end */') + 27);
   const md = all.slice(all.indexOf('/* ---------- Markdown, shown Bear'), all.indexOf('/* ---------- writing view (Otter .o-write)'));
   return otter + '\n' + md + `
   body { margin: 0; background: var(--ground); }
