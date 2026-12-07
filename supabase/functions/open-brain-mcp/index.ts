@@ -12,6 +12,7 @@ import { checkPlan, isDay, type PlanBlockIn } from "./plan.ts";
 import { checkItemText, checkList, isId, LIST_KINDS, type ListItemRow, type ListRow, listsAsText } from "./lists.ts";
 import { fallbackSuggestion, FILED_AS, type InboxRow, normaliseSuggestion, SORTER_MODEL, sorterPrompt, type Suggestion } from "./inbox.ts";
 import { checkTelegramText, sendTelegram, TELEGRAM_MAX } from "./telegram.ts";
+import { planHeadingChange, planTagMove, type SideRow, type TagRow } from "./tagplaces.ts";
 import { ASK_LIMITS, ASK_MODEL_DEFAULT, checkAsk, formatNote, formatNoteList, type ModelMessage, type NoteRegistry, type NoteRow, runAsk } from "./ask.ts";
 import { AUDIO_BUCKET, audioFormat, cleanAudioPaths, cleanPaths, cleanTranscript, decodeAudio, decodeImage, isAudioPath, newAudioPath, newPhotoPath, PHOTO_BUCKET, PHOTO_SIGN_SECONDS, toBase64, TRANSCRIBE_MAX_BYTES, TRANSCRIBE_MODEL } from "./photos.ts";
 
@@ -2971,6 +2972,71 @@ function buildServer(): McpServer {
       await touchList(list_id);
       return listOk(data);
     }
+  );
+
+  // Move tags and headings (7 Dec 2026). Shelves for browsing only: no note's
+  // tags change. The rules are in tagplaces.ts.
+  const tagPlaceText = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+  server.registerTool(
+    "move_tag",
+    {
+      title: "Move a Tag",
+      description: "Put a tag under a heading, under another tag, or back at the top of its heading. Its sub-tags move with it. Changes only how the catalog groups tags, never a note's tags.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        topic: z.string().describe("The tag to move"),
+        heading: z.string().optional().describe("Heading to move it to (top level of that heading). A new name makes a new heading."),
+        parent_topic: z.string().nullable().optional().describe("Tag to put it under (it joins that tag's heading); null or \"\" to promote it to the top of its heading"),
+      },
+    },
+    async ({ topic, heading, parent_topic }) => {
+      const { data, error } = await supabase.from("topic_headings").select("topic, heading, source, parent_topic");
+      if (error) return { ...tagPlaceText("Could not read the headings: " + error.message), isError: true };
+      const plan = planTagMove((data || []) as TagRow[], { topic, heading, parent_topic });
+      if ("error" in plan) return { ...tagPlaceText(plan.error), isError: true };
+      const now = new Date().toISOString();
+      const { error: werr } = await supabase.from("topic_headings")
+        .upsert(plan.write.map((r) => ({ topic: r.topic, heading: r.heading, source: "stewart", parent_topic: r.parent_topic, updated_at: now })), { onConflict: "topic" });
+      if (werr) return { ...tagPlaceText("Could not move the tag: " + werr.message), isError: true };
+      const head = plan.write[0];
+      return tagPlaceText(`Moved “${head.topic}” to ${head.parent_topic ? `under “${head.parent_topic}” in ` : ""}“${head.heading}”` + (plan.write.length > 1 ? ` (with ${plan.write.length - 1} sub-tag${plan.write.length === 2 ? "" : "s"})` : "") + ".");
+    },
+  );
+  server.registerTool(
+    "change_heading",
+    {
+      title: "Change a Heading",
+      description: "Rename a tag heading, hang it under another heading (or at the top), or set it Personal or Work. Its tags and sub-headings go with it.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        heading: z.string().describe("The heading to change"),
+        rename_to: z.string().optional(),
+        parent: z.string().nullable().optional().describe("Heading to put it under; null or \"\" for the top level"),
+        side: z.enum(["personal", "work"]).optional(),
+      },
+    },
+    async ({ heading, rename_to, parent, side }) => {
+      const [t, sd] = await Promise.all([
+        supabase.from("topic_headings").select("topic, heading, source, parent_topic"),
+        supabase.from("heading_sides").select("heading, side, parent"),
+      ]);
+      if (t.error || sd.error) return { ...tagPlaceText("Could not read the headings: " + (t.error || sd.error)!.message), isError: true };
+      const plan = planHeadingChange((t.data || []) as TagRow[], (sd.data || []) as SideRow[], { heading, rename_to, parent, side });
+      if ("error" in plan) return { ...tagPlaceText(plan.error), isError: true };
+      const now = new Date().toISOString();
+      // New name first, then the tags and sub-headings that point at it, then the old row.
+      const w1 = plan.sides.length
+        ? await supabase.from("heading_sides").upsert(plan.sides.map((r) => ({ ...r, updated_at: now })), { onConflict: "heading" })
+        : { error: null };
+      if (w1.error) return { ...tagPlaceText("Could not change the heading: " + w1.error.message), isError: true };
+      if (plan.tags.length) {
+        const w2 = await supabase.from("topic_headings").upsert(plan.tags.map((r) => ({ topic: r.topic, heading: r.heading, source: r.source || "stewart", parent_topic: r.parent_topic, updated_at: now })), { onConflict: "topic" });
+        if (w2.error) return { ...tagPlaceText("Could not move its tags: " + w2.error.message), isError: true };
+      }
+      if (plan.removeSide) await supabase.from("heading_sides").delete().eq("heading", plan.removeSide);
+      const h = plan.sides[0] || { heading: rename_to || heading, parent: null, side: "both sides" };
+      return tagPlaceText(`“${h.heading}” is ${h.parent ? `under “${h.parent}”` : "a top-level heading"}, ${h.side}` + (plan.tags.length ? `, with its ${plan.tags.length} tag${plan.tags.length === 1 ? "" : "s"}` : "") + ".");
+    },
   );
 
   server.registerTool(

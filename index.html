@@ -3622,6 +3622,45 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-railtag[aria-current="true"]{background:var(--gold-tint); color:var(--ink); font-weight:600}
 .ob-railtag[aria-current="true"] .ob-railtag__n{color:var(--ink-2)}
 @media (max-width:760px){ .ob-railtags{display:none} }
+
+/* ── Organising tags (7 Dec 2026) ── */
+.ob-railtags__acts{display:inline-flex; gap:var(--s3)}
+.ob-railtags__clear[aria-pressed="true"]{color:var(--on-ink); background:var(--accent); padding:4px 10px; border-radius:var(--r-sm)}
+.ob-railtags__hint{margin:var(--s1) 8px var(--s2); font:12px/1.45 var(--sans); color:var(--ink-3)}
+.ob-railrow{display:flex; align-items:center; border-radius:var(--r-md)}
+.ob-railrow > button:first-child{flex:1; min-width:0}
+.ob-railrow.is-drop{box-shadow:inset 0 0 0 2px var(--accent-mark); background:var(--accent-tint)}
+.ob-railrow.is-dragging{opacity:.45}
+[data-drop-top].is-drop{box-shadow:inset 0 0 0 2px var(--accent-mark); border-radius:var(--r-md)}
+.ob-grip{color:var(--ink-3); cursor:grab; font-size:14px}
+.ob-railmore{flex:none; width:28px; height:28px; border:0; border-radius:var(--r-sm); background:transparent; color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center}
+.ob-railmore:hover{background:var(--stone); color:var(--ink)}
+.ob-tpwrap{position:fixed; inset:0; z-index:40; background:color-mix(in srgb, var(--ground) 60%, transparent); display:flex; align-items:center; justify-content:center; padding:var(--s4)}
+.ob-tpdialog{width:min(420px,100%); background:var(--side); border-radius:var(--r-lg); padding:var(--s5); display:grid; gap:var(--s2); box-shadow:0 0 0 1px var(--stone)}
+.ob-tpdialog h3{margin:0 0 var(--s2); font:700 1.0625rem/1.3 var(--sans)}
+.ob-tpdialog .tp-tag{color:var(--gold)}
+.ob-tpdialog .tp-l{font:600 13px/1.3 var(--sans); color:var(--ink-2); margin-top:var(--s2)}
+.ob-tpdialog select,.ob-tpdialog .tp-in{min-height:40px; padding:0 var(--s3); border:0; border-radius:var(--r-md); background:var(--ground); color:var(--ink); font:16px/1.3 var(--sans)}
+.ob-tpdialog select:focus,.ob-tpdialog .tp-in:focus{outline:2px solid var(--accent-mark); outline-offset:0}
+.ob-tpdialog .tp-hint{margin:var(--s2) 0 0; font:13px/1.45 var(--sans); color:var(--ink-3)}
+.ob-tpdialog .tp-status{margin:0; min-height:1.2em; font:13px/1.4 var(--sans); color:var(--fail-text)}
+.ob-tpdialog .tp-acts{display:flex; justify-content:flex-end; gap:var(--s2)}
+.ob-railtoast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:45; background:var(--ink); color:var(--ground); padding:10px 16px; border-radius:var(--r-lg); font:500 14px/1.4 var(--sans); max-width:90vw}
+.ob-railtoast[hidden]{display:none}
+
+/* ── Tag chips in the note editor (7 Dec 2026) ── */
+.tag-chips{flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:40px; padding:5px 8px; border-radius:var(--r-md); background:var(--stone); cursor:text}
+.tag-chips:focus-within{outline:2px solid var(--accent-mark); outline-offset:0}
+.tag-chips__list{display:contents}
+.tag-chip{display:inline-flex; align-items:center; gap:4px; padding:2px 2px 2px 8px; border-radius:var(--r-sm); background:var(--gold-tint); color:var(--gold); font:600 13px/1.4 var(--sans)}
+.tag-chip.is-new{background:transparent; box-shadow:inset 0 0 0 1px var(--gold)}
+.tag-chip__new{font:500 10.5px/1 var(--mono); color:var(--ink-3); margin-left:2px}
+.tag-chip__x{border:0; background:transparent; color:inherit; font:600 15px/1 var(--sans); width:24px; height:24px; border-radius:var(--r-xs); cursor:pointer; opacity:.75}
+.tag-chip__x:hover{opacity:1; background:color-mix(in oklab,var(--gold) 20%,transparent)}
+.tag-chips__field{flex:1 1 140px}
+.tag-chips__entry{width:100%; min-height:30px; border:0; background:transparent; color:var(--ink); font:15px/1.3 var(--sans); outline:none; padding:0 4px}
+.tag-chips__entry::placeholder{color:var(--ink-3)}
+.tag-suggest__head{margin-left:auto; margin-right:var(--s2); font:12px/1 var(--sans); color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -4892,6 +4931,7 @@ function renderFacets() {
 // Which headings are open is remembered on this device.
 const RAIL_TAGS_OPEN = 'ob.railTagsOpen';
 let railTagsOpen = null;
+let railOrganise = false;   // Organise: drag tags and headings, or edit them with ⋯ (7 Dec 2026)
 function railTagsOpenSet() {
   if (railTagsOpen) return railTagsOpen;
   try { railTagsOpen = new Set(JSON.parse(localStorage.getItem(RAIL_TAGS_OPEN) || '[]')); } catch (_) { railTagsOpen = new Set(); }
@@ -4907,16 +4947,22 @@ function renderRailTags() {
   const open = railTagsOpenSet();
   const only = activeTopics.size === 1 ? [...activeTopics][0] : null;
   const groups = headingGroups(counts);
-  const tagRow = (norm, v, depth) => `<button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}"${only === norm ? ' aria-current="true"' : ''} title="Show notes tagged ${escapeAttr(v.label)}"><span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span><span class="ob-railtag__n">${v.n}</span></button>`;
-  host.innerHTML = `<div class="o-rail__group ob-railtags__head">Tags${activeTopics.size ? ' <button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}</div>` + groups.map(g => {
-    const isOpen = open.has(g.heading) || g.tags.some(([n]) => n === only);
+  const org = railOrganise;
+  const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? 'Drag onto a heading or another tag, or press ⋯' : 'Show notes tagged ' + escapeAttr(v.label)}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span><span class="ob-railtag__n">${v.n}</span></button>${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
+  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button></span></div>`
+    + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯.</p>' : '')
+    + groups.map(g => {
+    const isOpen = org || open.has(g.heading) || g.tags.some(([n]) => n === only);
     const inGroup = new Set(g.tags.map(([n]) => n));
     const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
     const rows = isOpen ? g.tags.filter(([n]) => !under(n)).map(([n, v]) =>
-      tagRow(n, v, 0) + g.tags.filter(([k]) => under(k) === n).map(([k, kv]) => tagRow(k, kv, 1)).join('')).join('') : '';
+      tagRow(n, v, 0, g.heading) + g.tags.filter(([k]) => under(k) === n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
+    const real = g.placed !== false && g.heading !== 'No heading yet';
     return `<div class="ob-railhead${g.depth ? ' is-sub' : ''}" style="--depth:${g.depth || 0}">
+      <div class="ob-railrow"${org && real ? ` draggable="true" data-drag-heading="${escapeAttr(g.heading)}" data-drop-heading="${escapeAttr(g.heading)}"` : ''}>
       <button type="button" class="ob-railhead__btn" data-heading="${escapeAttr(g.heading)}" aria-expanded="${isOpen}">
-        <i class="ph ph-caret-right" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${g.notes}</span></button>
+        <i class="ph ${org && real ? 'ph-dots-six-vertical ob-grip' : 'ph-caret-right'}" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${g.notes}</span></button>
+      ${org && real ? `<button type="button" class="ob-railmore" data-edit-heading="${escapeAttr(g.heading)}" aria-label="Change heading ${escapeAttr(g.heading)}" title="Rename, move or set Personal/Work"><i class="ph ph-dots-three"></i></button>` : ''}</div>
       ${rows}</div>`;
   }).join('');
 }
@@ -4924,6 +4970,16 @@ function renderRailTags() {
 document.addEventListener('click', e => {
   const host = e.target.closest && e.target.closest('#railTags');
   if (!host) return;
+  if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
+  const editTag = e.target.closest('[data-edit-tag]');
+  if (editTag) { openTagPlaceDialog('tag', editTag.dataset.editTag, editTag.dataset.inHeading); return; }
+  const editHead = e.target.closest('[data-edit-heading]');
+  if (editHead) { openTagPlaceDialog('heading', editHead.dataset.editHeading); return; }
+  if (railOrganise) {
+    const t = e.target.closest('[data-label]');
+    if (t) { openTagPlaceDialog('tag', t.dataset.label, t.dataset.inHeading); return; }
+    if (e.target.closest('[data-heading]')) return;
+  }
   const head = e.target.closest('[data-heading]');
   if (head) {
     const set = railTagsOpenSet(), h = head.dataset.heading;
@@ -6524,7 +6580,7 @@ function attachTagTypeahead(input, opts) {
     box.innerHTML = shown.map((c, i) =>
       '<div class="tag-suggest__opt' + (i === hi ? ' is-hi' : '') + '" role="option" id="' + box.id + i + '"' +
       ' aria-selected="' + (i === hi) + '" data-i="' + i + '">' +
-      '<span>' + escapeHtml(c.label) + '</span><span class="o-num">' + c.n + '</span></div>').join('');
+      '<span>' + escapeHtml(c.label) + '</span>' + (() => { const h = topicHeadings && topicHeadings.get(c.label.trim().toLowerCase()); return h && h.heading ? '<span class="tag-suggest__head">' + escapeHtml(h.heading) + '</span>' : ''; })() + '<span class="o-num">' + c.n + '</span></div>').join('');
     if (hi >= 0) input.setAttribute('aria-activedescendant', box.id + hi); else input.removeAttribute('aria-activedescendant');
   }
   function update() {
@@ -6585,7 +6641,85 @@ function attachTagTypeahead(input, opts) {
 
 function wireTagSuggestions(fieldId) {
   const field = document.getElementById(fieldId);
-  if (field) attachTagTypeahead(field, { list: true });
+  if (field) tagChipField(field);
+}
+
+// Tags as chips inside one field (7 Dec 2026). Still one box, as Stewart asked
+// on 5 Nov, but each tag is a gold chip with ×, so a tag is added, seen and
+// removed whole rather than edited as a comma list. The original input stays as
+// the hidden carrier of the comma list, so every save path reads it unchanged;
+// setting its value from code (drafts, import prefill) redraws the chips.
+// Typed in any case, a tag already in use snaps to its own spelling; a tag not
+// yet in use is marked "new", so a typo is visible before it becomes a tag.
+function tagChipField(input) {
+  let wrap = input.closest('.tag-chips');
+  if (!wrap) { wrap = document.createElement('div'); wrap.className = 'tag-chips'; input.replaceWith(wrap); }
+  wrap.innerHTML = '';
+  const placeholder = input.getAttribute('placeholder') || '';
+  const suggestLater = /suggest/i.test(placeholder);
+  input.type = 'hidden';
+  wrap.appendChild(input);
+  const list = document.createElement('span');
+  list.className = 'tag-chips__list';
+  const entry = document.createElement('input');
+  entry.type = 'text';
+  entry.className = 'tag-chips__entry';
+  entry.id = input.id + 'Entry';
+  entry.setAttribute('aria-label', 'Add a tag');
+  wrap.append(list, entry);
+  const field = document.createElement('span');
+  field.className = 'tag-field tag-chips__field';
+  entry.replaceWith(field); field.appendChild(entry);
+
+  const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const raw = () => native.get.call(input);
+  const read = () => raw().split(',').map(x => x.trim()).filter(Boolean);
+  Object.defineProperty(input, 'value', { configurable: true, get() { return raw(); }, set(v) { native.set.call(input, v); paint(); } });
+  // Every tag in the archive, journal entries and all, plus any tag with a heading.
+  const known = () => {
+    const m = new Map(topicCounts());
+    (allThoughts || []).forEach(t => (t.topics || []).forEach(x => { const k = x.trim().toLowerCase(); if (k && !m.has(k)) m.set(k, { label: x.trim(), n: 1 }); }));
+    if (topicHeadings) topicHeadings.forEach((_, k) => { if (!m.has(k)) m.set(k, { label: k, n: 0 }); });
+    return m;
+  };
+  const canonical = label => { const k = known().get(label.trim().toLowerCase()); return k && k.n ? k.label : label.trim(); };
+  function write(tags) {
+    native.set.call(input, tags.join(', '));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    paint();
+  }
+  function paint() {
+    const tags = read();
+    const k = known();
+    list.innerHTML = tags.map((t, i) => {
+      const isNew = !k.has(t.toLowerCase());
+      return `<span class="tag-chip${isNew ? ' is-new' : ''}" title="${isNew ? 'New tag: not used on any other note yet' : escapeAttr(t)}">#${escapeHtml(t)}${isNew ? '<span class="tag-chip__new">new</span>' : ''}<button type="button" class="tag-chip__x" data-rm="${i}" aria-label="Remove tag ${escapeAttr(t)}">×</button></span>`;
+    }).join('');
+    entry.placeholder = tags.length ? 'Add a tag…' : (suggestLater ? 'Add tags, or leave empty to have them suggested after saving' : 'Add a tag…');
+  }
+  function add(label) {
+    const t = canonical(String(label || '').replace(/^#/, ''));
+    entry.value = '';
+    if (!t) return;
+    const tags = read();
+    if (tags.some(x => x.toLowerCase() === t.toLowerCase())) return;
+    write(tags.concat(t));
+  }
+  list.addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]');
+    if (!b) return;
+    const tags = read(); tags.splice(Number(b.dataset.rm), 1); write(tags); entry.focus();
+  });
+  wrap.addEventListener('click', e => { if (e.target === wrap || e.target === list) entry.focus(); });
+  entry.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ',') && entry.value.trim()) { e.preventDefault(); add(entry.value); }
+    else if (e.key === ',' ) e.preventDefault();
+    else if (e.key === 'Backspace' && !entry.value) { const tags = read(); if (tags.length) { tags.pop(); write(tags); } }
+  });
+  entry.addEventListener('input', () => { if (entry.value.includes(',')) entry.value.split(',').slice(0, -1).forEach(add); });
+  entry.addEventListener('blur', () => setTimeout(() => { if (entry.value.trim() && document.activeElement !== entry) add(entry.value); }, 160));
+  attachTagTypeahead(entry, { list: false, onPick: add, have: read });
+  paint();
 }
 
 // anchorOffset: a character position in the note to open at, so that leaving
@@ -15464,6 +15598,165 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
   // Keep "Looking at …" true as the page changes underneath.
   new MutationObserver(() => { if (!panel.hidden) showOn(); }).observe(main, { childList: true });
+})();
+
+// ---------- organising tags (7 Dec 2026) ----------
+// move_tag and change_heading on the archive server; they change only how tags
+// are grouped, never which tags a note has. After each change the headings are
+// read again and everything that shows them redraws.
+async function tagPlaceCall(name, args) {
+  const result = await mcpRequest('tools/call', { name, arguments: args });
+  const block = ((result && result.content) || []).find(b => b.type === 'text');
+  const text = block ? block.text : '';
+  if (!result || result.isError) throw new Error(text || 'The archive did not answer.');
+  return text;
+}
+function allHeadingNames() {
+  const names = new Set();
+  if (topicHeadings) topicHeadings.forEach(h => h && h.heading && names.add(h.heading));
+  headingSides.forEach((_, h) => names.add(h));
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+async function tagPlaceDo(name, args, note) {
+  const text = await tagPlaceCall(name, args);
+  await loadTopicHeadings();
+  railToast(note || text);
+}
+function railToast(text) {
+  let t = document.getElementById('railToast');
+  if (!t) { t = document.createElement('div'); t.id = 'railToast'; t.className = 'ob-railtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = text; t.hidden = false;
+  clearTimeout(railToast.timer); railToast.timer = setTimeout(() => { t.hidden = true; }, 4000);
+}
+
+function openTagPlaceDialog(kind, name, inHeading) {
+  const heads = allHeadingNames();
+  const opt = (v, label, sel) => `<option value="${escapeAttr(v)}"${sel ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+  let body = '';
+  if (kind === 'tag') {
+    const placed = topicHeadings && topicHeadings.get(name.trim().toLowerCase());
+    const cur = placed ? placed.heading : '';
+    const parent = placed && placed.parent ? placed.parent : '';
+    body = `<h3 id="tpTitle">Tag <span class="tp-tag">#${escapeHtml(name)}</span></h3>
+      <label class="tp-l" for="tpHeading">Heading</label>
+      <select id="tpHeading">${cur ? '' : opt('', 'Choose a heading…', true)}${heads.map(h => opt(h, h, h === cur)).join('')}${opt('__new', 'New heading…', false)}</select>
+      <input id="tpNewHeading" class="tp-in" placeholder="Name of the new heading" hidden>
+      <label class="tp-l" for="tpParent">Sits under</label>
+      <select id="tpParent"></select>
+      <p class="tp-hint">Its own sub-tags move with it. Notes keep all their tags: this only changes where the tag is shelved.</p>`;
+    host(body, async (d, status) => {
+      const hv = d.querySelector('#tpHeading').value;
+      const heading = hv === '__new' ? d.querySelector('#tpNewHeading').value.trim() : hv;
+      const under = d.querySelector('#tpParent').value;
+      if (!heading && !under) { status.textContent = 'Choose a heading.'; return false; }
+      await tagPlaceDo('move_tag', under ? { topic: name, parent_topic: under } : { topic: name, heading, parent_topic: null });
+      return true;
+    }, d => {
+      const hs = d.querySelector('#tpHeading'), ps = d.querySelector('#tpParent'), nh = d.querySelector('#tpNewHeading');
+      const fill = () => {
+        nh.hidden = hs.value !== '__new';
+        const inH = [];
+        if (topicHeadings) topicHeadings.forEach((h, norm) => {
+          if (h && h.heading === hs.value && norm !== name.trim().toLowerCase()) inH.push(topicCounts().get(norm)?.label || norm);
+        });
+        inH.sort((a, b) => a.localeCompare(b));
+        ps.innerHTML = opt('', 'Nothing: the top of the heading', !parent) + inH.map(t => opt(t, '#' + t, t.toLowerCase() === parent.toLowerCase())).join('');
+        if (hs.value === '__new') nh.focus();
+      };
+      hs.addEventListener('change', fill); fill();
+    });
+  } else {
+    const side = headingSides.get(name) || '';
+    const parent = headingParents.get(name) || '';
+    body = `<h3 id="tpTitle">Heading</h3>
+      <label class="tp-l" for="tpName">Name</label>
+      <input id="tpName" class="tp-in" value="${escapeAttr(name)}">
+      <label class="tp-l" for="tpUnder">Sits under</label>
+      <select id="tpUnder">${opt('', 'Nothing: a top-level heading', !parent)}${heads.filter(h => h !== name).map(h => opt(h, h, h === parent)).join('')}</select>
+      <label class="tp-l" for="tpSide">Shows on</label>
+      <select id="tpSide">${side ? '' : opt('', 'Both Personal and Work', true)}${opt('personal', 'Personal', side === 'personal')}${opt('work', 'Work', side === 'work')}</select>
+      <p class="tp-hint">Its tags and sub-headings go with it. A heading under another takes that heading's side.</p>`;
+    host(body, async (d, status) => {
+      const rename = d.querySelector('#tpName').value.trim();
+      const under = d.querySelector('#tpUnder').value;
+      const sv = d.querySelector('#tpSide').value;
+      if (!rename) { status.textContent = 'Give the heading a name.'; return false; }
+      const args = { heading: name };
+      if (rename !== name) args.rename_to = rename;
+      if (under !== parent) args.parent = under || null;
+      if (sv && sv !== side && !under) args.side = sv;
+      if (Object.keys(args).length === 1) return true;
+      await tagPlaceDo('change_heading', args);
+      return true;
+    });
+  }
+  function host(html, save, wire) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ob-tpwrap';
+    wrap.innerHTML = `<form class="ob-tpdialog" role="dialog" aria-modal="true" aria-labelledby="tpTitle">${html}
+      <p class="tp-status" role="status"></p>
+      <div class="tp-acts"><button type="button" class="o-btn" data-tp-cancel>Cancel</button><button type="submit" class="o-btn o-btn--primary">Save</button></div></form>`;
+    document.body.appendChild(wrap);
+    const d = wrap.querySelector('form'), status = d.querySelector('.tp-status');
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-tp-cancel]')) close(); });
+    if (wire) wire(d);
+    d.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = d.querySelector('[type=submit]');
+      btn.disabled = true; status.textContent = 'Saving…';
+      try { if (await save(d, status)) close(); }
+      catch (err) { status.textContent = err.message; }
+      finally { btn.disabled = false; }
+    });
+    (d.querySelector('select, input') || d).focus();
+  }
+}
+
+// Drag and drop in Organise mode.
+(() => {
+  let drag = null;
+  const host = () => document.getElementById('railTags');
+  document.addEventListener('dragstart', e => {
+    const row = e.target.closest && e.target.closest('#railTags [draggable="true"]');
+    if (!row) return;
+    drag = row.dataset.dragTag ? { kind: 'tag', name: row.dataset.dragTag } : { kind: 'heading', name: row.dataset.dragHeading };
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', drag.name); } catch (_) {}
+    row.classList.add('is-dragging');
+  });
+  document.addEventListener('dragend', () => {
+    drag = null;
+    const h = host(); if (h) h.querySelectorAll('.is-dragging, .is-drop').forEach(x => x.classList.remove('is-dragging', 'is-drop'));
+  });
+  const target = e => {
+    if (!drag || !e.target.closest) return null;
+    const t = e.target.closest('#railTags [data-drop-heading], #railTags [data-drop-tag], #railTags [data-drop-top]');
+    if (!t) return null;
+    if (drag.kind === 'heading' && t.dataset.dropTag) return null;
+    if (drag.kind === 'tag' && t.dataset.dropTop !== undefined) return null;
+    if ((t.dataset.dropHeading || t.dataset.dropTag) === drag.name) return null;
+    return t;
+  };
+  document.addEventListener('dragover', e => {
+    const t = target(e); if (!t) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    host().querySelectorAll('.is-drop').forEach(x => x !== t && x.classList.remove('is-drop'));
+    t.classList.add('is-drop');
+  });
+  document.addEventListener('drop', async e => {
+    const t = target(e); if (!t) return;
+    e.preventDefault();
+    const d = drag; drag = null;
+    try {
+      if (d.kind === 'tag' && t.dataset.dropHeading) await tagPlaceDo('move_tag', { topic: d.name, heading: t.dataset.dropHeading, parent_topic: null });
+      else if (d.kind === 'tag' && t.dataset.dropTag) await tagPlaceDo('move_tag', { topic: d.name, parent_topic: t.dataset.dropTag });
+      else if (d.kind === 'heading' && t.dataset.dropHeading) await tagPlaceDo('change_heading', { heading: d.name, parent: t.dataset.dropHeading });
+      else if (d.kind === 'heading' && t.dataset.dropTop !== undefined) await tagPlaceDo('change_heading', { heading: d.name, parent: null });
+    } catch (err) { railToast(err.message); }
+  });
 })();
 </script>
 
