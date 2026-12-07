@@ -3569,6 +3569,10 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-ask__src button,.ob-ask__src a{all:unset; cursor:pointer; color:var(--accent-deep); padding:3px 0; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px}
 .ob-ask__src button:hover,.ob-ask__src a:hover{color:var(--ink)}
 .ob-ask__meta{font:11.5px/1.4 var(--mono); color:var(--ink-3); margin-top:var(--s1)}
+.ob-ask__steps{margin-top:var(--s2); font:12px/1.5 var(--mono); color:var(--ink-3)}
+.ob-ask__steps summary{cursor:pointer; min-height:28px; display:flex; align-items:center}
+.ob-ask__steps summary:hover{color:var(--ink)}
+.ob-ask__steps ol{margin:var(--s1) 0 0; padding-left:1.4em; font:12.5px/1.5 var(--sans); color:var(--ink-2)}
 .ob-ask__wait{color:var(--ink-3); font:14px/1.5 var(--sans)}
 .ob-ask__err{padding:var(--s3); border-radius:var(--r-lg); background:var(--fail-tint); color:var(--ink); font:14px/1.5 var(--sans)}
 .ob-ask__form{display:flex; gap:var(--s2); align-items:flex-end; padding:var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px))}
@@ -15267,7 +15271,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   function answerHtml(text, notes) {
     let html = renderBodyHtml(text);
-    html = html.replace(/\[(\d{1,2})\]/g, (m, n) => notes[n - 1] ? `<button type="button" class="ob-ask__cite" data-note="${escapeHtml(notes[n - 1].id)}" title="${escapeHtml(notes[n - 1].title)}">${n}</button>` : m);
+    const byN = new Map(notes.map((x, i) => [Number(x.n || i + 1), x]));
+    html = html.replace(/\[(\d{1,3})\]/g, (m, n) => { const x = byN.get(Number(n)); return x ? `<button type="button" class="ob-ask__cite" data-note="${escapeHtml(x.id)}" title="${escapeHtml(x.title)}">${n}</button>` : m; });
     return html;
   }
   function add(cls, html) {
@@ -15283,7 +15288,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (busy || !question) return;
     busy = true;
     add('ob-ask__q', escapeHtml(question));
-    const wait = add('ob-ask__wait', 'Thinking…');
+    const wait = add('ob-ask__wait', scope === 'page' ? 'Thinking…' : 'Searching your notes… (this can take a little while)');
     const used = scope;
     let res = null, payload = {};
     try {
@@ -15306,10 +15311,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const notes = payload.notes || [];
     const web = payload.web || [];
     let src = '';
-    if (notes.length) src += '<b>From your notes</b>' + notes.map((n, i) => `<button type="button" data-note="${escapeHtml(n.id)}">${i + 1}. ${escapeHtml(n.title)}</button>`).join('');
+    if (notes.length) src += '<b>From your notes</b>' + notes.map((n, i) => `<button type="button" data-note="${escapeHtml(n.id)}">${escapeHtml(String(n.n || i + 1))}. ${escapeHtml(n.title)}</button>`).join('');
     if (web.length) src += '<b>From the web</b>' + web.map(w => `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener">${escapeHtml(w.title)}</a>`).join('');
     const label = { page: 'This page', brain: 'Open Brain', web: 'Web' }[used];
-    add('ob-ask__a', answerHtml(payload.answer, notes) + (src ? `<div class="ob-ask__src">${src}</div>` : '') + `<div class="ob-ask__meta">${label} · ${escapeHtml(String(payload.model || 'Claude').replace(/^~?anthropic\//, ''))}</div>`);
+    const steps = payload.steps || [];
+    const searches = steps.filter(x => x.tool !== 'open_note').length, opened = steps.filter(x => x.tool === 'open_note').length;
+    const did = steps.length ? `<details class="ob-ask__steps"><summary>${searches} ${searches === 1 ? 'search' : 'searches'} · opened ${opened} ${opened === 1 ? 'note' : 'notes'} · saw ${Number(payload.seen) || 0}</summary><ol>${steps.map(x => `<li>${escapeHtml(x.detail)}</li>`).join('')}</ol></details>` : '';
+    add('ob-ask__a', answerHtml(payload.answer, notes) + (src ? `<div class="ob-ask__src">${src}</div>` : '') + did + `<div class="ob-ask__meta">${label} · ${escapeHtml(String(payload.model || 'Claude').replace(/^~?anthropic\//, ''))}</div>`);
     history.push({ role: 'user', content: question }, { role: 'assistant', content: payload.answer });
     busy = false;
   }

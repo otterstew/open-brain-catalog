@@ -12,7 +12,7 @@ import { checkPlan, isDay, type PlanBlockIn } from "./plan.ts";
 import { checkItemText, checkList, isId, LIST_KINDS, type ListItemRow, type ListRow, listsAsText } from "./lists.ts";
 import { fallbackSuggestion, FILED_AS, type InboxRow, normaliseSuggestion, SORTER_MODEL, sorterPrompt, type Suggestion } from "./inbox.ts";
 import { checkTelegramText, sendTelegram, TELEGRAM_MAX } from "./telegram.ts";
-import { ASK_MODEL_DEFAULT, askBody, checkAsk, toSources, webCitations } from "./ask.ts";
+import { ASK_LIMITS, ASK_MODEL_DEFAULT, checkAsk, formatNote, formatNoteList, type ModelMessage, type NoteRegistry, type NoteRow, runAsk } from "./ask.ts";
 import { AUDIO_BUCKET, audioFormat, cleanAudioPaths, cleanPaths, cleanTranscript, decodeAudio, decodeImage, isAudioPath, newAudioPath, newPhotoPath, PHOTO_BUCKET, PHOTO_SIGN_SECONDS, toBase64, TRANSCRIBE_MAX_BYTES, TRANSCRIBE_MODEL } from "./photos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -3157,8 +3157,58 @@ function unauthorizedResponse(id: string | number | null): Response {
 
 // ---------- Ask Claude (7 Dec 2026) ----------
 // POST /ask {question, scope: "page"|"brain"|"web", page: {view, title, text}, history}
-// Answers with {answer, notes: [{id, title}], web: [{title, url}], model}. Reads only.
+// Claude searches the archive itself with read-only tools (ask.ts runAsk).
+// Answers {answer, notes: [{n, id, title}], steps: [{tool, detail}], seen, web, model}.
 const ASK_MODEL = Deno.env.get("ASK_MODEL") || ASK_MODEL_DEFAULT;
+const ASK_COLUMNS = "id, content, metadata, created_at";
+
+function clampInt(v: unknown, lo: number, hi: number, dflt: number) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+}
+const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+async function askTool(name: string, args: Record<string, unknown>, reg: NoteRegistry): Promise<{ text: string; detail: string }> {
+  if (name === "search_notes") {
+    const query = String(args.query || "").trim().slice(0, 500);
+    if (!query) return { text: "Give a query.", detail: "" };
+    const limit = clampInt(args.limit, 1, 40, 12);
+    const { data } = await matchThoughts({ query_embedding: await getEmbedding(query), match_threshold: 0.3, match_count: limit + 10, filter: {} });
+    const rows = ((data || []) as ThoughtMatch[]);
+    const hidden = await shelvedIds(rows.map((r) => r.id));
+    const found = rows.filter((r) => !hidden.has(r.id)) as unknown as NoteRow[];
+    if (found.length < limit) {
+      const have = new Set(found.map((r) => r.id));
+      for (const hit of await keywordMatches(query, limit - found.length)) if (!have.has(hit.id)) found.push(hit as unknown as NoteRow);
+    }
+    const list = found.slice(0, limit);
+    return { text: formatNoteList(list, reg, `Search "${query}": ${list.length} notes`), detail: `Searched “${query}” (${list.length})` };
+  }
+  if (name === "list_notes") {
+    const limit = clampInt(args.limit, 1, ASK_LIMITS.listMax, 30);
+    let q = supabase.from("thoughts").select(ASK_COLUMNS).eq("shelved", false).order("created_at", { ascending: false }).limit(limit);
+    const bits: string[] = [];
+    if (typeof args.topic === "string" && args.topic.trim()) { q = q.contains("metadata", { topics: [args.topic.trim()] }); bits.push("#" + args.topic.trim()); }
+    if (typeof args.person === "string" && args.person.trim()) { q = q.contains("metadata", { people: [args.person.trim()] }); bits.push(args.person.trim()); }
+    if (typeof args.type === "string" && args.type) { q = q.contains("metadata", { type: args.type }); bits.push(args.type); }
+    if (isDate(args.since)) { q = q.gte("created_at", args.since + "T00:00:00Z"); bits.push("from " + args.since); }
+    if (isDate(args.until)) { q = q.lte("created_at", args.until + "T23:59:59Z"); bits.push("to " + args.until); }
+    const { data, error } = await q;
+    if (error) return { text: "List error: " + error.message, detail: "" };
+    const rows = (data || []) as NoteRow[];
+    const what = bits.join(", ") || "recent notes";
+    return { text: formatNoteList(rows, reg, `Listed ${what}: ${rows.length} notes${rows.length === limit ? " (limit reached; there may be more)" : ""}`), detail: `Listed ${what} (${rows.length})` };
+  }
+  if (name === "open_note") {
+    const id = reg.idFor(String(args.note || ""));
+    if (!id) return { text: "No such note number or id.", detail: "" };
+    const { data, error } = await supabase.from("thoughts").select(ASK_COLUMNS).eq("id", id).single();
+    if (error || !data) return { text: "Could not open that note.", detail: "" };
+    const row = data as NoteRow;
+    return { text: formatNote(row, reg), detail: `Opened “${thoughtTitle(row.content || "", row.created_at, row.metadata)}”` };
+  }
+  return { text: "Unknown tool.", detail: "" };
+}
 
 async function askClaude(c: Context) {
   let body: unknown = null;
@@ -3166,33 +3216,23 @@ async function askClaude(c: Context) {
   const req = checkAsk(body);
   if (typeof req === "string") return c.json({ error: req }, 400, corsHeaders);
   try {
-    let notes: { id: string; title: string; snippet: string }[] = [];
-    if (req.scope !== "page") {
-      const q = (req.page?.title ? req.page.title + "\n" : "") + req.question;
-      const { data } = await matchThoughts({ query_embedding: await getEmbedding(q), match_threshold: 0.3, match_count: 16, filter: {} });
-      const rows = (data || []) as ThoughtMatch[];
-      const hidden = await shelvedIds(rows.map((t) => t.id));
-      notes = toSources(rows.filter((t) => !hidden.has(t.id)) as { id: string; content?: string; metadata?: Record<string, unknown> }[]);
-    }
-    const r = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify(askBody(req, notes, ASK_MODEL)),
-    });
-    if (!r.ok) {
-      const msg = await r.text().catch(() => "");
-      return c.json({ error: `The model did not answer (${r.status}). ${msg.slice(0, 200)}` }, 502, corsHeaders);
-    }
-    const d = await r.json();
-    const message = d?.choices?.[0]?.message;
-    return c.json({
-      answer: String(message?.content || "").trim() || "No answer came back.",
-      notes: notes.map((n) => ({ id: n.id, title: n.title })),
-      web: webCitations(message),
-      model: d?.model || ASK_MODEL,
-    }, 200, corsHeaders);
+    const callModel = async (b: Record<string, unknown>) => {
+      const r = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify(b),
+      });
+      if (!r.ok) {
+        const msg = await r.text().catch(() => "");
+        throw new Error(`The model did not answer (${r.status}). ${msg.slice(0, 200)}`);
+      }
+      const d = await r.json();
+      return { message: (d?.choices?.[0]?.message || {}) as ModelMessage, model: d?.model };
+    };
+    const out = await runAsk(req, ASK_MODEL, callModel, askTool);
+    return c.json(out, 200, corsHeaders);
   } catch (err) {
-    return c.json({ error: (err as Error).message }, 500, corsHeaders);
+    return c.json({ error: (err as Error).message }, 502, corsHeaders);
   }
 }
 
