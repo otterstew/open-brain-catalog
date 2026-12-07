@@ -3600,6 +3600,28 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 }
 .note-card-dot{background:var(--ink-3)!important}
 .note-card-foot{display:flex; justify-content:space-between; gap:var(--s2)}
+
+/* ── Tags in the rail (7 Dec 2026) ── */
+.o-rail{max-height:100vh; position:sticky; top:0}
+.ob-railtags{flex:1 1 auto; min-height:0; overflow-y:auto; margin:var(--s4) calc(-1 * var(--s3)) 0; padding:0 var(--s3) var(--s4)}
+.ob-railtags__head{display:flex; align-items:center; justify-content:space-between}
+.ob-railtags__clear{border:0; background:none; color:var(--accent-deep); font:500 12px/1 var(--sans); cursor:pointer; padding:4px 0; min-height:28px}
+.ob-railtags__clear:hover{color:var(--ink)}
+.ob-railhead{margin-left:calc(var(--depth,0) * 12px)}
+.ob-railhead__btn,.ob-railtag{display:flex; align-items:center; gap:8px; width:100%; min-height:32px; padding:0 8px; border:0; border-radius:var(--r-md);
+  background:transparent; color:var(--ink-2); font:500 13.5px/1.2 var(--sans); text-align:left; cursor:pointer}
+.ob-railhead__btn{color:var(--ink); font-weight:600}
+.ob-railhead__btn:hover,.ob-railtag:hover{background:var(--stone)}
+.ob-railhead__btn i{font-size:12px; color:var(--ink-3); transition:transform .15s var(--ease)}
+.ob-railhead__btn[aria-expanded="true"] i{transform:rotate(90deg)}
+.ob-railhead__btn span:first-of-type,.ob-railtag__name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ob-railtag{padding-left:28px; font-weight:400}
+.ob-railtag.is-sub{padding-left:44px}
+.ob-railtag__hash{color:var(--gold); font-weight:600; width:10px; flex:none}
+.ob-railtag__n{margin-left:auto; font:500 11.5px/1 var(--mono); color:var(--ink-3); flex:none}
+.ob-railtag[aria-current="true"]{background:var(--gold-tint); color:var(--ink); font-weight:600}
+.ob-railtag[aria-current="true"] .ob-railtag__n{color:var(--ink-2)}
+@media (max-width:760px){ .ob-railtags{display:none} }
 </style>
 </head>
 <body>
@@ -3742,6 +3764,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks calendar meetings" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
     <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, stays, money and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
     <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask Claude about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask Claude</span><kbd class="ob-kbd">⌘J</kbd></button>
+    <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
+    <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
   </nav>
 
   <div class="drawer">
@@ -4861,7 +4885,64 @@ function renderFacets() {
   renderFacetPanel();
 }
 
+// ---------- tags in the rail (7 Dec 2026) ----------
+// Bear's tag list: each heading (Practice, Home, Work…) folds open to its tags
+// with their counts. Clicking a tag shows just that tag's notes; clicking it
+// again shows everything. Several tags at once is still the Filter's job.
+// Which headings are open is remembered on this device.
+const RAIL_TAGS_OPEN = 'ob.railTagsOpen';
+let railTagsOpen = null;
+function railTagsOpenSet() {
+  if (railTagsOpen) return railTagsOpen;
+  try { railTagsOpen = new Set(JSON.parse(localStorage.getItem(RAIL_TAGS_OPEN) || '[]')); } catch (_) { railTagsOpen = new Set(); }
+  return railTagsOpen;
+}
+function saveRailTagsOpen() { try { localStorage.setItem(RAIL_TAGS_OPEN, JSON.stringify([...railTagsOpenSet()])); } catch (_) {} }
+
+function renderRailTags() {
+  const host = document.getElementById('railTags');
+  if (!host || isPhone()) return;
+  const counts = topicCounts();
+  if (!counts.size) { host.innerHTML = ''; return; }
+  const open = railTagsOpenSet();
+  const only = activeTopics.size === 1 ? [...activeTopics][0] : null;
+  const groups = headingGroups(counts);
+  const tagRow = (norm, v, depth) => `<button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}"${only === norm ? ' aria-current="true"' : ''} title="Show notes tagged ${escapeAttr(v.label)}"><span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span><span class="ob-railtag__n">${v.n}</span></button>`;
+  host.innerHTML = `<div class="o-rail__group ob-railtags__head">Tags${activeTopics.size ? ' <button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}</div>` + groups.map(g => {
+    const isOpen = open.has(g.heading) || g.tags.some(([n]) => n === only);
+    const inGroup = new Set(g.tags.map(([n]) => n));
+    const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
+    const rows = isOpen ? g.tags.filter(([n]) => !under(n)).map(([n, v]) =>
+      tagRow(n, v, 0) + g.tags.filter(([k]) => under(k) === n).map(([k, kv]) => tagRow(k, kv, 1)).join('')).join('') : '';
+    return `<div class="ob-railhead${g.depth ? ' is-sub' : ''}" style="--depth:${g.depth || 0}">
+      <button type="button" class="ob-railhead__btn" data-heading="${escapeAttr(g.heading)}" aria-expanded="${isOpen}">
+        <i class="ph ph-caret-right" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${g.notes}</span></button>
+      ${rows}</div>`;
+  }).join('');
+}
+
+document.addEventListener('click', e => {
+  const host = e.target.closest && e.target.closest('#railTags');
+  if (!host) return;
+  const head = e.target.closest('[data-heading]');
+  if (head) {
+    const set = railTagsOpenSet(), h = head.dataset.heading;
+    if (set.has(h)) set.delete(h); else set.add(h);
+    saveRailTagsOpen(); renderRailTags();
+    return;
+  }
+  const clear = e.target.closest('[data-tags-clear]');
+  const tag = e.target.closest('[data-tag]');
+  if (!clear && !tag) return;
+  if (viewMode !== 'notes') document.getElementById('modeNotes').click();
+  const norm = tag && tag.dataset.tag;
+  const already = norm && activeTopics.size === 1 && activeTopics.has(norm);
+  activeTopics = new Set(clear || already ? [] : [norm]);
+  applyFilters();
+});
+
 function applyFilters() {
+  try { renderRailTags(); } catch (_) { /* the rail tags must never stop the list */ }
   const base = searchMode ? displayed.baseResults : allThoughts;
   let filtered = base.filter(t => inNotesView(t) && onActiveSide(t));
   if (activeTypes.size > 0) {
