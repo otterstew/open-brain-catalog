@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Stew's 2nd Brain</title>
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#EDEBE7" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#1C1B19" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F5F7F7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0F171B" media="(prefers-color-scheme: dark)" />
 <script>
 /* Light / dark: "auto" follows the device; a choice made with the header button is
    remembered per device. Runs before first paint so the page never flashes. */
@@ -22,100 +22,82 @@
 <link rel="icon" href="icon-192.png" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/light/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <style>
-/* otter:start v2.2 — Otter design language. Source: ~/.claude/skills/otter-design/otter.css
-   Paste this block whole into an app's <style>. Re-sync by replacing everything
-   between otter:start and otter:end. App-specific CSS goes after otter:end.
-   Also needed in <head>:
-   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-   App colour: <html lang="en-GB" data-hue="heather|sea|teal|moss|ochre|blossom">
-   Contrast (v2.2): ink, ink-2, ink-3 and accent-deep pass WCAG AA (4.5:1) for text on
-   ground, paper and stone in light and dark, as do ok-text, warn-text and fail-text;
-   accent-mark and the signals pass 3:1 for icons, rings and dots. ink-dim is decoration only (focus-mode fade, strike lines).  */
+/* open-brain-design:start v1.0 — Night tide (was Otter v2.2). Source of truth: the "Open Brain" design system artifact.
+   Variable and class names (o-*) are Otter's, kept so the app needed no markup changes. */
 
-/* ── Typewriter faces: iA Writer Quattro (words) and Mono (numbers). SIL OFL, pinned. ── */
-@font-face{font-family:"iA Quattro";font-weight:400;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/iaolo/iA-Fonts@c6588670c71e9ac628acc27b72cde4bf12726b7f/iA%20Writer%20Quattro/Webfonts/iAWriterQuattroS-Regular.woff2") format("woff2")}
-@font-face{font-family:"iA Quattro";font-weight:400;font-style:italic;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/iaolo/iA-Fonts@c6588670c71e9ac628acc27b72cde4bf12726b7f/iA%20Writer%20Quattro/Webfonts/iAWriterQuattroS-Italic.woff2") format("woff2")}
-@font-face{font-family:"iA Quattro";font-weight:700;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/iaolo/iA-Fonts@c6588670c71e9ac628acc27b72cde4bf12726b7f/iA%20Writer%20Quattro/Webfonts/iAWriterQuattroS-Bold.woff2") format("woff2")}
-@font-face{font-family:"iA Quattro";font-weight:700;font-style:italic;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/iaolo/iA-Fonts@c6588670c71e9ac628acc27b72cde4bf12726b7f/iA%20Writer%20Quattro/Webfonts/iAWriterQuattroS-BoldItalic.woff2") format("woff2")}
-@font-face{font-family:"iA Mono";font-weight:400;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/iaolo/iA-Fonts@c6588670c71e9ac628acc27b72cde4bf12726b7f/iA%20Writer%20Mono/Webfonts/iAWriterMonoS-Regular.woff2") format("woff2")}
-@font-face{font-family:"iA Mono";font-weight:700;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/iaolo/iA-Fonts@c6588670c71e9ac628acc27b72cde4bf12726b7f/iA%20Writer%20Mono/Webfonts/iAWriterMonoS-Bold.woff2") format("woff2")}
-
+/* ── Night tide tokens. Otter's variable names are kept as aliases so the app's own
+   CSS (which only uses tokens) recolours without changes. ── */
 :root{
-  /* ── Earthy hues: one per app, used as a light touch ── */
-  --heather:#7A5C8E; --sea:#3E6E8E; --teal:#3F7A7B; --moss:#5E7A4A; --ochre:#A8741C; --blossom:#B0566F;
+  /* note tints (data-tint) — softened to sit on the dark ground */
+  --heather:#8A73A0; --sea:#4E86A8; --moss:#6E9A5A; --ochre:#C0913A; --blossom:#C06A84;
+  --teal-hue:#0E6B6A; --teal:var(--teal-hue);
 
-  /* ── Signals (same in every app) ── */
-  --ok:#5E7A4A; --warn:#A8741C; --fail:#A8473A;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --read:Literata,Georgia,serif;
+  --serif:var(--sans);   /* Otter's headings face is now the interface face */
+  --type:var(--sans);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --t-xs:.75rem; --t-sm:.8125rem; --t-md:.9375rem; --t-lg:1.0625rem;
+  --t-xl:1.375rem; --t-2xl:1.75rem; --t-3xl:2.25rem; --t-4xl:3.5rem;
 
-  /* ── Type: typewriter for words, a quiet serif for feeling, mono for figures ── */
-  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
-  --type:"iA Quattro",ui-monospace,"SF Mono",Menlo,monospace;
-  --mono:"iA Mono",ui-monospace,"SF Mono",Menlo,monospace;
-  --t-xs:.75rem; --t-sm:.8125rem; --t-md:1rem; --t-lg:1.0625rem;
-  --t-xl:1.625rem; --t-2xl:2.25rem; --t-3xl:3rem; --t-4xl:4.5rem;
-
-  /* ── Space (4px steps) and shape ── */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:72px;
-  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:18px;
+  --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:12px;
   --ease:cubic-bezier(.2,.7,.3,1);
-
-  --accent:var(--heather);
 }
-[data-hue="heather"]{--accent:var(--heather)}
-[data-hue="sea"]    {--accent:var(--sea)}
-[data-hue="teal"]   {--accent:var(--teal)}
-[data-hue="moss"]   {--accent:var(--moss)}
-[data-hue="ochre"]  {--accent:var(--ochre)}
-[data-hue="blossom"]{--accent:var(--blossom)}
+[data-hue]{--accent:var(--teal)}
+[data-hue="heather"]{--accent:var(--teal)}   /* the app's own hue is teal now */
+[data-hue="sea"]{--accent:var(--sea)} [data-hue="moss"]{--accent:var(--moss)}
+[data-hue="ochre"]{--accent:var(--ochre)} [data-hue="blossom"]{--accent:var(--blossom)}
 
-/* ── Light: Kim Klassen's greige and charcoal. Roles live on every [data-hue] too. ── */
-:root,[data-hue]{
-  --ground:#EDEBE7;   /* the page */
-  --paper:#F6F5F2;    /* the note, rows, panels */
-  --stone:#E1DFD8;    /* fields, chips, tracks */
-  --stone-2:#CAC4BE;  /* rules, faded marks */
-  --taupe:#6F6258;    /* the ticker */
-  --ink:#3D3D39; --ink-2:#4F4E48; --ink-3:#63615B; --ink-dim:#B9B6AE;
-  --on-ink:#F6F5F2;
-  --accent-tint:color-mix(in oklab,var(--accent),var(--paper) 86%);
-  --accent-deep:color-mix(in oklab,var(--accent),black 18%);  /* accent for text */
-  --accent-mark:var(--accent);  /* accent for icons, rings, underlines, fills under icons */
-  --ok-tint:color-mix(in oklab,var(--ok),var(--paper) 84%);
-  --warn-tint:color-mix(in oklab,var(--warn),var(--paper) 84%);
-  --fail-tint:color-mix(in oklab,var(--fail),var(--paper) 86%);
-  --ok-text:color-mix(in oklab,var(--ok),black 24%); --warn-text:color-mix(in oklab,var(--warn),black 24%); --fail-text:color-mix(in oklab,var(--fail),black 24%);  /* signals as words */
-  color-scheme:light;
+/* ── Night (default) ── */
+:root,:root [data-hue]{
+  --ground:#0F171B;   /* page, the note */
+  --side:#0A1114;     /* sidebar, tab bar */
+  --paper:#142024;    /* rows, panels, cards */
+  --stone:#1B2A30;    /* fields, chips, selected */
+  --stone-2:#2A3B41;  /* rules, faded marks */
+  --taupe:#0A1114;
+  --ink:#E2EBEB; --ink-2:#A9B8BA; --ink-3:#8FA0A3; --ink-dim:#3E5156; --on-ink:#0F171B;
+  --teal:#4FC1B8; --accent:var(--teal);
+  --accent-deep:#5CCBC2; --accent-mark:#4FC1B8;
+  --accent-tint:color-mix(in oklab,var(--accent),var(--paper) 80%);
+  --gold:#E2B85C; --gold-tint:#2B2412;
+  --ok:#6CC58A; --warn:#E8A25A; --fail:#F2837B;
+  --ok-text:#6CC58A; --warn-text:#E8A25A; --fail-text:#F2837B;
+  --ok-tint:color-mix(in oklab,var(--ok),var(--paper) 78%);
+  --warn-tint:color-mix(in oklab,var(--warn),var(--paper) 78%);
+  --fail-tint:color-mix(in oklab,var(--fail),var(--paper) 78%);
+  color-scheme:dark;
 }
-/* ── Dark: warm charcoal, not blue-black ── */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]),:root:not([data-theme="light"]) [data-hue]{
-    --ground:#1C1B19; --paper:#252421; --stone:#302E2B; --stone-2:#4A4743; --taupe:#5E544D;
-    --ink:#E8E5DF; --ink-2:#B3AFA7; --ink-3:#9A9790; --ink-dim:#5C5954; --on-ink:#1C1B19;
-    --accent-tint:color-mix(in oklab,var(--accent),var(--paper) 72%);
-    --accent-deep:color-mix(in oklab,var(--accent),white 38%); --accent-mark:var(--accent-deep);
-    --ok:#849A75; --warn:#BE965E; --fail:#C17569;
-    --ok-tint:color-mix(in oklab,var(--ok),var(--paper) 70%);
-    --warn-tint:color-mix(in oklab,var(--warn),var(--paper) 70%);
-    --fail-tint:color-mix(in oklab,var(--fail),var(--paper) 70%);
-    --ok-text:color-mix(in oklab,var(--ok),white 35%); --warn-text:color-mix(in oklab,var(--warn),white 35%); --fail-text:color-mix(in oklab,var(--fail),white 35%);
-    color-scheme:dark;
+/* ── Day: follows the device when no choice is saved, or the header's choice ── */
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]),:root:not([data-theme="dark"]) [data-hue]{
+    --ground:#F5F7F7; --side:#E9EEEE; --paper:#FBFCFC; --stone:#E3EAEA; --stone-2:#C9D4D4; --taupe:#E9EEEE;
+    --ink:#13202A; --ink-2:#46545C; --ink-3:#56646C; --ink-dim:#A6B3B5; --on-ink:#F5F7F7;
+    --teal:#0E6B6A; --accent-deep:#0E6B6A; --accent-mark:#0E6B6A;
+    --accent-tint:color-mix(in oklab,var(--accent),var(--paper) 88%);
+    --gold:#7A5612; --gold-tint:#F3E7CC;
+    --ok:#256B41; --warn:#8A4F0E; --fail:#B0352D; --ok-text:#256B41; --warn-text:#8A4F0E; --fail-text:#B0352D;
+    --ok-tint:color-mix(in oklab,var(--ok),var(--paper) 86%);
+    --warn-tint:color-mix(in oklab,var(--warn),var(--paper) 86%);
+    --fail-tint:color-mix(in oklab,var(--fail),var(--paper) 88%);
+    color-scheme:light;
   }
 }
-:root[data-theme="dark"],:root[data-theme="dark"] [data-hue]{
-  --ground:#1C1B19; --paper:#252421; --stone:#302E2B; --stone-2:#4A4743; --taupe:#5E544D;
-  --ink:#E8E5DF; --ink-2:#B3AFA7; --ink-3:#9A9790; --ink-dim:#5C5954; --on-ink:#1C1B19;
-  --accent-tint:color-mix(in oklab,var(--accent),var(--paper) 72%);
-  --accent-deep:color-mix(in oklab,var(--accent),white 38%); --accent-mark:var(--accent-deep);
-    --ok:#849A75; --warn:#BE965E; --fail:#C17569;
-  --ok-tint:color-mix(in oklab,var(--ok),var(--paper) 70%);
-  --warn-tint:color-mix(in oklab,var(--warn),var(--paper) 70%);
-  --fail-tint:color-mix(in oklab,var(--fail),var(--paper) 70%);
-    --ok-text:color-mix(in oklab,var(--ok),white 35%); --warn-text:color-mix(in oklab,var(--warn),white 35%); --fail-text:color-mix(in oklab,var(--fail),white 35%);
-  color-scheme:dark;
+:root[data-theme="light"],:root[data-theme="light"] [data-hue]{
+  --ground:#F5F7F7; --side:#E9EEEE; --paper:#FBFCFC; --stone:#E3EAEA; --stone-2:#C9D4D4; --taupe:#E9EEEE;
+  --ink:#13202A; --ink-2:#46545C; --ink-3:#56646C; --ink-dim:#A6B3B5; --on-ink:#F5F7F7;
+  --teal:#0E6B6A; --accent-deep:#0E6B6A; --accent-mark:#0E6B6A;
+  --accent-tint:color-mix(in oklab,var(--accent),var(--paper) 88%);
+  --gold:#7A5612; --gold-tint:#F3E7CC;
+  --ok:#256B41; --warn:#8A4F0E; --fail:#B0352D; --ok-text:#256B41; --warn-text:#8A4F0E; --fail-text:#B0352D;
+  --ok-tint:color-mix(in oklab,var(--ok),var(--paper) 86%);
+  --warn-tint:color-mix(in oklab,var(--warn),var(--paper) 86%);
+  --fail-tint:color-mix(in oklab,var(--fail),var(--paper) 88%);
+  color-scheme:light;
 }
 
 /* ── Base ── */
@@ -392,7 +374,29 @@ a.o-card:hover{filter:brightness(.98)}
 .o-suggest.is-filed .o-suggest__acts{display:none}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important; animation:none!important}}
-/* otter:end */
+
+/* ── Night tide component adjustments (v1.0) ── */
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; letter-spacing:-.015em; line-height:1.2}
+h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
+.o-wordmark{font-family:var(--sans); font-weight:700; font-size:1.125rem; letter-spacing:-.01em}
+.o-wordmark em{font-style:normal; color:var(--accent-deep)}
+.o-rail{background:var(--side)}
+.o-rail__item.is-current,.o-rail__item[aria-current="page"]{background:var(--stone); color:var(--ink); font-weight:600}
+.o-rail__item.is-current i,.o-rail__item[aria-current="page"] i{color:var(--accent-mark)}
+.o-tabbar{background:var(--side)}
+.o-btn{box-shadow:none; background:var(--stone); font-weight:600}
+.o-btn:hover{background:var(--stone-2)}
+.o-btn--primary{background:var(--accent); color:var(--on-ink)}
+.o-btn--primary:hover{background:var(--accent-deep)}
+.o-btn--quiet{background:transparent; color:var(--accent-deep)}
+.o-stone__title,.o-card__title{font-family:var(--sans); font-weight:600; font-size:1rem; letter-spacing:-.005em}
+.o-chip{border-radius:var(--r-sm)}
+.o-display{font-family:var(--sans); font-weight:700}
+/* the note itself reads in Literata */
+.o-note,.note-text,.note-text.md{font-family:var(--read); font-size:1.0625rem; line-height:1.65}
+.note-text h1,.note-text h2,.note-text h3,.o-note h1,.o-note h2{font-family:var(--read)}
+.note-text code,.note-text pre{font-family:var(--mono)}
+/* open-brain-design:end */
 /* This app's own additions, moved out of the Otter block at the v2.2 re-sync (16 Nov 2026). */
 .o-task__open{background:none; border:0; padding:0; margin:0; text-align:left; font:inherit; color:inherit; cursor:pointer}
 .o-task__open:hover .o-task__title{color:var(--accent-deep)}
@@ -3511,6 +3515,74 @@ a.o-card:hover{filter:brightness(.98)}
     .stats-board, .board-stack { gap: var(--s2); }
     .board-tile { max-height: 200px; }
   }
+
+/* ── Night tide: final overrides (keep last). One accent for every section, fills not tints. ── */
+[data-view],[data-go],[data-section],.mode-btn,#statsBtn{--sec:var(--accent)}
+.o-rail__item[data-view]:is(.is-current,[aria-current]){background:var(--stone); color:var(--ink)}
+.o-tabbar [data-view]:is(.is-current,[aria-current]){color:var(--accent-deep)}
+.card-row.selected,.card-row[data-tint].selected{background:var(--stone)}
+.card-row-title{font-family:var(--sans); font-weight:600; font-size:.95rem; line-height:1.3}
+.drawer-title em,.o-wordmark em,h1 em{font-style:normal; color:var(--accent-deep)}
+.empty-state .glyph{font-family:var(--read)}
+.empty-state p,.list-status,.results-more{font-style:normal}
+.search-input::placeholder,.compose-textarea::placeholder{font-style:normal}
+.card-row-tab{display:none}
+.card-row-preview{font-family:var(--sans); font-weight:600; font-size:.95rem; line-height:1.3; color:var(--ink)}
+.card-row-meta{margin-top:5px}
+.card-row-type{color:var(--ink-3)}
+.card-row-tag{font-family:var(--mono); font-size:11.5px; color:var(--gold)}
+.o-tabbar{grid-template-columns:repeat(4,1fr)}
+.ob-fab{position:fixed; right:16px; bottom:calc(var(--tabbar-h,64px) + 16px); width:56px; height:56px; border:0; border-radius:16px;
+  background:var(--accent); color:var(--on-ink); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; z-index:5}
+.ob-fab i{font-size:24px}
+.o-tabbar .ob-fab{flex-direction:row}
+
+/* ── Ask Claude panel (7 Dec 2026) ── */
+.ob-kbd{margin-left:auto; font:500 11px/1 var(--mono); color:var(--ink-3)}
+.ob-ask{position:fixed; top:0; right:0; bottom:0; width:min(420px,100vw); z-index:30; display:flex; flex-direction:column;
+  background:var(--side); color:var(--ink); box-shadow:-1px 0 0 var(--stone)}
+.ob-ask[hidden]{display:none}
+.ob-ask__head{display:flex; align-items:center; gap:var(--s1); padding:var(--s4) var(--s4) var(--s2)}
+.ob-ask__title{margin:0 auto 0 0; font:700 1.0625rem/1.3 var(--sans)}
+.ob-ask__icon{width:40px; height:40px; border:0; border-radius:var(--r-md); background:transparent; color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center}
+.ob-ask__icon:hover{background:var(--stone); color:var(--ink)}
+.ob-ask__icon i{font-size:20px}
+.ob-ask__scope{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:0 var(--s4); padding:4px; border-radius:var(--r-md); background:var(--ground)}
+.ob-ask__scope button{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; border:0; border-radius:var(--r-sm);
+  background:transparent; color:var(--ink-2); font:500 13px/1 var(--sans); cursor:pointer}
+.ob-ask__scope button[aria-pressed="true"]{background:var(--stone); color:var(--ink); font-weight:600}
+.ob-ask__scope button[aria-pressed="true"] i{color:var(--accent-mark)}
+.ob-ask__on{margin:var(--s2) var(--s4) 0; font:12px/1.4 var(--mono); color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ob-ask__thread{flex:1; overflow-y:auto; padding:var(--s4); display:flex; flex-direction:column; gap:var(--s4)}
+.ob-ask__empty{display:grid; gap:var(--s2); color:var(--ink-2); font:14px/1.5 var(--sans)}
+.ob-ask__empty strong{color:var(--ink); font-weight:600}
+.ob-ask__q{align-self:flex-end; max-width:85%; padding:var(--s2) var(--s3); border-radius:var(--r-lg); background:var(--stone); font:15px/1.45 var(--sans); white-space:pre-wrap}
+.ob-ask__a{font:16px/1.6 var(--read); color:var(--ink)}
+.ob-ask__a p{margin:0 0 var(--s2)}
+.ob-ask__a ul,.ob-ask__a ol{margin:0 0 var(--s2); padding-left:1.2em}
+.ob-ask__cite{border:0; background:var(--gold-tint); color:var(--gold); font:600 12px/1 var(--mono); padding:3px 5px; border-radius:var(--r-xs); cursor:pointer; vertical-align:1px}
+.ob-ask__src{display:grid; gap:2px; margin-top:var(--s2); font:13px/1.4 var(--sans)}
+.ob-ask__src b{font:500 12px/1.4 var(--sans); color:var(--ink-3); margin-top:var(--s1)}
+.ob-ask__src button,.ob-ask__src a{all:unset; cursor:pointer; color:var(--accent-deep); padding:3px 0; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px}
+.ob-ask__src button:hover,.ob-ask__src a:hover{color:var(--ink)}
+.ob-ask__meta{font:11.5px/1.4 var(--mono); color:var(--ink-3); margin-top:var(--s1)}
+.ob-ask__wait{color:var(--ink-3); font:14px/1.5 var(--sans)}
+.ob-ask__err{padding:var(--s3); border-radius:var(--r-lg); background:var(--fail-tint); color:var(--ink); font:14px/1.5 var(--sans)}
+.ob-ask__form{display:flex; gap:var(--s2); align-items:flex-end; padding:var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px))}
+.ob-ask__form textarea{flex:1; min-height:44px; max-height:160px; resize:none; border:0; border-radius:var(--r-md); padding:10px 12px;
+  background:var(--ground); color:var(--ink); font:16px/1.4 var(--sans)}
+.ob-ask__form textarea:focus{outline:2px solid var(--accent-mark); outline-offset:0}
+.ob-ask__send{min-height:44px; width:44px; padding:0}
+.ob-ask__send i{font-size:20px}
+.ob-askfab{display:none}
+@media (min-width:761px){ body.ask-open{margin-right:420px} }
+@media (max-width:760px){
+  .ob-ask{width:100vw}
+  .ob-askfab{display:flex; position:fixed; right:22px; bottom:calc(var(--tabbar-h,64px) + 84px); width:44px; height:44px; border:0; border-radius:var(--r-lg);
+    background:var(--stone); color:var(--ink); align-items:center; justify-content:center; z-index:5; cursor:pointer}
+  .ob-askfab i{font-size:22px}
+  html.kb-open .ob-askfab{display:none}
+}
 </style>
 </head>
 <body>
@@ -3645,31 +3717,21 @@ a.o-card:hover{filter:brightness(.98)}
        where they were. On a phone the rail hides and the tab bar takes over. -->
   <nav class="o-rail ob-rail" id="rail" aria-label="Sections">
     <span class="o-wordmark ob-rail__mark">Stew's 2nd <em>Brain</em></span>
-    <button type="button" class="o-rail__item ob-search-go" data-search-open title="Search by meaning"><i class="ph-light ph-magnifying-glass"></i><span class="ob-rail__label">Search</span></button>
-    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan" title="Today: tasks beside the hours"><i class="ph-light ph-sun"></i><span class="ob-rail__label">Today</span></button>
-    <!-- Notes, Journal, Tasks and Lists each have their own place again, now
-         the tabs above the list are gone (16 Nov 2026, v176). Meetings is a
-         tab inside Calendar. -->
-    <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph-light ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
-    <button type="button" class="o-rail__item" data-go="modeJournal" data-view="journal" title="The journal, a page a day"><i class="ph-light ph-book-open-text"></i><span class="ob-rail__label">Journal</span></button>
-    <button type="button" class="o-rail__item" data-go="modeTasks" data-view="tasks" title="Tasks"><i class="ph-light ph-check-square"></i><span class="ob-rail__label">Tasks</span><span class="o-num ob-rail__n" data-task-n></span></button>
-    <button type="button" class="o-rail__item" data-go="modeLists" data-view="lists" title="Lists: shopping, packing, things to watch"><i class="ph-light ph-list-bullets"></i><span class="ob-rail__label">Lists</span></button>
-    <button type="button" class="o-rail__item" data-go="calendar" data-view="calendar" data-also="meetings" title="Calendar and meetings"><i class="ph-light ph-calendar-blank"></i><span class="ob-rail__label">Calendar</span></button>
-    <button type="button" class="o-rail__item" data-go="stays" data-view="stays" title="Stays: messages to send for the gîtes"><i class="ph-light ph-house-line"></i><span class="ob-rail__label">Stays</span></button>
-    <button type="button" class="o-rail__item" data-go="money" data-view="money" title="Money"><i class="ph-light ph-coins"></i><span class="ob-rail__label">Money</span></button>
-    <div class="o-rail__group">Look</div>
-    <button type="button" class="o-rail__item" data-go="statsBtn" title="The shape of the archive"><i class="ph-light ph-chart-bar"></i><span class="ob-rail__label">Statistics</span></button>
-    <div class="o-rail__group">This device</div>
-    <button type="button" class="o-rail__item" data-go="themeBtn" data-mirror="themeBtn" title="Colours"><i class="ph-light ph-circle-half"></i><span class="ob-rail__label">Colours</span></button>
-    <button type="button" class="o-rail__item" data-go="refreshBtn" title="Refresh from archive"><i class="ph-light ph-arrows-clockwise"></i><span class="ob-rail__label">Refresh</span></button>
-    <button type="button" class="o-rail__item" data-go="lockBtn" title="Forget the access key on this device"><i class="ph-light ph-lock"></i><span class="ob-rail__label">Lock</span></button>
+    <button type="button" class="o-rail__item ob-search-go" data-search-open title="Search by meaning"><i class="ph ph-magnifying-glass"></i><span class="ob-rail__label">Search</span></button>
+    <!-- 7 Dec 2026 (Night tide v1.0): four front doors — Search, Notes, Today, More.
+         Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
+         device's settings all moved to the More screen. -->
+    <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
+    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks calendar meetings" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
+    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, stays, money and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
+    <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask Claude about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask Claude</span><kbd class="ob-kbd">⌘J</kbd></button>
   </nav>
 
   <div class="drawer">
     <div class="drawer-header">
       <div class="drawer-title-row">
         <h1 class="drawer-title">Stew's 2nd&nbsp;<em>Brain</em></h1>
-        <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph-light ph-magnifying-glass"></i></button>
+        <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
         <div class="header-actions">
           <button class="refresh-btn" id="newBtn" title="New thought" aria-label="New thought">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -3706,10 +3768,10 @@ a.o-card:hover{filter:brightness(.98)}
            repeated the bar at the bottom. They stay here, hidden, as the
            controls the rail, the bar and More press. -->
       <div class="mode-row" id="modeRow" hidden>
-        <button class="mode-btn" id="modeNotes" type="button" data-mode="notes" aria-pressed="true"><i class="ph-light ph-notebook" aria-hidden="true"></i><span>Notes</span></button>
-        <button class="mode-btn" id="modeJournal" type="button" data-mode="journal" aria-pressed="false"><i class="ph-light ph-book-open-text" aria-hidden="true"></i><span>Journal</span></button>
-        <button class="mode-btn" id="modeTasks" type="button" data-mode="tasks" aria-pressed="false"><span class="mode-ic"><i class="ph-light ph-check-square" aria-hidden="true"></i><span class="mode-n" id="modeTasksN"></span></span><span>Tasks</span></button>
-        <button class="mode-btn" id="modeLists" type="button" data-mode="lists" aria-pressed="false"><i class="ph-light ph-list-bullets" aria-hidden="true"></i><span>Lists</span></button>
+        <button class="mode-btn" id="modeNotes" type="button" data-mode="notes" aria-pressed="true"><i class="ph ph-notebook" aria-hidden="true"></i><span>Notes</span></button>
+        <button class="mode-btn" id="modeJournal" type="button" data-mode="journal" aria-pressed="false"><i class="ph ph-book-open-text" aria-hidden="true"></i><span>Journal</span></button>
+        <button class="mode-btn" id="modeTasks" type="button" data-mode="tasks" aria-pressed="false"><span class="mode-ic"><i class="ph ph-check-square" aria-hidden="true"></i><span class="mode-n" id="modeTasksN"></span></span><span>Tasks</span></button>
+        <button class="mode-btn" id="modeLists" type="button" data-mode="lists" aria-pressed="false"><i class="ph ph-list-bullets" aria-hidden="true"></i><span>Lists</span></button>
       </div>
 
       <!-- Search stays folded away until asked for: the rail's Search on a
@@ -3727,11 +3789,11 @@ a.o-card:hover{filter:brightness(.98)}
       <!-- One New note button (16 Nov 2026, v176). Import, Photograph,
            Transcribe and Record are big buttons inside the new note. -->
       <div class="notes-row" id="notesRow">
-        <button class="nr-add" type="button" data-notes-go="newBtn"><i class="ph-light ph-plus" aria-hidden="true"></i>New note</button>
+        <button class="nr-add" type="button" data-notes-go="newBtn"><i class="ph ph-plus" aria-hidden="true"></i>New note</button>
       </div>
 
       <div class="notes-row lists-row" id="listsRow" hidden>
-        <button class="nr-add" type="button" id="listNewBtn"><i class="ph-light ph-plus" aria-hidden="true"></i>New list</button>
+        <button class="nr-add" type="button" id="listNewBtn"><i class="ph ph-plus" aria-hidden="true"></i>New list</button>
       </div>
 
       <div class="journal-row" id="journalRow" hidden>
@@ -3807,15 +3869,40 @@ a.o-card:hover{filter:brightness(.98)}
 
 </div>
 
+<!-- Ask Claude (7 Dec 2026): a side panel on the Mac, a sheet on the phone.
+     It reads the page you are on and, if you choose, your notes and the web.
+     It never changes the archive. -->
+<button type="button" class="ob-askfab" data-ask-open aria-label="Ask Claude" title="Ask Claude"><i class="ph ph-chat-circle-dots"></i></button>
+<aside class="ob-ask" id="askPanel" aria-label="Ask Claude" hidden>
+  <header class="ob-ask__head">
+    <h2 class="ob-ask__title">Ask Claude</h2>
+    <button type="button" class="ob-ask__icon" id="askNew" title="Start a new conversation" aria-label="New conversation"><i class="ph ph-arrow-counter-clockwise"></i></button>
+    <button type="button" class="ob-ask__icon" id="askClose" title="Close (Esc)" aria-label="Close"><i class="ph ph-x"></i></button>
+  </header>
+  <div class="ob-ask__scope" role="group" aria-label="What Claude can look at">
+    <button type="button" data-scope="page" aria-pressed="false"><i class="ph ph-file-text"></i>This page</button>
+    <button type="button" data-scope="brain" aria-pressed="true"><i class="ph ph-notebook"></i>Open Brain</button>
+    <button type="button" data-scope="web" aria-pressed="false"><i class="ph ph-globe-simple"></i>Web</button>
+  </div>
+  <p class="ob-ask__on" id="askOn"></p>
+  <div class="ob-ask__thread" id="askThread" aria-live="polite">
+    <div class="ob-ask__empty"><strong>Ask about what's on screen, or anything in your notes.</strong>
+      <span>“Summarise this note in three lines.” “What have I written about the body scan?” “What's new on this since last year?” (Web)</span></div>
+  </div>
+  <form class="ob-ask__form" id="askForm" autocomplete="off">
+    <textarea id="askInput" rows="2" placeholder="Ask Claude…" aria-label="Your question"></textarea>
+    <button type="submit" class="o-btn o-btn--primary ob-ask__send" aria-label="Send"><i class="ph ph-paper-plane-right"></i></button>
+  </form>
+</aside>
+
 <nav class="o-tabbar ob-tabbar" id="tabbar" aria-label="Sections">
-  <!-- 16 Nov 2026 (v176): Today went (Calendar shows the day); Journal,
-       Tasks, Lists and Stays moved to More. Notes in the middle (v179);
-       Tasks and Journal back on either side of it (v180). -->
-  <button type="button" data-go="calendar" data-view="calendar" data-also="meetings"><i class="ph-light ph-calendar-blank"></i>Calendar</button>
-  <button type="button" data-go="modeTasks" data-view="tasks"><i class="ph-light ph-check-square"></i>Tasks</button>
-  <button type="button" data-go="modeNotes" data-view="notes"><i class="ph-light ph-notebook"></i>Notes</button>
-  <button type="button" data-go="modeJournal" data-view="journal"><i class="ph-light ph-book-open-text"></i>Journal</button>
-  <button type="button" data-go="more" data-view="more" data-also="money lists stays today plan"><i class="ph-light ph-dots-three"></i>More</button>
+  <!-- 7 Dec 2026 (Night tide v1.0): four places — Notes, Today, Search, More —
+       and one new-note button in thumb reach. -->
+  <button type="button" data-go="modeNotes" data-view="notes"><i class="ph ph-notebook"></i>Notes</button>
+  <button type="button" data-go="today" data-view="today" data-also="plan tasks calendar meetings"><i class="ph ph-sun"></i>Today</button>
+  <button type="button" data-search-open><i class="ph ph-magnifying-glass"></i>Search</button>
+  <button type="button" data-go="more" data-view="more" data-also="journal lists stays money"><i class="ph ph-dots-three-circle"></i>More</button>
+  <button type="button" class="ob-fab" data-go="newBtn" aria-label="New note" title="New note"><i class="ph ph-note-pencil"></i></button>
 </nav>
 
 <script>
@@ -5071,7 +5158,7 @@ function filterChipList(acts) {
     chip('System notes', () => document.getElementById('shelfToggle').click());
   // One button to take them all off, at the end of the chips (22 Nov 2026).
   if (chips.length) chips.push('<button type="button" class="lh-chip lh-clear" data-lh="' + (acts.push(clearAllFilters) - 1) + '">'
-    + '<i class="ph-light ph-x-circle" aria-hidden="true"></i> Clear all</button>');
+    + '<i class="ph ph-x-circle" aria-hidden="true"></i> Clear all</button>');
   return chips;
 }
 
@@ -5123,11 +5210,11 @@ function renderNotesHead(n) {
   notesHeadBox.innerHTML =
     '<span class="nh-count o-num">' + n + ' note' + (n === 1 ? '' : 's') + '</span>' +
     '<button type="button" class="nh-filter" data-nh-filter aria-expanded="' + open + '" aria-controls="facetBar">' +
-      '<i class="ph-light ph-funnel-simple" aria-hidden="true"></i><span>Filter</span>' +
+      '<i class="ph ph-funnel-simple" aria-hidden="true"></i><span>Filter</span>' +
       (inForce > 0 ? '<span class="nh-n o-num">' + inForce + '</span>' : '') + '</button>' +
     '<span class="nh-views" role="group" aria-label="Show notes as">' +
-      '<button type="button" data-lh-view="list" aria-pressed="' + !cardView + '"><i class="ph-light ph-list" aria-hidden="true"></i>List</button>' +
-      '<button type="button" data-lh-view="cards" aria-pressed="' + cardView + '"><i class="ph-light ph-squares-four" aria-hidden="true"></i>Cards</button></span>' +
+      '<button type="button" data-lh-view="list" aria-pressed="' + !cardView + '"><i class="ph ph-list" aria-hidden="true"></i>List</button>' +
+      '<button type="button" data-lh-view="cards" aria-pressed="' + cardView + '"><i class="ph ph-squares-four" aria-hidden="true"></i>Cards</button></span>' +
     (chips.length ? '<div class="nh-chips">' + chips.join('') + '</div>' : '');
 }
 
@@ -5245,16 +5332,17 @@ function renderList(items, isSearch) {
     row.innerHTML = `
       <div class="card-row-tab" style="background:${style.color}"></div>
       <div class="card-row-body">
-        <div class="card-row-meta">
-          <span class="card-row-type" style="color:${style.color}">${style.label}</span>
-          <span class="card-row-date">${formatDate(t.created_at)}</span>
-          ${isPinned(t) ? '<span class="card-row-shelf">pinned</span>' : t.shelved ? '<span class="card-row-shelf">bookkeeping</span>' : ''}
-        </div>
         <div class="card-row-preview">${escapeHtml(t.title || t.content)}</div>
         ${t.author ? `<div class="card-row-author">${escapeHtml(t.author)}</div>` : ''}
         ${(t.people || []).length
           ? `<div class="card-row-people">${escapeHtml((t.people || []).slice(0, 4).join(' · '))}</div>`
           : ''}
+        <div class="card-row-meta">
+          <span class="card-row-date">${formatDate(t.created_at)}</span>
+          <span class="card-row-type">${style.label}</span>
+          ${(t.topics || []).length ? `<span class="card-row-tag">#${escapeHtml(t.topics[0])}</span>` : ''}
+          ${isPinned(t) ? '<span class="card-row-shelf">pinned</span>' : t.shelved ? '<span class="card-row-shelf">bookkeeping</span>' : ''}
+        </div>
       </div>
     `;
     row.addEventListener('click', () => {
@@ -5663,7 +5751,7 @@ function selectThought(t, mark) {
         <div class="index-card-head-right">
           <span class="index-card-date" title="Date captured">${formatDate(t.created_at)}</span>
           <button class="icon-btn icon-btn--word note-clean-btn" id="noteCleanBtn" type="button" aria-pressed="${clean}" aria-label="${clean ? 'Show everything' : 'Just the note'}" title="Show or hide the colour, details, links and tags">
-            <i class="ph-light ph-info" aria-hidden="true"></i><span class="icon-btn-word">${clean ? 'Show everything' : 'Just the note'}</span>
+            <i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">${clean ? 'Show everything' : 'Just the note'}</span>
           </button>
           <button class="icon-btn icon-btn--word" id="toTaskBtn" type="button" title="Make a task from this note, or link one you already have" aria-label="Make or link a task for this note">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg><span class="icon-btn-word">Task</span>
@@ -5690,8 +5778,8 @@ function selectThought(t, mark) {
       </div>
       <div class="note-clean-bar">
         <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
-        <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
-        <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Show the buttons, colour, details, links and tags" aria-label="Show everything"><i class="ph-light ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show everything</span></button>
+        <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
+        <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Show the buttons, colour, details, links and tags" aria-label="Show everything"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show everything</span></button>
       </div>
       <h1 class="note-clean-title">${escapeHtml(t.title || t.content.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled note')}</h1>
       <div class="note-colour-row">
@@ -6421,7 +6509,7 @@ function startEdit(t, anchorOffset, opts) {
           <div class="edit-body-head">
             <label class="edit-body-label" for="editContent">Body</label>
             <div class="bar-actions">
-              <button class="link-add-toggle top-btn" type="button"><i class="ph-light ph-arrow-up" aria-hidden="true"></i><span class="btn-lbl"> Top</span></button>
+              <button class="link-add-toggle top-btn" type="button"><i class="ph ph-arrow-up" aria-hidden="true"></i><span class="btn-lbl"> Top</span></button>
               ${photoButtonHtml()}
               ${linkButtonHtml()}
             </div>
@@ -6700,7 +6788,7 @@ async function exportNoteAsPage(t) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + escapeHtml(t.title || 'Note') + '</title>' +
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
-    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">' +
+    '<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">' +
     '<style>' + exportCss() + '</style></head><body>' + article.outerHTML + '</body></html>';
   const url = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
   const a = document.createElement('a');
@@ -6779,9 +6867,9 @@ function openWritingView(t, startWriting) {
       <button type="button" data-wv="close">Close</button>
       <button type="button" data-wv="mode">Write</button>
       <button type="button" data-wv="focus" aria-pressed="false" hidden>Focus</button>
-      <button type="button" class="photo-add" data-wv="photo" aria-label="Add photo" hidden><i class="ph-light ph-camera" aria-hidden="true"></i><span class="btn-lbl"> Add photo</span></button>
-      ${micButtonHtml() ? '<button type="button" class="mic-add" data-wv="mic" aria-pressed="false" aria-label="Transcribe" hidden><i class="ph-light ph-microphone" aria-hidden="true"></i><span class="btn-lbl"> Transcribe</span></button>' : ''}
-      ${CAN_RECORD ? '<button type="button" class="rec-add" data-wv="rec" aria-pressed="false" aria-label="Record a sound" hidden><i class="ph-light ph-waveform" aria-hidden="true"></i><span class="btn-lbl"> Record</span></button>' : ''}
+      <button type="button" class="photo-add" data-wv="photo" aria-label="Add photo" hidden><i class="ph ph-camera" aria-hidden="true"></i><span class="btn-lbl"> Add photo</span></button>
+      ${micButtonHtml() ? '<button type="button" class="mic-add" data-wv="mic" aria-pressed="false" aria-label="Transcribe" hidden><i class="ph ph-microphone" aria-hidden="true"></i><span class="btn-lbl"> Transcribe</span></button>' : ''}
+      ${CAN_RECORD ? '<button type="button" class="rec-add" data-wv="rec" aria-pressed="false" aria-label="Record a sound" hidden><i class="ph ph-waveform" aria-hidden="true"></i><span class="btn-lbl"> Record</span></button>' : ''}
       <span class="o-bar__spacer"></span>
       <span class="wv-status o-meta" aria-live="polite"></span>
       <button type="button" data-wv="save" hidden>Save</button>
@@ -6981,7 +7069,7 @@ function wireCleanButton(card, focusEl) {
     document.documentElement.classList.toggle('compose-clean', on);
     cleanBtn.setAttribute('aria-pressed', String(on));
     cleanBtn.querySelector('span').textContent = on ? 'Show everything' : 'Just the note';
-    cleanBtn.querySelector('i').className = 'ph-light ' + (on ? 'ph-arrows-in' : 'ph-arrows-out');
+    cleanBtn.querySelector('i').className = 'ph ' + (on ? 'ph-arrows-in' : 'ph-arrows-out');
   };
   try { localStorage.removeItem('ob.composeClean'); } catch (_) { /* storage blocked */ }
   setClean(true);
@@ -6990,7 +7078,7 @@ function wireCleanButton(card, focusEl) {
     if (focusEl) focusEl.focus();
   });
 }
-const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph-light ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
+const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
 
 function showComposer(prefill, parentId, opts) {
   opts = opts || {};
@@ -7007,10 +7095,10 @@ function showComposer(prefill, parentId, opts) {
   const startWays = !prefill && !parentId && !opts.label;
   const ways = startWays ? `
       <div class="cap-tiles" role="group" aria-label="Other ways to start">
-        <button class="cap-tile" type="button" data-cap-go="importBtn" title="A PDF, text or Markdown file becomes a note"><i class="ph-light ph-upload-simple" aria-hidden="true"></i><span class="btn-lbl">Import</span></button>
-        <button class="cap-tile" type="button" data-cap-go="photoBtn" title="A page or a sign, read into a note"><i class="ph-light ph-camera" aria-hidden="true"></i><span class="btn-lbl">Photograph</span></button>
-        ${micButtonHtml() ? '<button class="cap-tile mic-add" type="button" aria-pressed="false" aria-label="Transcribe" title="Talk, tap Stop, and the words are typed into this note"><i class="ph-light ph-microphone" aria-hidden="true"></i><span class="btn-lbl">Transcribe</span></button>' : ''}
-        ${CAN_RECORD ? '<button class="cap-tile rec-add" type="button" aria-pressed="false" aria-label="Record a sound" title="Keep a voice note or a sound in this note"><i class="ph-light ph-waveform" aria-hidden="true"></i><span class="btn-lbl">Record</span></button>' : ''}
+        <button class="cap-tile" type="button" data-cap-go="importBtn" title="A PDF, text or Markdown file becomes a note"><i class="ph ph-upload-simple" aria-hidden="true"></i><span class="btn-lbl">Import</span></button>
+        <button class="cap-tile" type="button" data-cap-go="photoBtn" title="A page or a sign, read into a note"><i class="ph ph-camera" aria-hidden="true"></i><span class="btn-lbl">Photograph</span></button>
+        ${micButtonHtml() ? '<button class="cap-tile mic-add" type="button" aria-pressed="false" aria-label="Transcribe" title="Talk, tap Stop, and the words are typed into this note"><i class="ph ph-microphone" aria-hidden="true"></i><span class="btn-lbl">Transcribe</span></button>' : ''}
+        ${CAN_RECORD ? '<button class="cap-tile rec-add" type="button" aria-pressed="false" aria-label="Record a sound" title="Keep a voice note or a sound in this note"><i class="ph ph-waveform" aria-hidden="true"></i><span class="btn-lbl">Record</span></button>' : ''}
       </div>` : '';
   main.innerHTML = `
     <div class="index-card${opts.journal ? ' is-journal' : ''}">
@@ -8145,13 +8233,13 @@ new MutationObserver(() => { clearTimeout(photoTimer); photoTimer = setTimeout((
 
 // On a phone these show as a row of equal tiles, an icon over one short word
 // (v184; they used to wrap into three ragged rows).
-const photoOnlyButtonHtml = () => '<button class="link-add-toggle photo-add" type="button" title="Take a photo or choose one"><i class="ph-light ph-camera" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> Add photo</span><span class="lbl-short">Photo</span></span></button>';
-const linkButtonHtml = () => '<button class="link-add-toggle link-btn" id="editLinkToggle" type="button" title="Link to another note"><i class="ph-light ph-link" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> ' + LINK_SHORTCUT + 'Link to a note</span><span class="lbl-short">Link</span></span></button>';
+const photoOnlyButtonHtml = () => '<button class="link-add-toggle photo-add" type="button" title="Take a photo or choose one"><i class="ph ph-camera" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> Add photo</span><span class="lbl-short">Photo</span></span></button>';
+const linkButtonHtml = () => '<button class="link-add-toggle link-btn" id="editLinkToggle" type="button" title="Link to another note"><i class="ph ph-link" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> ' + LINK_SHORTCUT + 'Link to a note</span><span class="lbl-short">Link</span></span></button>';
 // Read text (18 Nov 2026): photograph a page, a sign or a receipt and its words
 // are typed in where the cursor is. The photo itself is not kept. It sits
 // beside Add photo in a saved note, a journal entry and a task; a new note has
 // the big Photograph tile instead, so it is never on the screen twice.
-const readTextButtonHtml = () => '<button class="link-add-toggle photo-read" type="button" title="Photograph a page and its words are typed in where the cursor is"><i class="ph-light ph-scan" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> Read text</span><span class="lbl-short">Read</span></span></button>';
+const readTextButtonHtml = () => '<button class="link-add-toggle photo-read" type="button" title="Photograph a page and its words are typed in where the cursor is"><i class="ph ph-scan" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> Read text</span><span class="lbl-short">Read</span></span></button>';
 const photoButtonHtml = () => photoOnlyButtonHtml() + readTextButtonHtml() + micButtonHtml() + recordButtonHtml();
 
 // ---------- speaking into a note (4 Nov 2026, Otter v2.1 capture) ----------
@@ -8162,7 +8250,7 @@ const photoButtonHtml = () => photoOnlyButtonHtml() + readTextButtonHtml() + mic
 // the button and the next tap tries again, so nothing said is lost.
 const SPEAK_MAX_MS = 15 * 60 * 1000;
 const micButtonHtml = () => (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)
-  ? '<button class="link-add-toggle mic-add" type="button" aria-pressed="false" aria-label="Transcribe" title="Transcribe: tap Stop when done and the words type in where the cursor is"><i class="ph-light ph-microphone" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> Transcribe</span><span class="lbl-short lbl-mic">Transcribe</span><span class="lbl-tight">Speak</span></span></button>'
+  ? '<button class="link-add-toggle mic-add" type="button" aria-pressed="false" aria-label="Transcribe" title="Transcribe: tap Stop when done and the words type in where the cursor is"><i class="ph ph-microphone" aria-hidden="true"></i><span class="btn-lbl"><span class="lbl-long"> Transcribe</span><span class="lbl-short lbl-mic">Transcribe</span><span class="lbl-tight">Speak</span></span></button>'
   : '';
 let activeMic = null;
 
@@ -8177,12 +8265,12 @@ const AUDIO_LINK_RE = /\[([^\]\n]{1,200})\]\(audio:(\d{4}\/\d{2}\/[0-9a-f-]{36}\
 const CAN_RECORD = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 const RECORD_MAX_MS = 30 * 60 * 1000;
 const recordButtonHtml = () => CAN_RECORD
-  ? '<button class="link-add-toggle rec-add" type="button" aria-pressed="false" aria-label="Record a sound" title="Record a voice note or a sound and keep it with this note"><i class="ph-light ph-waveform" aria-hidden="true"></i><span class="btn-lbl"> Record</span></button>'
+  ? '<button class="link-add-toggle rec-add" type="button" aria-pressed="false" aria-label="Record a sound" title="Record a voice note or a sound and keep it with this note"><i class="ph ph-waveform" aria-hidden="true"></i><span class="btn-lbl"> Record</span></button>'
   : '';
 // label arrives already escaped (from renderInline) or is escaped by the caller.
 const audioPlayerHtml = (label, path) =>
   '<span class="md-audio"><audio controls preload="none" data-audio="' + path + '"></audio>' +
-  '<span class="md-audio-cap"><i class="ph-light ph-waveform" aria-hidden="true"></i> ' + label + '</span></span>';
+  '<span class="md-audio-cap"><i class="ph ph-waveform" aria-hidden="true"></i> ' + label + '</span></span>';
 let activeRec = null;
 const clock = secs => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
 
@@ -8221,7 +8309,7 @@ async function startRecording(btn, ta, after) {
   const at = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
   const tick = () => {
     const ms = Date.now() - startAt;
-    btn.innerHTML = '<i class="ph-light ph-stop-circle" aria-hidden="true"></i><span class="btn-lbl"> Stop</span> <span class="rec-time o-num">' + clock(Math.floor(ms / 1000)) + '</span>';
+    btn.innerHTML = '<i class="ph ph-stop-circle" aria-hidden="true"></i><span class="btn-lbl"> Stop</span> <span class="rec-time o-num">' + clock(Math.floor(ms / 1000)) + '</span>';
     if (ms > RECORD_MAX_MS && rec.state !== 'inactive') rec.stop();
   };
   const timer = setInterval(tick, 500);
@@ -8339,7 +8427,7 @@ async function startDictation(btn, ta, after) {
   const startAt = Date.now();
   const tick = () => {
     const ms = Date.now() - startAt;
-    btn.innerHTML = '<i class="ph-light ph-stop-circle" aria-hidden="true"></i><span class="btn-lbl"> Stop</span> <span class="rec-time o-num">' + clock(Math.floor(ms / 1000)) + '</span>';
+    btn.innerHTML = '<i class="ph ph-stop-circle" aria-hidden="true"></i><span class="btn-lbl"> Stop</span> <span class="rec-time o-num">' + clock(Math.floor(ms / 1000)) + '</span>';
     if (ms > SPEAK_MAX_MS && rec.state !== 'inactive') rec.stop();
   };
   const timer = setInterval(tick, 500);
@@ -8534,8 +8622,8 @@ function pickPhotoSource(gallery, camera) {
     photoPickEl.innerHTML =
       '<div class="photo-pick__inner" role="dialog" aria-modal="true" aria-label="Add a photo">' +
       '<div class="photo-pick__opts">' +
-      '<button type="button" class="photo-pick__opt" data-pick="camera"><i class="ph-light ph-camera" aria-hidden="true"></i>Take photo</button>' +
-      '<button type="button" class="photo-pick__opt" data-pick="gallery"><i class="ph-light ph-images" aria-hidden="true"></i>Choose photos</button>' +
+      '<button type="button" class="photo-pick__opt" data-pick="camera"><i class="ph ph-camera" aria-hidden="true"></i>Take photo</button>' +
+      '<button type="button" class="photo-pick__opt" data-pick="gallery"><i class="ph ph-images" aria-hidden="true"></i>Choose photos</button>' +
       '</div><button type="button" class="o-btn o-btn--block" data-pick="cancel">Cancel</button></div>';
     document.body.append(photoPickEl);
     photoPickEl.addEventListener('click', e => {
@@ -10416,7 +10504,7 @@ function graphTabs() {
   // see. Each choice now has an icon and a word on a filled strip of its own
   // line, and the second row says what it sorts by.
   const b = (attr, v, label, on, icon) => '<button type="button" ' + attr + '="' + v + '" aria-pressed="' + on + '">' +
-    (icon ? '<i class="ph-light ' + icon + '" aria-hidden="true"></i>' : '') + label + '</button>';
+    (icon ? '<i class="ph ' + icon + '" aria-hidden="true"></i>' : '') + label + '</button>';
   return '<div class="graph-switch">' +
     '<div class="graph-tabs" role="group" aria-label="Graph view">' +
     b('data-gview', 'explore', 'Explore', graphView === 'explore', 'ph-compass') +
@@ -12302,7 +12390,7 @@ function renderListRows() {
     return;
   }
   listScroll.innerHTML = '<ul class="lst-rows">' + allLists.map(l => `<li><button type="button" class="lst-row${l.id === openListId ? ' is-current' : ''}" data-list="${escapeAttr(l.id)}">
-      <i class="ph-light ${listKind(l.kind)[1]}" aria-hidden="true"></i>
+      <i class="ph ${listKind(l.kind)[1]}" aria-hidden="true"></i>
       <span class="lst-row__main"><span class="lst-row__name">${escapeHtml(l.name)}</span><span class="lst-row__sub">${escapeHtml(listSummary(l))}</span></span>
     </button></li>`).join('') + '</ul>';
   listScroll.querySelectorAll('[data-list]').forEach(b => b.addEventListener('click', () => { drawList(b.dataset.list); }));
@@ -12313,7 +12401,7 @@ function showListsEmpty() {
 }
 
 function listBackHtml() {
-  return isPhone() ? '<button type="button" class="o-btn o-btn--quiet o-btn--sm lst-back"><i class="ph-light ph-caret-left" aria-hidden="true"></i> All lists</button>' : '';
+  return isPhone() ? '<button type="button" class="o-btn o-btn--quiet o-btn--sm lst-back"><i class="ph ph-caret-left" aria-hidden="true"></i> All lists</button>' : '';
 }
 function bindListBack() {
   const b = main.querySelector('.lst-back');
@@ -12332,7 +12420,7 @@ function showListForm(editId) {
       <input class="o-field" id="lstName" maxlength="80" placeholder="Weekly shop, Paris trip, Films to see…" value="${l ? escapeAttr(l.name) : ''}" required>
       <p class="o-label" style="margin-top:var(--s5)">What kind of list</p>
       <div class="lst-kinds" role="group" aria-label="What kind of list">${Object.entries(LIST_KIND_INFO).map(([k, [label, icon, sub]]) => `
-        <button type="button" class="lst-kindpick" data-kind="${k}" aria-pressed="${k === kind}"><i class="ph-light ${icon}" aria-hidden="true"></i>
+        <button type="button" class="lst-kindpick" data-kind="${k}" aria-pressed="${k === kind}"><i class="ph ${icon}" aria-hidden="true"></i>
           <span><span class="lst-kindpick__l">${escapeHtml(label)}</span><span class="lst-kindpick__s">${escapeHtml(sub)}</span></span></button>`).join('')}
       </div>
       <div class="lst-tools">
@@ -12386,12 +12474,12 @@ function listItemHtml(l, it, i, count) {
     ? `<button type="button" class="o-task__tick" data-tick aria-pressed="${it.done}" aria-label="${it.done ? 'Untick' : 'Tick off'}"></button>`
     : k === 'ranked' ? `<span class="lst-item__n">${i + 1}.</span>` : '<span class="lst-item__dot" aria-hidden="true"></span>';
   const moves = k === 'ranked'
-    ? `<button type="button" class="lst-item__btn" data-move="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}><i class="ph-light ph-arrow-up"></i></button>
-       <button type="button" class="lst-item__btn" data-move="down" aria-label="Move down" ${i === count - 1 ? 'disabled' : ''}><i class="ph-light ph-arrow-down"></i></button>` : '';
+    ? `<button type="button" class="lst-item__btn" data-move="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}><i class="ph ph-arrow-up"></i></button>
+       <button type="button" class="lst-item__btn" data-move="down" aria-label="Move down" ${i === count - 1 ? 'disabled' : ''}><i class="ph ph-arrow-down"></i></button>` : '';
   return `<li class="o-task lst-item${it.done && listTicks(k) ? ' is-done' : ''}" data-item="${escapeAttr(it.id)}">
     ${lead}<span class="o-task__title lst-item__text" tabindex="0" title="Click to change the words">${p.words ? escapeHtml(p.words) : '<span class="o-meta">Photo</span>'}</span>
     ${p.photo ? `<button type="button" class="md-photo lst-item__photo" data-open-photo aria-label="Open the photo"><img class="md-photo-img" data-photo="${escapeAttr(p.photo)}" alt="" loading="lazy"></button>` : ''}
-    ${moves}<button type="button" class="lst-item__btn" data-remove aria-label="Remove ${escapeAttr(p.words || 'the photo')}"><i class="ph-light ph-x"></i></button></li>`;
+    ${moves}<button type="button" class="lst-item__btn" data-remove aria-label="Remove ${escapeAttr(p.words || 'the photo')}"><i class="ph ph-x"></i></button></li>`;
 }
 
 function drawList(id) {
@@ -12410,21 +12498,21 @@ function drawList(id) {
   main.innerHTML = `<div class="lst-screen" data-list-open="${escapeAttr(l.id)}">
     ${listBackHtml()}
     <div class="lst-head"><h1 class="more-title"><em>${escapeHtml(l.name)}</em></h1>
-      <span class="o-chip lst-kind"><i class="ph-light ${icon}" aria-hidden="true"></i>${escapeHtml(label)}</span></div>
+      <span class="o-chip lst-kind"><i class="ph ${icon}" aria-hidden="true"></i>${escapeHtml(label)}</span></div>
     <div class="o-capture lst-add">
       <input id="lstAdd" type="text" maxlength="300" placeholder="Add to ${escapeAttr(l.name)}" aria-label="Add an item" enterkeyhint="done">
-      <button type="button" class="o-capture__btn lst-add-photo" aria-label="Add a photo" title="Add a photo; words typed first go with it"><i class="ph-light ph-camera" aria-hidden="true"></i></button>
+      <button type="button" class="o-capture__btn lst-add-photo" aria-label="Add a photo" title="Add a photo; words typed first go with it"><i class="ph ph-camera" aria-hidden="true"></i></button>
       <input type="file" class="lst-photo-input" accept="image/*" multiple hidden>
-      <button type="button" class="o-capture__btn lst-add-go" aria-label="Add" title="Add (Enter)"><i class="ph-light ph-arrow-up" aria-hidden="true"></i></button>
+      <button type="button" class="o-capture__btn lst-add-go" aria-label="Add" title="Add (Enter)"><i class="ph ph-arrow-up" aria-hidden="true"></i></button>
     </div>
     <p class="o-meta lst-status" role="status"></p>
     ${l.items.length ? '' : '<p class="o-meta">Nothing on it yet. Type above and press Enter.</p>'}
     <ul class="o-tasks lst-items">${open.map((it, i) => listItemHtml(l, it, i, open.length)).join('')}</ul>
     ${done.length ? `<p class="o-label lst-done-head">Ticked <span class="o-num">${done.length}</span></p><ul class="o-tasks lst-items">${done.map((it, i) => listItemHtml(l, it, i, done.length)).join('')}</ul>` : ''}
     <div class="lst-tools">
-      ${done.length && l.kind === 'packing' ? '<button type="button" class="o-btn o-btn--sm" data-lst="untick"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i> Untick all</button>' : ''}
-      ${done.length && l.kind !== 'packing' ? '<button type="button" class="o-btn o-btn--sm" data-lst="clear"><i class="ph-light ph-broom" aria-hidden="true"></i> Clear ticked</button>' : ''}
-      <button type="button" class="o-btn o-btn--sm" data-lst="edit"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i> Rename or change kind</button>
+      ${done.length && l.kind === 'packing' ? '<button type="button" class="o-btn o-btn--sm" data-lst="untick"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Untick all</button>' : ''}
+      ${done.length && l.kind !== 'packing' ? '<button type="button" class="o-btn o-btn--sm" data-lst="clear"><i class="ph ph-broom" aria-hidden="true"></i> Clear ticked</button>' : ''}
+      <button type="button" class="o-btn o-btn--sm" data-lst="edit"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Rename or change kind</button>
       <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-lst="archive">Archive list</button>
     </div></div>`;
   app.classList.add('detail-open');
@@ -12656,6 +12744,11 @@ function openFromLink() {
 // Each item clicks the control it stands for. "More" opens a screen of the
 // rest on a phone, so the bar keeps to five.
 const MORE_ITEMS = [
+  // 7 Dec 2026 (Night tide): the rail and bar keep to Notes, Today, Search
+  // and More, so Journal, Tasks and Calendar join the rest here.
+  ['modeJournal', 'ph-book-open-text', 'Journal', 'A page a day'],
+  ['modeTasks', 'ph-check-square', 'Tasks', 'Everything to do, not only today'],
+  ['calendar', 'ph-calendar-blank', 'Calendar', 'The month, and meetings'],
   // 16 Nov 2026 (v180): the bar has Calendar, Tasks, Notes and Journal; the
   // rest is here, and nothing is in both places.
   ['modeLists', 'ph-list-bullets', 'Lists', 'Shopping, packing, things to watch'],
@@ -12685,7 +12778,7 @@ function showMoreScreen() {
       <h1 class="more-title"><em>More</em></h1>
       <div class="o-stones">${items.map(([id, icon, label, sub]) => `
         <button type="button" class="o-stone" data-go="${id}">
-          <i class="ph-light ${icon}" aria-hidden="true"></i>
+          <i class="ph ${icon}" aria-hidden="true"></i>
           <span class="o-stone__main"><span class="o-stone__title">${label}${id === 'workBtn' && workMode ? ' is on' : ''}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>
         </button>`).join('')}
       </div>
@@ -12796,7 +12889,7 @@ function inboxItemHtml(item) {
         <div class="inbox-text md">${renderBodyHtml(item.content)}</div>
         <span class="o-meta">${escapeHtml(INBOX_SOURCE[item.source] || item.source || '')} · <span class="o-num">${escapeHtml(inboxWhen(item.created_at))}</span></span>
       </div>
-      <div class="o-suggest__to"><i class="ph-light ${k ? k.icon : 'ph-hourglass'}" aria-hidden="true"></i>${to}</div>
+      <div class="o-suggest__to"><i class="ph ${k ? k.icon : 'ph-hourglass'}" aria-hidden="true"></i>${to}</div>
       ${s && s.why ? `<p class="inbox-why o-meta">${escapeHtml(s.why)}</p>` : ''}
       ${s ? `<label class="inbox-title-row"><span class="o-label">${kind === 'task' ? 'Task' : kind === 'journal' ? 'About' : 'Title'}</span>
         <input class="o-field inbox-title" type="text" value="${escapeAttr(s.title || '')}" aria-label="Title"></label>` : ''}
@@ -12843,9 +12936,9 @@ function showInboxScreen() {
       <p class="o-lede inbox-lede">Put anything here. The Sorter suggests where each one belongs, and nothing is filed until you choose.</p>
       <div class="o-capture inbox-capture">
         <textarea id="inboxInput" rows="1" placeholder="${matchMedia('(max-width: 480px)').matches ? 'Add anything' : 'Type or speak anything'}" aria-label="Add to the inbox"></textarea>
-        <button type="button" class="o-capture__btn photo-add" title="Add a photo" aria-label="Add a photo"><i class="ph-light ph-camera" aria-hidden="true"></i></button>
-        ${micButtonHtml() ? '<button type="button" class="o-capture__btn o-capture__mic mic-add" aria-pressed="false" aria-label="Transcribe" title="Transcribe: tap Stop when done"><i class="ph-light ph-microphone" aria-hidden="true"></i></button>' : ''}
-        <button type="button" class="o-capture__btn inbox-send" aria-label="Add to the inbox" title="Add to the inbox (Enter)"><i class="ph-light ph-arrow-up" aria-hidden="true"></i></button>
+        <button type="button" class="o-capture__btn photo-add" title="Add a photo" aria-label="Add a photo"><i class="ph ph-camera" aria-hidden="true"></i></button>
+        ${micButtonHtml() ? '<button type="button" class="o-capture__btn o-capture__mic mic-add" aria-pressed="false" aria-label="Transcribe" title="Transcribe: tap Stop when done"><i class="ph ph-microphone" aria-hidden="true"></i></button>' : ''}
+        <button type="button" class="o-capture__btn inbox-send" aria-label="Add to the inbox" title="Add to the inbox (Enter)"><i class="ph ph-arrow-up" aria-hidden="true"></i></button>
       </div>
       <p class="inbox-add-status o-meta" aria-live="polite"></p>
       <div class="inbox-list"></div>
@@ -12979,8 +13072,8 @@ async function settleInbox(card, filedAs, filedId) {
   setInboxCount();
   card.classList.add('is-filed');
   card.querySelector('.o-suggest__to').innerHTML = filedAs === 'dropped'
-    ? '<i class="ph-light ph-trash" aria-hidden="true"></i><span>Taken out of the inbox.</span>'
-    : `<i class="ph-light ${INBOX_KIND[filedAs].icon}" aria-hidden="true"></i><span>Filed as ${INBOX_KIND[filedAs].word === 'today’s journal' ? 'part of today’s journal' : INBOX_KIND[filedAs].word}.</span>`;
+    ? '<i class="ph ph-trash" aria-hidden="true"></i><span>Taken out of the inbox.</span>'
+    : `<i class="ph ${INBOX_KIND[filedAs].icon}" aria-hidden="true"></i><span>Filed as ${INBOX_KIND[filedAs].word === 'today’s journal' ? 'part of today’s journal' : INBOX_KIND[filedAs].word}.</span>`;
   status.textContent = '';
   // Only redraw the task list when it is the list on screen; otherwise it
   // would replace the notes in the drawer.
@@ -13299,14 +13392,14 @@ function renderTodaySea(box, x) {
   const nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   const items = [];
   if (x.sun) {
-    items.push(`<span class="today-sea__item is-sun"><i class="ph-light ph-sun-horizon" aria-hidden="true"></i>Sunrise <b class="o-num">${escapeHtml(x.sun.sunrise)}</b></span>`);
+    items.push(`<span class="today-sea__item is-sun"><i class="ph ph-sun-horizon" aria-hidden="true"></i>Sunrise <b class="o-num">${escapeHtml(x.sun.sunrise)}</b></span>`);
     items.push(`<span class="today-sea__item is-sun">Sunset <b class="o-num">${escapeHtml(x.sun.sunset)}</b></span>`);
   }
   const tides = x.tides || [];
   const next = tides.find(t => t.time >= nowHm);
   tides.forEach((t, i) => {
     const past = t.time < nowHm, isNext = t === next;
-    items.push(`<span class="today-sea__item is-tide${past ? ' is-past' : ''}${isNext ? ' is-next' : ''}"${isNext ? ' title="Next tide"' : ''}>${i === 0 ? '<i class="ph-light ph-waves" aria-hidden="true"></i>' : ''}${t.type === 'high' ? 'High' : 'Low'} <b class="o-num">${escapeHtml(t.time)}</b> <span class="o-num">${escapeHtml(t.height_m.toFixed(1))} m</span></span>`);
+    items.push(`<span class="today-sea__item is-tide${past ? ' is-past' : ''}${isNext ? ' is-next' : ''}"${isNext ? ' title="Next tide"' : ''}>${i === 0 ? '<i class="ph ph-waves" aria-hidden="true"></i>' : ''}${t.type === 'high' ? 'High' : 'Low'} <b class="o-num">${escapeHtml(t.time)}</b> <span class="o-num">${escapeHtml(t.height_m.toFixed(1))} m</span></span>`);
   });
   const missing = (x.problems || []).filter(p => !/^stays/.test(p));
   if (missing.length) items.push(`<span class="o-meta">Not read: ${escapeHtml(missing.map(p => p.split(':')[0]).join(', '))}</span>`);
@@ -13336,7 +13429,7 @@ function renderStays(box, stays, problems, opts) {
   box.innerHTML = `${opts.quietWhenEmpty ? '<div class="today-sub">Stays</div>' : ''}
     <ul class="o-tasks">${moves.map(m => `
       <li class="o-task is-move">
-        <i class="ph-light ${m.kind === 'arrival' ? 'ph-suitcase-rolling' : 'ph-door-open'} today-move-icon" aria-hidden="true"></i>
+        <i class="ph ${m.kind === 'arrival' ? 'ph-suitcase-rolling' : 'ph-door-open'} today-move-icon" aria-hidden="true"></i>
         <span class="o-task__main"><span class="o-task__title">${m.kind === 'arrival' ? 'Arriving' : 'Leaving'} today: ${escapeHtml(m.guest_name || 'a guest')}</span>
           <span class="o-task__meta">${escapeHtml(m.gite)}</span></span>
       </li>`).join('')}${tasks.map(t => {
@@ -13451,7 +13544,7 @@ function showSectionScreen(kind) {
         <div class="today-sub">Your actions</div><div id="stayActions"><p class="o-meta">Reading your tasks and the French rentals mail…</p></div>
         <div class="today-sub">Guest messages</div><div id="stayMessages"><p class="o-meta">Reading the stays…</p></div></div>` : ''}
       ${def.links.length ? `<div class="section-links">${def.links.map(([href, label]) => /^https?:/.test(href)
-        ? `<a class="o-btn o-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener">${escapeHtml(label)} <i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a>`
+        ? `<a class="o-btn o-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener">${escapeHtml(label)} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>`
         : `<button type="button" class="o-btn o-btn--sm" data-section-go="${escapeAttr(href)}">${escapeHtml(label)}</button>`).join('')}</div>` : ''}`}
     </div>`;
   main.scrollTop = 0;
@@ -13514,10 +13607,10 @@ function renderStayActions(box, tasks, mail, problems) {
     box.innerHTML = notes + (problems.length ? '' : '<p class="o-meta">Nothing waiting on you for the gîtes.</p>');
     return;
   }
-  const mailLink = (m, label) => `<a class="o-btn o-btn--quiet o-btn--sm" href="${escapeAttr(m.url)}" target="_blank" rel="noopener">${label} <i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a>`;
+  const mailLink = (m, label) => `<a class="o-btn o-btn--quiet o-btn--sm" href="${escapeAttr(m.url)}" target="_blank" rel="noopener">${label} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>`;
   box.innerHTML = notes + `<ul class="o-tasks">${loose.map(m => `
       <li class="o-task is-mail">
-        <i class="ph-light ph-envelope-simple today-move-icon" aria-hidden="true"></i>
+        <i class="ph ph-envelope-simple today-move-icon" aria-hidden="true"></i>
         <span class="o-task__main"><span class="o-task__title">Reply: ${escapeHtml(m.subject)}</span>
           <span class="o-task__meta">${escapeHtml(m.from)}${m.unread ? ' · unread' : ''}${m.snippet ? ' · ' + escapeHtml(m.snippet.slice(0, 90)) : ''}</span></span>
         <span class="o-task__time">${escapeHtml(receivedLabel(m.date, today))}</span>
@@ -13695,8 +13788,8 @@ function meetDayLabel(iso) {
 // Calendar and Meetings are one place with two tabs (16 Nov 2026).
 function calTabsHtml(cur) {
   return `<div class="o-tabs cal-tabs" role="tablist" aria-label="Calendar or meetings">
-    <button type="button" class="o-tab" role="tab" data-cal-tab="calendar" aria-selected="${cur === 'calendar'}"><i class="ph-light ph-calendar-blank" aria-hidden="true"></i><span>Calendar</span></button>
-    <button type="button" class="o-tab" role="tab" data-cal-tab="meetings" aria-selected="${cur === 'meetings'}"><i class="ph-light ph-users-three" aria-hidden="true"></i><span>Meetings</span></button>
+    <button type="button" class="o-tab" role="tab" data-cal-tab="calendar" aria-selected="${cur === 'calendar'}"><i class="ph ph-calendar-blank" aria-hidden="true"></i><span>Calendar</span></button>
+    <button type="button" class="o-tab" role="tab" data-cal-tab="meetings" aria-selected="${cur === 'meetings'}"><i class="ph ph-users-three" aria-hidden="true"></i><span>Meetings</span></button>
   </div>`;
 }
 main.addEventListener('click', e => {
@@ -13763,7 +13856,7 @@ function drawMeetingList(screen) {
   screen.innerHTML = `
     <div class="meet-head">
       <h1 class="more-title"><em>Meetings</em></h1>
-      <button type="button" class="big-add meet-new"><i class="ph-light ph-plus" aria-hidden="true"></i> New meeting</button>
+      <button type="button" class="big-add meet-new"><i class="ph ph-plus" aria-hidden="true"></i> New meeting</button>
     </div>
     <p class="section-lead">A week either side of today. Open one for its prep, then take notes and actions in it, and file them to Open Brain when it ends.</p>
     <form class="meet-newform note-make" hidden>
@@ -13781,8 +13874,8 @@ function drawMeetingList(screen) {
     ${coming.length ? group(coming) : `<p class="o-meta">No meetings in the calendar for the coming week${workMode ? ' (work mode shows the work calendar only)' : ''}. Prep written in One Side shows here on its day.</p>`}
     ${past.length ? `<details class="meet-past"><summary class="more">Earlier this week <span class="o-meta">${past.length}</span></summary>${group(past)}</details>` : ''}
     <div class="section-links">
-      <a class="o-btn o-btn--sm" href="https://oneside.thewishingstream.com/" target="_blank" rel="noopener">Write prep in One Side <i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a>
-      <a class="o-btn o-btn--sm" href="https://twosides.thewishingstream.com/prep.html" target="_blank" rel="noopener">Prep deck <i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a>
+      <a class="o-btn o-btn--sm" href="https://oneside.thewishingstream.com/" target="_blank" rel="noopener">Write prep in One Side <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+      <a class="o-btn o-btn--sm" href="https://twosides.thewishingstream.com/prep.html" target="_blank" rel="noopener">Prep deck <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
     </div>`;
   screen.querySelectorAll('[data-meet]').forEach(b => b.addEventListener('click', () => { meetOpenKey = b.dataset.meet; drawMeetings(); main.scrollTop = 0; }));
   const form = screen.querySelector('.meet-newform');
@@ -13831,7 +13924,7 @@ function wireMeetPrepEdit(screen, m, keepNotes) {
     list.innerHTML = cards.map((c, i) => `<li class="meet-prepedit__card">
       <input class="o-field" maxlength="120" placeholder="Card ${i + 1}: the point" aria-label="Card ${i + 1} heading" value="${escapeAttr(c.head)}">
       <textarea class="o-field" rows="3" placeholder="The words you want in front of you" aria-label="Card ${i + 1} words">${escapeHtml(c.words)}</textarea>
-      <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-card-x="${i}" aria-label="Remove card ${i + 1}"><i class="ph-light ph-x" aria-hidden="true"></i></button></li>`).join('');
+      <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-card-x="${i}" aria-label="Remove card ${i + 1}"><i class="ph ph-x" aria-hidden="true"></i></button></li>`).join('');
     list.querySelectorAll('[data-card-x]').forEach(b => b.addEventListener('click', () => { readRows(); cards.splice(+b.dataset.cardX, 1); drawRows(); }));
   };
   const open = () => {
@@ -13914,7 +14007,7 @@ function drawMeeting(screen, m) {
   // Prep is read, not edited, so bold shows as bold, without its marks.
   const words = s => s.split('\n').map(l => l.trim() ? `<p>${escapeHtml(l.replace(/^\s*[-*•]\s+/, '• ')).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|[.,;:!?]|$)/g, '$1<em>$2</em>')}</p>` : '').join('');
   screen.innerHTML = `
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back"><i class="ph-light ph-caret-left" aria-hidden="true"></i> All meetings</button>
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back"><i class="ph ph-caret-left" aria-hidden="true"></i> All meetings</button>
     <h1 class="more-title meet-title">${escapeHtml(m.title)}</h1>
     <p class="o-dateline">${escapeHtml(when)}</p>
     <section class="meet-sec meet-prep">
@@ -13922,11 +14015,11 @@ function drawMeeting(screen, m) {
       ${p ? `
         ${p.keep ? `<div class="meet-keep"><span class="meet-keep__label">Keep in mind</span>${words(p.keep)}</div>` : ''}
         ${p.cards.length ? `<ol class="meet-cards">${p.cards.map(c => `<li class="meet-card">${c.head ? `<h3 class="meet-card__head">${escapeHtml(c.head)}</h3>` : ''}${words(c.words)}</li>`).join('')}</ol>` : '<p class="o-meta">The prep note has no cards yet.</p>'}
-        <p class="meet-prep__links"><button type="button" class="o-btn o-btn--quiet o-btn--sm meet-prep__edit"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i> Change the prep</button>
-        <a class="o-btn o-btn--quiet o-btn--sm" href="https://oneside.thewishingstream.com/" target="_blank" rel="noopener">Edit in One Side <i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a>
+        <p class="meet-prep__links"><button type="button" class="o-btn o-btn--quiet o-btn--sm meet-prep__edit"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Change the prep</button>
+        <a class="o-btn o-btn--quiet o-btn--sm" href="https://oneside.thewishingstream.com/" target="_blank" rel="noopener">Edit in One Side <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
         <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-open-note="${escapeAttr(p.id)}">Open the prep note</button></p>`
       : `<p class="o-meta">No prep yet. Write it here, or in One Side: either way it shows here and in One Side.</p>
-         <p class="meet-prep__links"><button type="button" class="o-btn o-btn--sm meet-prep__edit"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i> Write prep</button>
+         <p class="meet-prep__links"><button type="button" class="o-btn o-btn--sm meet-prep__edit"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write prep</button>
          <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-look">Look in Open Brain</button></p>
          <div class="meet-found"></div>`}
       <form class="meet-prepedit" hidden>
@@ -13934,7 +14027,7 @@ function drawMeeting(screen, m) {
         <textarea class="o-field" id="meetKeep" rows="2" placeholder="How you want to come across: slow down, listen first"></textarea>
         <p class="meet-prepedit__label">Cards <span class="o-meta">one point each, in the order you want them</span></p>
         <ol class="meet-prepedit__cards"></ol>
-        <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-prepedit__add"><i class="ph-light ph-plus" aria-hidden="true"></i> Add a card</button>
+        <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-prepedit__add"><i class="ph ph-plus" aria-hidden="true"></i> Add a card</button>
         <div class="meet-prepedit__row">
           <span class="o-meta meet-prepedit__status" role="status"></span>
           <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-prepedit__cancel">Cancel</button>
@@ -13983,7 +14076,7 @@ function drawMeeting(screen, m) {
   const drawActs = () => {
     actList.innerHTML = d.actions.length ? d.actions.map((a, i) => `<li class="o-task${a.taskId ? ' is-filed' : ''}">
       <span class="o-task__main"><span class="o-task__title">${escapeHtml(a.text)}</span>${a.taskId ? '<span class="o-task__meta">Task made</span>' : ''}</span>
-      ${a.taskId ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-act-x="${i}" aria-label="Remove ${escapeAttr(a.text)}"><i class="ph-light ph-x"></i></button>`}</li>`).join('')
+      ${a.taskId ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-act-x="${i}" aria-label="Remove ${escapeAttr(a.text)}"><i class="ph ph-x"></i></button>`}</li>`).join('')
       : '<li class="o-meta meet-actions__none">Actions you add become tasks when you file.</li>';
     actList.querySelectorAll('[data-act-x]').forEach(b => b.addEventListener('click', () => { d.actions.splice(+b.dataset.actX, 1); save(); drawActs(); }));
   };
@@ -13999,8 +14092,8 @@ function drawMeeting(screen, m) {
   recBox._refresh = async () => {
     if (!recBox.isConnected) return;
     const mine = !!meetRec && meetRec.key === m.key;
-    recGo.innerHTML = mine ? '<i class="ph-light ph-stop-circle" aria-hidden="true"></i> Stop recording'
-      : '<i class="ph-light ph-microphone" aria-hidden="true"></i> Record and transcribe';
+    recGo.innerHTML = mine ? '<i class="ph ph-stop-circle" aria-hidden="true"></i> Stop recording'
+      : '<i class="ph ph-microphone" aria-hidden="true"></i> Record and transcribe';
     recGo.classList.toggle('is-listening', mine);
     recGo.disabled = !!meetRec && !mine;
     const st = meetWriting.get(m.key) || {};
@@ -14467,10 +14560,10 @@ function showCalendarScreen() {
             <button type="button" data-cal-view="week" aria-pressed="${calView === 'week'}">Week</button>
             <button type="button" data-cal-view="month" aria-pressed="${calView === 'month'}">Month</button>
           </span>
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-cal-step="-1" aria-label="Earlier"><i class="ph-light ph-caret-left"></i></button>
+          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-cal-step="-1" aria-label="Earlier"><i class="ph ph-caret-left"></i></button>
           <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-cal-step="0">Today</button>
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-cal-step="1" aria-label="Later"><i class="ph-light ph-caret-right"></i></button>
-          <button type="button" class="big-add cal-add-btn"><i class="ph-light ph-plus" aria-hidden="true"></i> Add event</button>
+          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-cal-step="1" aria-label="Later"><i class="ph ph-caret-right"></i></button>
+          <button type="button" class="big-add cal-add-btn"><i class="ph ph-plus" aria-hidden="true"></i> Add event</button>
         </div>
       </div>
       <div class="o-dateline cal-range"></div>
@@ -14566,7 +14659,7 @@ async function drawCalendar(force) {
       const list = by.get(calPicked) || [];
       html += `<section class="cal-picked">
         <div class="cal-picked__head"><span class="today-sub">${escapeHtml(calDayName(calPicked, { weekday: 'long', day: 'numeric', month: 'long' }))}</span>
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-add-on="${calPicked}"><i class="ph-light ph-plus" aria-hidden="true"></i> Add</button></div>
+          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-add-on="${calPicked}"><i class="ph ph-plus" aria-hidden="true"></i> Add</button></div>
         <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">Nothing in the calendar.</li>'}</ul></section>`;
     }
     body.innerHTML = html;
@@ -14807,7 +14900,7 @@ function renderPlanHours() {
       <input class="o-field plan-time" type="time" step="300" value="${hm(w.start)}" aria-label="From" data-k="start">
       <span class="o-meta">to</span>
       <input class="o-field plan-time" type="time" step="300" value="${hm(Math.min(w.end, 24 * 60 - 1))}" aria-label="To" data-k="end">
-      <button type="button" class="plan-window__x" data-remove aria-label="Remove these hours" title="Remove these hours"><i class="ph-light ph-x" aria-hidden="true"></i></button>
+      <button type="button" class="plan-window__x" data-remove aria-label="Remove these hours" title="Remove these hours"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>`).join('') || '<p class="o-meta">No hours to plan in. Add some below.</p>';
   box.querySelectorAll('.plan-window').forEach(row => {
     const i = +row.dataset.i;
@@ -14891,7 +14984,7 @@ function renderPlanResult() {
       <h2 class="plan-h">The plan</h2>
       ${savedNote}${problems}
       <div class="o-suggest plan-suggest">
-        <div class="o-suggest__to"><i class="ph-light ph-sun-horizon" aria-hidden="true"></i><span>Morning plan suggests:</span></div>
+        <div class="o-suggest__to"><i class="ph ph-sun-horizon" aria-hidden="true"></i><span>Morning plan suggests:</span></div>
         <ol class="plan-blocks">${placed.map(p => `<li><span class="o-num plan-blocks__time">${hm(p.start)}–${hm(p.end)}</span> ${escapeHtml(p.title)}</li>`).join('')}</ol>
         ${unfit.length ? `<p class="o-meta plan-unfit">Did not fit in the hours: ${unfit.map(u => escapeHtml(u.title)).join(', ')}. Shorten them, add hours, or leave them for another day.</p>` : ''}
         <div class="o-suggest__acts">
@@ -15033,7 +15126,7 @@ syncNav();
   }
   const theme = document.getElementById('themeBtn');
   const railTheme = document.querySelector('#rail [data-mirror="themeBtn"]');
-  const copyTheme = () => { railTheme.title = theme.title; };
+  const copyTheme = () => { if (railTheme) railTheme.title = theme.title; };  // the rail's Colours item moved to More (7 Dec 2026)
   new MutationObserver(copyTheme).observe(theme, { attributes: true, attributeFilter: ['title'] });
   copyTheme();
 })();
@@ -15106,7 +15199,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     bar.setAttribute('role', 'status');
     bar.innerHTML = '<span>A new version is ready.</span>' +
       '<button type="button" class="o-btn o-btn--sm" data-x="go">Reload</button>' +
-      '<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-x="no" aria-label="Not now"><i class="ph-light ph-x" aria-hidden="true"></i></button>';
+      '<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-x="no" aria-label="Not now"><i class="ph ph-x" aria-hidden="true"></i></button>';
     bar.querySelector('[data-x="go"]').addEventListener('click', () => {
       if (typeof meetRec !== 'undefined' && meetRec && !confirm('A meeting is recording. Reloading stops it. Reload anyway?')) return;
       location.reload();
@@ -15116,6 +15209,134 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
 }
 
+
+// ---------- Ask Claude (7 Dec 2026) ----------
+// A panel that sends a question, with what is on screen, to POST /ask on the
+// archive server, which answers through Claude (OpenRouter). Scope: "page"
+// (only the screen), "brain" (plus the closest notes) or "web" (plus a web
+// search). It reads only: nothing is saved unless Stewart saves it himself.
+(() => {
+  const panel = document.getElementById('askPanel');
+  if (!panel) return;
+  const thread = document.getElementById('askThread');
+  const form = document.getElementById('askForm');
+  const input = document.getElementById('askInput');
+  const onLine = document.getElementById('askOn');
+  const emptyHtml = thread.innerHTML;
+  let history = [];
+  let busy = false;
+  let scope = 'brain';
+  try { scope = localStorage.getItem('ob-ask-scope') || 'brain'; } catch (_) {}
+
+  function pageContext() {
+    const card = main.querySelector('.index-card-body');
+    const h = main.querySelector('h1, h2');
+    const where = navOverride || viewMode || 'notes';
+    const box = card || main;
+    const text = (box.innerText || '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 24000);
+    const title = h ? h.textContent.trim() : '';
+    return { view: card ? 'note' : where, title, text };
+  }
+  function showOn() {
+    const p = pageContext();
+    const what = p.title ? '“' + p.title + '”' : (p.view === 'notes' ? 'the note list' : 'the ' + p.view + ' screen');
+    onLine.title = what;
+    onLine.textContent = (scope === 'page' ? 'Looking at ' : scope === 'brain' ? 'Looking at ' + what + ' and your notes' : 'Looking at ' + what + ', your notes and the web')
+      + (scope === 'page' ? what : '');
+  }
+  function setScope(v) {
+    scope = v;
+    try { localStorage.setItem('ob-ask-scope', v); } catch (_) {}
+    panel.querySelectorAll('[data-scope]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scope === v)));
+    showOn();
+  }
+  function open() {
+    panel.hidden = false;
+    document.body.classList.add('ask-open');
+    setScope(scope);
+    input.focus();
+  }
+  function close() {
+    panel.hidden = true;
+    document.body.classList.remove('ask-open');
+  }
+  function reset() { history = []; thread.innerHTML = emptyHtml; input.focus(); }
+
+  function answerHtml(text, notes) {
+    let html = renderBodyHtml(text);
+    html = html.replace(/\[(\d{1,2})\]/g, (m, n) => notes[n - 1] ? `<button type="button" class="ob-ask__cite" data-note="${escapeHtml(notes[n - 1].id)}" title="${escapeHtml(notes[n - 1].title)}">${n}</button>` : m);
+    return html;
+  }
+  function add(cls, html) {
+    const d = document.createElement('div');
+    d.className = cls; d.innerHTML = html;
+    if (thread.querySelector('.ob-ask__empty')) thread.innerHTML = '';
+    thread.appendChild(d);
+    thread.scrollTop = thread.scrollHeight;
+    return d;
+  }
+
+  async function send(question) {
+    if (busy || !question) return;
+    busy = true;
+    add('ob-ask__q', escapeHtml(question));
+    const wait = add('ob-ask__wait', 'Thinking…');
+    const used = scope;
+    let res = null, payload = {};
+    try {
+      res = await fetch(MCP_URL + '/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-brain-key': mcpAccessKey },
+        body: JSON.stringify({ question, scope: used, page: pageContext(), history }),
+      });
+      try { payload = await res.json(); } catch (_) {}
+    } catch (err) {
+      payload = { error: 'Could not reach the archive server (' + err.message + ').' };
+    }
+    wait.remove();
+    if (!payload.answer) {
+      const msg = payload.error || (payload.jsonrpc ? 'Ask isn’t switched on yet: the archive server needs its /ask update deployed.' : 'No answer came back.');
+      add('ob-ask__err', '<strong>Couldn’t ask.</strong> ' + escapeHtml(msg));
+      busy = false;
+      return;
+    }
+    const notes = payload.notes || [];
+    const web = payload.web || [];
+    let src = '';
+    if (notes.length) src += '<b>From your notes</b>' + notes.map((n, i) => `<button type="button" data-note="${escapeHtml(n.id)}">${i + 1}. ${escapeHtml(n.title)}</button>`).join('');
+    if (web.length) src += '<b>From the web</b>' + web.map(w => `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener">${escapeHtml(w.title)}</a>`).join('');
+    const label = { page: 'This page', brain: 'Open Brain', web: 'Web' }[used];
+    add('ob-ask__a', answerHtml(payload.answer, notes) + (src ? `<div class="ob-ask__src">${src}</div>` : '') + `<div class="ob-ask__meta">${label} · ${escapeHtml(String(payload.model || 'Claude').replace(/^~?anthropic\//, ''))}</div>`);
+    history.push({ role: 'user', content: question }, { role: 'assistant', content: payload.answer });
+    busy = false;
+  }
+
+  document.querySelectorAll('[data-ask-open]').forEach(b => b.addEventListener('click', () => (panel.hidden ? open() : close())));
+  document.getElementById('askClose').addEventListener('click', close);
+  document.getElementById('askNew').addEventListener('click', reset);
+  panel.querySelectorAll('[data-scope]').forEach(b => b.addEventListener('click', () => setScope(b.dataset.scope)));
+  thread.addEventListener('click', e => {
+    const b = e.target.closest('[data-note]');
+    if (!b) return;
+    if (isPhone()) close();
+    openNoteById(b.dataset.note, b);
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = input.value.trim();
+    input.value = '';
+    send(q);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); panel.hidden ? open() : close(); }
+    else if (e.key === 'Escape' && !panel.hidden) close();
+  });
+  // Keep "Looking at …" true as the page changes underneath.
+  new MutationObserver(() => { if (!panel.hidden) showOn(); }).observe(main, { childList: true });
+})();
 </script>
 
 </body>

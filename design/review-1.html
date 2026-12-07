@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Brain — new look, review 1</title>
+<meta name="claude:search" content="A design review page comparing three visual directions for a personal notes app, each shown as a three-pane desktop mock-up and a phone screen. Inspired by the Bear notes app: tags on the left, a note list, and the note with faded Markdown marks. Each direction can be swapped between light and dark.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Albert+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+/* ---------- Review page chrome (neutral, not part of any direction) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 "Figtree",system-ui,sans-serif;background:#E9E9E7;color:#1d1d1f;padding:40px 24px 80px}
+.wrap{max-width:1480px;margin:0 auto}
+h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.intro{max-width:760px;margin:10px 0 36px;color:#3b3b3e}
+.plan{background:#fff;border-radius:14px;padding:24px 28px;margin-bottom:48px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.plan h2{font-size:18px;margin-bottom:8px}
+.plan ul{padding-left:18px}.plan li{margin:4px 0}
+.plan .was{color:#55555a}
+.dir{margin-bottom:64px}
+.dir__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 20px;margin-bottom:6px}
+.dir__head h2{font-size:24px}
+.dir__traits{color:#3b3b3e;max-width:900px;margin-bottom:16px}
+.swap{font:inherit;font-size:14px;border:0;background:#1d1d1f;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:36px}
+.row{display:flex;gap:28px;align-items:flex-start;overflow-x:auto;padding-bottom:8px}
+.cap{font-size:13px;color:#55555a;margin:8px 0 0}
+@media (max-width:700px){.plan{grid-template-columns:1fr}}
+
+/* ---------- Directions: tokens ---------- */
+.dA{--bg:#FAFAF8;--side:#F1F1EE;--list:#F7F7F5;--sel:#E7E7E3;--ink:#1E1E20;--ink2:#55555B;--ink3:#6B6B71;--mark:#B3B3B8;--acc:#C2313A;--accT:#C2313A;--tag:#C2313A;--tagbg:#F8E3E4;--line:#E6E6E2;
+  --ui:"Figtree",system-ui,sans-serif;--read:"Figtree",system-ui,sans-serif;--mono:"JetBrains Mono",monospace;--rsz:16.5px}
+.dA.dark{--bg:#1F1F21;--side:#18181A;--list:#1B1B1D;--sel:#2C2C2F;--ink:#ECECEA;--ink2:#B4B4B9;--ink3:#9A9AA0;--mark:#5D5D63;--acc:#F0676B;--accT:#F27C80;--tag:#F27C80;--tagbg:#3A2224;--line:#2C2C2F}
+
+.dB{--bg:#F5F7F7;--side:#E9EEEE;--list:#F0F3F3;--sel:#DCE5E4;--ink:#13202A;--ink2:#46545C;--ink3:#5A6870;--mark:#A6B3B5;--acc:#0E6B6A;--accT:#0E6B6A;--tag:#7A5612;--tagbg:#F3E7CC;--line:#DDE4E4;
+  --ui:"Instrument Sans",system-ui,sans-serif;--read:"Literata",Georgia,serif;--mono:"JetBrains Mono",monospace;--rsz:17px}
+.dB.dark{--bg:#0F171B;--side:#0A1114;--list:#0D1418;--sel:#18262C;--ink:#E2EBEB;--ink2:#A9B8BA;--ink3:#8FA0A3;--mark:#3E5156;--acc:#4FC1B8;--accT:#5CCBC2;--tag:#E2B85C;--tagbg:#2B2412;--line:#1A272C}
+
+.dC{--bg:#F7F8F5;--side:#ECEFE8;--list:#F2F4EF;--sel:#DFE5DA;--ink:#1C2420;--ink2:#4B5650;--ink3:#5F6B64;--mark:#A9B3AC;--acc:#2D6A4C;--accT:#2D6A4C;--tag:#2D6A4C;--tagbg:#DCEBE1;--line:#E0E5DC;
+  --ui:"Albert Sans",system-ui,sans-serif;--read:"Albert Sans",system-ui,sans-serif;--mono:"JetBrains Mono",monospace;--rsz:16.5px}
+.dC.dark{--bg:#171C19;--side:#121614;--list:#151A17;--sel:#243029;--ink:#E5EAE6;--ink2:#AEB9B2;--ink3:#94A09A;--mark:#4C5850;--acc:#7CC29E;--accT:#86C9A6;--tag:#86C9A6;--tagbg:#1F3127;--line:#242C27}
+
+/* ---------- Shared mock layout (same structure in every direction) ---------- */
+.app{font-family:var(--ui);color:var(--ink);background:var(--bg);border-radius:12px;overflow:hidden;flex:none;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.app i{font-size:18px;line-height:1}
+.desk{width:1040px;height:640px;display:grid;grid-template-columns:212px 320px 1fr}
+.side{background:var(--side);padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--ink3);margin-bottom:12px;font-size:14px}
+.search kbd{margin-left:auto;font:12px var(--mono);color:var(--ink3)}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink2)}
+.nav b{margin-left:auto;font:500 12px var(--mono);color:var(--ink3)}
+.nav.on{background:var(--sel);color:var(--ink);font-weight:600}
+.nav.on i{color:var(--acc)}
+.grp{font-size:12px;color:var(--ink3);padding:14px 10px 4px}
+.tagrow{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;color:var(--ink2)}
+.tagrow .h{color:var(--tag);font-weight:600}
+.tagrow b{margin-left:auto;font:500 12px var(--mono);color:var(--ink3)}
+.tagrow.on{background:var(--sel);color:var(--ink)}
+.side .foot{margin-top:auto}
+.list{background:var(--list);overflow:hidden;display:flex;flex-direction:column}
+.list__bar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.list__bar h3{font-size:16px;font-weight:700}
+.newbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--bg)}
+.newbtn i{font-size:18px}
+.row-n{padding:12px 18px;display:block}
+.row-n + .row-n{box-shadow:inset 0 1px 0 var(--line)}
+.row-n.on{background:var(--sel);box-shadow:none;border-radius:0}
+.row-n h4{font-size:14.5px;font-weight:600;line-height:1.3;margin-bottom:3px}
+.row-n p{font-size:13px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row-n .m{font:12px var(--mono);color:var(--ink3);margin-top:5px;display:flex;gap:10px}
+.row-n .m span{color:var(--tag)}
+.note{padding:26px 56px;overflow:hidden;position:relative}
+.note__tools{position:absolute;top:18px;right:22px;display:flex;gap:14px;color:var(--ink3)}
+.note__meta{font:12px var(--mono);color:var(--ink3);margin-bottom:18px}
+.note h1{font-family:var(--read);font-size:27px;line-height:1.25;font-weight:700;margin-bottom:14px;letter-spacing:-.005em}
+.dB .note h1{font-weight:600}
+.md{color:var(--mark);font-weight:400}
+.note p,.note li{font-family:var(--read);font-size:var(--rsz);line-height:1.62;color:var(--ink)}
+.note p{margin-bottom:12px}
+.note h2{font-family:var(--read);font-size:19px;font-weight:700;margin:18px 0 8px}
+.note ul{list-style:none;margin-bottom:12px}
+.note li{padding-left:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--tag);background:var(--tagbg);padding:2px 8px;border-radius:6px}
+.hl{background:var(--tagbg);border-radius:3px;padding:0 2px}
+/* phone */
+.phone{width:390px;height:760px;display:flex;flex-direction:column;position:relative;border-radius:28px}
+.phone .top{padding:18px 16px 8px}
+.phone .top h3{font-size:26px;font-weight:700;margin-bottom:10px}
+.phone .search{margin-bottom:8px;background:var(--side)}
+.chips{display:flex;gap:8px;overflow:hidden;padding:2px 16px 10px}
+.chip{flex:none;font-size:14px;padding:7px 12px;border-radius:8px;background:var(--side);color:var(--ink2);min-height:36px;display:flex;align-items:center}
+.chip.on{background:var(--ink);color:var(--bg);font-weight:600}
+.phone .rows{flex:1;overflow:hidden;background:var(--bg)}
+.phone .row-n{padding:13px 16px}
+.phone .row-n.on{background:transparent}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);padding:8px 6px 22px}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--ink3);min-height:44px;justify-content:center}
+.tabbar i{font-size:22px}
+.tabbar .on{color:var(--acc);font-weight:600}
+.fab{position:absolute;right:18px;bottom:98px;width:56px;height:56px;border-radius:16px;background:var(--acc);color:var(--bg);display:flex;align-items:center;justify-content:center}
+.fab i{font-size:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Open Brain — a new look</h1>
+<p class="intro">Review 1, 7 Dec 2026. The same real screen in three directions: your body-scan talk notes open in Notes. All three share Bear's shape (tags down the left, a list of notes, then just the note, with Markdown marks shown faded) and the simpler structure below. They differ in colour and type. Pick one, or mix traits (“A's type with B's colours”). Each has a light and dark version: use the button to swap.</p>
+
+<section class="plan">
+  <div>
+    <h2>Simpler: four places, not thirteen</h2>
+    <ul>
+      <li><b>Notes</b> — everything you write or keep. Tags down the left replace separate screens: Journal, Lists and Meeting prep become tags.</li>
+      <li><b>Today</b> — the calendar and tasks together, one screen.</li>
+      <li><b>Search</b> — always at the top of the left column (⌘K on the Mac), searching by meaning.</li>
+      <li><b>More</b> — Stays, Money, the archive's shape, settings and lock.</li>
+    </ul>
+    <p class="cap">Phone: a bottom bar of four (Notes, Today, Search, More) and one “new note” button in reach of the thumb.</p>
+  </div>
+  <div class="was">
+    <h2>Today's app has</h2>
+    <p>Search, Today, Notes, Journal, Tasks, Lists, Calendar, Stays, Money, Stats, Colours, Refresh and Lock in the left rail; on the phone, Calendar, Tasks, Notes, Journal and More. Nothing is removed in the proposal; it just has fewer front doors. A Library tag for PDFs and papers is pencilled in (see my note in chat about Zotero).</p>
+  </div>
+</section>
+
+<div id="dirs"></div>
+</div>
+
+<template id="desk">
+  <div class="app desk">
+    <aside class="side">
+      <div class="search"><i class="ph ph-magnifying-glass"></i>Search notes<kbd>⌘K</kbd></div>
+      <div class="nav on"><i class="ph ph-notebook"></i>Notes<b>582</b></div>
+      <div class="nav"><i class="ph ph-sun"></i>Today</div>
+      <div class="grp">Tags</div>
+      <div class="tagrow"><span class="h">#</span>AI tools<b>141</b></div>
+      <div class="tagrow on"><span class="h">#</span>Buddhism<b>71</b></div>
+      <div class="tagrow"><span class="h">#</span>Meditation<b>44</b></div>
+      <div class="tagrow"><span class="h">#</span>Journal<b>39</b></div>
+      <div class="tagrow"><span class="h">#</span>Gîtes</div>
+      <div class="tagrow"><span class="h">#</span>Meeting prep</div>
+      <div class="tagrow"><span class="h">#</span>Library</div>
+      <div class="foot nav"><i class="ph ph-dots-three-circle"></i>More</div>
+    </aside>
+    <section class="list">
+      <div class="list__bar"><h3>Buddhism</h3><span class="newbtn"><i class="ph ph-note-pencil"></i></span></div>
+      <a class="row-n on"><h4>2: Where Is Your Left Foot? Part 2</h4><p>Source notes for the body scan talk and guided meditation. Companion to Talk 2 of 6 in the Arising and Passing series.</p><div class="m">7 Dec<span>#Meditation</span></div></a>
+      <a class="row-n"><h4>Teacher notes: mindfulness of the body</h4><p>Direct mindfulness to bare sensation, not to ideas about the body. Scan slowly from head to toes.</p><div class="m">28 Nov<span>#MTTC</span></div></a>
+      <a class="row-n"><h4>Body image and direct contact</h4><p>Body image is built from perception, memory and social values. Direct contact is bare sensation.</p><div class="m">26 Nov<span>#MTTC</span></div></a>
+      <a class="row-n"><h4>The five elements in the body</h4><p>Firmness, lightness, warmth, fluidity, spaciousness: the body as belonging to nature.</p><div class="m">19 Nov<span>#Buddhism</span></div></a>
+      <a class="row-n"><h4>Talk 1 of 6: Arising and Passing</h4><p>Opening talk of the series and the guided sitting that follows it.</p><div class="m">30 Nov<span>#Meditation</span></div></a>
+    </section>
+    <article class="note">
+      <div class="note__tools"><i class="ph ph-link"></i><i class="ph ph-export"></i><i class="ph ph-dots-three"></i></div>
+      <div class="note__meta">7 Dec 2026 · 5,353 characters · 9 linked notes</div>
+      <h1><span class="md"># </span>2: Where Is Your Left Foot? Part 2</h1>
+      <div class="tags"><span class="tag">#MTTC</span><span class="tag">#Buddhism</span><span class="tag">#Meditation</span><span class="tag">#Arising and Passing</span></div>
+      <p>Companion to Talk 2 of 6, “Where Is Your Left Foot?”. Summarised notes on body scan teachings already in Open Brain, gathered to prepare a short talk and guided meditation.</p>
+      <h2><span class="md">## </span>The core teaching</h2>
+      <ul>
+        <li><span class="md">- </span>Direct mindfulness to <span class="hl">bare sensation</span>, not to ideas about the body.</li>
+        <li><span class="md">- </span>Scan slowly from head to toes, or toes to head.</li>
+        <li><span class="md">- </span>Bring relaxed attention to tension or pain. Notice its centre, then its edges.</li>
+        <li><span class="md">- </span>Notice the places where there seems to be no sensation. That counts too.</li>
+      </ul>
+    </article>
+  </div>
+</template>
+
+<template id="phone">
+  <div class="app phone">
+    <div class="top">
+      <h3>Notes</h3>
+      <div class="search"><i class="ph ph-magnifying-glass"></i>Search by meaning</div>
+    </div>
+    <div class="chips"><span class="chip on">All</span><span class="chip">Journal</span><span class="chip">Buddhism</span><span class="chip">Gîtes</span><span class="chip">Library</span></div>
+    <div class="rows">
+      <a class="row-n"><h4>2: Where Is Your Left Foot? Part 2</h4><p>Source notes for the body scan talk and guided meditation.</p><div class="m">7 Dec<span>#Meditation</span></div></a>
+      <a class="row-n"><h4>Gîtes electrics — estimated costs by phase</h4><p>Plomodiern gîtes: a dedicated feeder to each building, priced by phase.</p><div class="m">7 Dec<span>#Gîtes</span></div></a>
+      <a class="row-n"><h4>Journal 03/12/2026</h4><p>Low tide 07:52 (3.6 m) · Sunrise 07:44 · Sea slight, 0.8 m from the W</p><div class="m">3 Dec<span>#Journal</span></div></a>
+      <a class="row-n"><h4>Out of scope for French e-invoicing</h4><p>Private lettings: no approved platform is needed to receive invoices.</p><div class="m">1 Dec<span>#Gîtes</span></div></a>
+      <a class="row-n"><h4>QCore: discovery validation phase</h4><p>Workstream and programme updates; intro to the options appraisal.</p><div class="m">1 Dec<span>#Meeting prep</span></div></a>
+    </div>
+    <span class="fab"><i class="ph ph-note-pencil"></i></span>
+    <nav class="tabbar">
+      <div class="on"><i class="ph ph-notebook"></i>Notes</div>
+      <div><i class="ph ph-sun"></i>Today</div>
+      <div><i class="ph ph-magnifying-glass"></i>Search</div>
+      <div><i class="ph ph-dots-three-circle"></i>More</div>
+    </nav>
+  </div>
+</template>
+
+<script>
+const DIRS = [
+  {cls:'dA', name:'A · Bear paper', traits:'Near-white neutral ground (not cream), soft grey sidebar, near-black ink. One accent: Bear\'s crimson on tags, the current item and the new-note button. Figtree for everything: friendly, very readable at small sizes. Closest to Bear itself.'},
+  {cls:'dB', name:'B · Night tide', traits:'Made dark-first: deep blue-green ink ground, teal for actions and the current item, warm gold for tags (echoing the teal-and-gold you liked for AI Desk). Instrument Sans for the interface, Literata (a reading serif) for the note itself, so long notes feel like a book.'},
+  {cls:'dC', name:'C · Sage', traits:'Pale grey-green ground, deep sage-green accent on tags and actions. Albert Sans for everything: slightly more geometric, crisp and calm. The quietest of the three; good on an e-ink-like screen.'}
+];
+const host = document.getElementById('dirs');
+DIRS.forEach(d => {
+  const sec = document.createElement('section'); sec.className = 'dir';
+  sec.innerHTML = `<div class="dir__head"><h2>${d.name}</h2><button class="swap" type="button">Swap light and dark</button></div><p class="dir__traits">${d.traits}</p><div class="row"></div><p class="cap">Left: the Mac, light. Right: the phone at 390px, dark. Swap to see the other way round.</p>`;
+  const row = sec.querySelector('.row');
+  const desk = document.getElementById('desk').content.firstElementChild.cloneNode(true);
+  const phone = document.getElementById('phone').content.firstElementChild.cloneNode(true);
+  desk.classList.add(d.cls); phone.classList.add(d.cls, 'dark');
+  row.append(desk, phone);
+  sec.querySelector('.swap').onclick = () => { desk.classList.toggle('dark'); phone.classList.toggle('dark'); };
+  host.append(sec);
+});
+</script>
+</body>
+</html>

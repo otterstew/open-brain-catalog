@@ -12,6 +12,7 @@ import { checkPlan, isDay, type PlanBlockIn } from "./plan.ts";
 import { checkItemText, checkList, isId, LIST_KINDS, type ListItemRow, type ListRow, listsAsText } from "./lists.ts";
 import { fallbackSuggestion, FILED_AS, type InboxRow, normaliseSuggestion, SORTER_MODEL, sorterPrompt, type Suggestion } from "./inbox.ts";
 import { checkTelegramText, sendTelegram, TELEGRAM_MAX } from "./telegram.ts";
+import { ASK_MODEL_DEFAULT, askBody, checkAsk, toSources, webCitations } from "./ask.ts";
 import { AUDIO_BUCKET, audioFormat, cleanAudioPaths, cleanPaths, cleanTranscript, decodeAudio, decodeImage, isAudioPath, newAudioPath, newPhotoPath, PHOTO_BUCKET, PHOTO_SIGN_SECONDS, toBase64, TRANSCRIBE_MAX_BYTES, TRANSCRIBE_MODEL } from "./photos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -3153,6 +3154,48 @@ function unauthorizedResponse(id: string | number | null): Response {
   });
 }
 
+
+// ---------- Ask Claude (7 Dec 2026) ----------
+// POST /ask {question, scope: "page"|"brain"|"web", page: {view, title, text}, history}
+// Answers with {answer, notes: [{id, title}], web: [{title, url}], model}. Reads only.
+const ASK_MODEL = Deno.env.get("ASK_MODEL") || ASK_MODEL_DEFAULT;
+
+async function askClaude(c: Context) {
+  let body: unknown = null;
+  try { body = await c.req.json(); } catch (_) { /* checked below */ }
+  const req = checkAsk(body);
+  if (typeof req === "string") return c.json({ error: req }, 400, corsHeaders);
+  try {
+    let notes: { id: string; title: string; snippet: string }[] = [];
+    if (req.scope !== "page") {
+      const q = (req.page?.title ? req.page.title + "\n" : "") + req.question;
+      const { data } = await matchThoughts({ query_embedding: await getEmbedding(q), match_threshold: 0.3, match_count: 16, filter: {} });
+      const rows = (data || []) as ThoughtMatch[];
+      const hidden = await shelvedIds(rows.map((t) => t.id));
+      notes = toSources(rows.filter((t) => !hidden.has(t.id)) as { id: string; content?: string; metadata?: Record<string, unknown> }[]);
+    }
+    const r = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify(askBody(req, notes, ASK_MODEL)),
+    });
+    if (!r.ok) {
+      const msg = await r.text().catch(() => "");
+      return c.json({ error: `The model did not answer (${r.status}). ${msg.slice(0, 200)}` }, 502, corsHeaders);
+    }
+    const d = await r.json();
+    const message = d?.choices?.[0]?.message;
+    return c.json({
+      answer: String(message?.content || "").trim() || "No answer came back.",
+      notes: notes.map((n) => ({ id: n.id, title: n.title })),
+      web: webCitations(message),
+      model: d?.model || ASK_MODEL,
+    }, 200, corsHeaders);
+  } catch (err) {
+    return c.json({ error: (err as Error).message }, 500, corsHeaders);
+  }
+}
+
 const app = new Hono();
 
 // CORS preflight — required for browser/Electron-based clients (Claude Desktop, claude.ai)
@@ -3174,6 +3217,9 @@ app.all("*", async (c) => {
     return unauthorizedResponse(id);
   }
 
+  if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/ask")) {
+    return askClaude(c);
+  }
   if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/read-photo")) {
     return readPhoto(c);
   }
