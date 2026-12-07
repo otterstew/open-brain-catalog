@@ -3535,7 +3535,10 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-fab{position:fixed; right:16px; bottom:calc(var(--tabbar-h,64px) + 16px); width:56px; height:56px; border:0; border-radius:16px;
   background:var(--accent); color:var(--on-ink); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; z-index:5}
 .ob-fab i{font-size:24px}
-.o-tabbar .ob-fab{flex-direction:row}
+.ob-fab{display:none}
+@media (max-width:760px){ .ob-fab{display:flex} html.kb-open .ob-fab,body.ask-open .ob-fab,body.ask-open .ob-askfab{display:none} }
+.ob-rail__mark{white-space:nowrap}
+@media (max-width:760px){ #newBtn{display:none} }  /* the round new-note button replaces it on the phone */
 
 /* ── Ask Claude panel (7 Dec 2026) ── */
 .ob-kbd{margin-left:auto; font:500 11px/1 var(--mono); color:var(--ink-3)}
@@ -3872,6 +3875,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 <!-- Ask Claude (7 Dec 2026): a side panel on the Mac, a sheet on the phone.
      It reads the page you are on and, if you choose, your notes and the web.
      It never changes the archive. -->
+<button type="button" class="ob-fab" id="newFab" aria-label="New note" title="New note"><i class="ph ph-note-pencil"></i></button>
 <button type="button" class="ob-askfab" data-ask-open aria-label="Ask Claude" title="Ask Claude"><i class="ph ph-chat-circle-dots"></i></button>
 <aside class="ob-ask" id="askPanel" aria-label="Ask Claude" hidden>
   <header class="ob-ask__head">
@@ -3902,7 +3906,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <button type="button" data-go="today" data-view="today" data-also="plan tasks calendar meetings"><i class="ph ph-sun"></i>Today</button>
   <button type="button" data-search-open><i class="ph ph-magnifying-glass"></i>Search</button>
   <button type="button" data-go="more" data-view="more" data-also="journal lists stays money"><i class="ph ph-dots-three-circle"></i>More</button>
-  <button type="button" class="ob-fab" data-go="newBtn" aria-label="New note" title="New note"><i class="ph ph-note-pencil"></i></button>
 </nav>
 
 <script>
@@ -15311,6 +15314,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     busy = false;
   }
 
+  const fab = document.getElementById('newFab');
+  if (fab) fab.addEventListener('click', () => { if (viewMode !== 'notes') setViewMode('notes'); newBtn.click(); });
   document.querySelectorAll('[data-ask-open]').forEach(b => b.addEventListener('click', () => (panel.hidden ? open() : close())));
   document.getElementById('askClose').addEventListener('click', close);
   document.getElementById('askNew').addEventListener('click', reset);
