@@ -2613,14 +2613,22 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
      default ... without the index bar etc"). The rail, the list, the tab bar,
      the card's row of buttons and the Top bar go. A slim strip keeps the way
      back to the list, Edit and Show everything, which brings it all back. */
-  .app:has(#noteCard.is-clean) { grid-template-columns: minmax(0, 1fr) !important; }
-  .app:has(#noteCard.is-clean) > .ob-rail, .app:has(#noteCard.is-clean) > .drawer,
-  .app:has(#noteCard.is-clean) .back-btn, .app:has(#noteCard.is-clean) .list-return,
+  /* 7 Dec 2026: on a computer a note now opens as just the note INSIDE the
+     right pane, with the rail and list still there; "Full page" (or the phone,
+     which has room for one thing at a time) takes it to the whole screen. So
+     the layout keys on .is-full, and .is-clean only hides the details. */
+  .app:has(#noteCard.is-full) { grid-template-columns: minmax(0, 1fr) !important; }
+  .app:has(#noteCard.is-full) > .ob-rail, .app:has(#noteCard.is-full) > .drawer,
+  .app:has(#noteCard.is-full) .back-btn, .app:has(#noteCard.is-full) .list-return { display: none !important; }
   #noteCard.is-clean .index-card-head, #noteCard.is-clean .read-body-bar { display: none !important; }
-  html:has(#noteCard.is-clean) .ob-tabbar { display: none !important; }
+  html:has(#noteCard.is-full) .ob-tabbar { display: none !important; }
   /* Cards view pins the main pane to the second column and row; with the rail
      and list gone that left the note off to the right (22 Nov). One cell, whole width. */
-  .app:has(#noteCard.is-clean) > .main { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
+  .app:has(#noteCard.is-full) > .main { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
+  /* In the pane the list is right there, so the back link would only repeat it. */
+  @media (min-width: 761px) { #noteCard.is-clean:not(.is-full) .note-clean-back { visibility: hidden; } }
+  .note-full-btn { display: none; }
+  @media (min-width: 761px) { #noteCard.is-clean .note-full-btn { display: inline-flex; } }
   #noteCard.is-clean { max-width: 760px; margin: 0 auto; background: transparent; }
   .note-clean-bar { display: none; }
   #noteCard.is-clean .note-clean-bar { display: flex; align-items: center; gap: var(--s2); position: sticky; top: 0; z-index: 3;
@@ -3590,6 +3598,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .ob-askfab i{font-size:22px}
   html.kb-open .ob-askfab{display:none}
 }
+.note-card-dot{background:var(--ink-3)!important}
+.note-card-foot{display:flex; justify-content:space-between; gap:var(--s2)}
 </style>
 </head>
 <body>
@@ -4671,12 +4681,12 @@ function renderHeadingGroups(counts) {
     const inGroup = new Set(g.tags.map(([n]) => n));
     const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
     g.tags.filter(([norm]) => !under(norm)).forEach(([norm, v]) => {
-      row.appendChild(facetChip(norm, '# ' + v.label, v.n, activeTopics, 'var(--accent)'));
+      row.appendChild(facetChip(norm, '# ' + v.label, v.n, activeTopics, 'var(--gold)'));
       const kids = g.tags.filter(([n]) => under(n) === norm);
       if (!kids.length) return;
       const sub = document.createElement('div');
       sub.className = 'chip-subrow';
-      kids.forEach(([n, kv]) => sub.appendChild(facetChip(n, '# ' + kv.label, kv.n, activeTopics, 'var(--accent)')));
+      kids.forEach(([n, kv]) => sub.appendChild(facetChip(n, '# ' + kv.label, kv.n, activeTopics, 'var(--gold)')));
       row.appendChild(sub);
     });
     wrap.appendChild(btn);
@@ -4795,7 +4805,7 @@ function renderFacetPanel() {
       return;
     }
     entries.forEach(([norm, v]) =>
-      facetChips.appendChild(facetChip(norm, '# ' + v.label, v.n, activeTopics, 'var(--accent)')));
+      facetChips.appendChild(facetChip(norm, '# ' + v.label, v.n, activeTopics, 'var(--gold)')));
     return;
   }
 
@@ -5041,7 +5051,7 @@ function noteCardGrid(items) {
       <span class="o-card__title">${escapeHtml(t.title || snippet.slice(0, 80) || 'Untitled')}</span>
       ${t.author ? `<span class="note-card-author">${escapeHtml(t.author)}</span>` : ''}
       ${t.title && snippet ? `<span class="o-card__text">${escapeHtml(snippet)}</span>` : ''}
-      <span class="o-meta o-num">${escapeHtml(formatDate(t.created_at))}</span>`;
+      <span class="o-meta o-num note-card-foot">${escapeHtml(formatDate(t.created_at))}${(t.topics || []).length ? `<span class="card-row-tag">#${escapeHtml(t.topics[0])}</span>` : ''}</span>`;
     card.addEventListener('click', () => {
       if (editingId && t.id !== editingId) openReference(t);
       else if (!editingId) selectThought(t);
@@ -5704,6 +5714,27 @@ function openReference(t) {
 // mark: where the reader was when they left the editor, so that saving does not
 // dump them back at the top of a long article.
 let noteShowAllId = null;   // the saved note shown with everything, if any
+let noteFullPage = false;   // computer only: the clean note fills the screen until Exit full page (7 Dec 2026)
+// Full page on a computer: the clean note fills the screen; Exit full page or
+// Esc brings the rail and the list back. Lasts until turned off (7 Dec 2026).
+function setNoteFullPage(on) {
+  noteFullPage = !!on;
+  const card = document.getElementById('noteCard');
+  if (!card) return;
+  card.classList.toggle('is-full', card.classList.contains('is-clean') && (noteFullPage || isPhone()));
+  const b = document.getElementById('noteFullBtn');
+  if (b) {
+    b.setAttribute('aria-pressed', String(noteFullPage));
+    b.title = noteFullPage ? 'Back to the list beside the note (Esc)' : 'Just the note, filling the screen';
+    b.querySelector('i').className = 'ph ' + (noteFullPage ? 'ph-arrows-in' : 'ph-arrows-out');
+    b.querySelector('.icon-btn-word').textContent = noteFullPage ? 'Exit full page' : 'Full page';
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && noteFullPage && !isPhone() && document.getElementById('noteCard')
+      && !document.querySelector('.ob-ask:not([hidden])') && !e.target.closest('input, textarea, [contenteditable]')) setNoteFullPage(false);
+});
+
 function selectThought(t, mark) {
   // Opening a different note starts at its top. The pane kept the old scroll
   // position, so a note opened from far down the list or the graph came up
@@ -5751,7 +5782,7 @@ function selectThought(t, mark) {
   const journalLinksHtml = isJournalEntry(t) ? renderJournalLinks(t) : '';
 
   main.innerHTML = `
-    <div class="index-card${clean ? ' is-clean' : ''}" id="noteCard">
+    <div class="index-card${clean ? ' is-clean' : ''}${clean && (noteFullPage || isPhone()) ? ' is-full' : ''}" id="noteCard">
       <div class="index-card-ribbon" style="background:${style.color}"></div>
       <div class="index-card-head">
         <span class="index-card-type" style="color:${style.color}">${style.label}</span>
@@ -5787,6 +5818,7 @@ function selectThought(t, mark) {
         <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Show the buttons, colour, details, links and tags" aria-label="Show everything"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show everything</span></button>
+        <button type="button" class="icon-btn icon-btn--word note-full-btn" id="noteFullBtn" aria-pressed="${noteFullPage}" title="${noteFullPage ? 'Back to the list beside the note (Esc)' : 'Just the note, filling the screen'}"><i class="ph ${noteFullPage ? 'ph-arrows-in' : 'ph-arrows-out'}" aria-hidden="true"></i><span class="icon-btn-word">${noteFullPage ? 'Exit full page' : 'Full page'}</span></button>
       </div>
       <h1 class="note-clean-title">${escapeHtml(t.title || t.content.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled note')}</h1>
       <div class="note-colour-row">
@@ -5833,6 +5865,7 @@ function selectThought(t, mark) {
     const card = document.getElementById('noteCard');
     const on = !card.classList.contains('is-clean');
     card.classList.toggle('is-clean', on);
+    card.classList.toggle('is-full', on && (noteFullPage || isPhone()));
     noteShowAllId = on ? null : t.id;
     noteCleanBtn.setAttribute('aria-pressed', String(on));
     noteCleanBtn.querySelector('.icon-btn-word').textContent = on ? 'Show everything' : 'Just the note';
@@ -5846,6 +5879,7 @@ function selectThought(t, mark) {
   // photo etc in clean mode"). The full editor is still under Show everything.
   document.getElementById('noteCleanEdit').addEventListener('click', () => openWritingView(t, true));
   document.getElementById('noteCleanShow').addEventListener('click', () => noteCleanBtn.click());
+  document.getElementById('noteFullBtn').addEventListener('click', () => setNoteFullPage(!noteFullPage));
 
   const cardMetaToggle = document.getElementById('cardMetaToggle');
   const cardMeta = document.getElementById('cardMeta');
