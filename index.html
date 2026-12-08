@@ -1008,6 +1008,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .note-more-menu[hidden] { display: none; }
   .note-more-menu .icon-btn { width: 100% !important; height: 40px; justify-content: flex-start; gap: 10px; padding: 0 10px !important; border-color: transparent; }
   .note-more-menu .icon-btn .icon-btn-word { display: inline !important; font-size: 13px; }
+  .note-more-menu .icon-btn { white-space: nowrap; }  /* one line each, on Windows fonts too */
   .note-more-menu #deleteBtn, .note-more-menu .note-more-delete { color: var(--fail-text, var(--fail)); }
   .index-card-confirm.is-make { background: color-mix(in oklab, var(--accent) 7%, transparent); }
   .note-make { display: flex; flex-direction: column; gap: 8px; width: 100%; }
@@ -3722,7 +3723,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
       <div class="import-actions">
         <button class="import-btn" id="importTagSave" type="button">Save tags</button>
         <button class="import-btn ghost" id="importTagSkip" type="button">Leave as they are</button>
-        <button class="import-btn ghost" id="tagShowAll" type="button" hidden>Show everything</button>
+        <button class="import-btn ghost" id="tagShowAll" type="button" hidden>Show all</button>
       </div>
     </div>
   </div>
@@ -5947,8 +5948,8 @@ function selectThought(t, mark) {
         <span class="index-card-type" style="color:${style.color}">${style.label}</span>
         <div class="index-card-head-right">
           <span class="index-card-date" title="Date captured">${formatDate(t.created_at)}</span>
-          <button class="icon-btn icon-btn--word note-clean-btn" id="noteCleanBtn" type="button" aria-pressed="${clean}" aria-label="${clean ? 'Show everything' : 'Just the note'}" title="Show or hide the colour, details, links and tags">
-            <i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">${clean ? 'Show everything' : 'Just the note'}</span>
+          <button class="icon-btn icon-btn--word note-clean-btn" id="noteCleanBtn" type="button" aria-pressed="${clean}" aria-label="${clean ? 'Show all' : 'Just the note'}" title="Show or hide the colour, details, links and tags">
+            <i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">${clean ? 'Show all' : 'Just the note'}</span>
           </button>
           <button class="icon-btn icon-btn--word" id="detailsBtn" type="button" title="Tags and details: tags, author, date, source and URL" aria-label="Tags and details for this note">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg><span class="icon-btn-word">Details</span>
@@ -5985,7 +5986,7 @@ function selectThought(t, mark) {
           <div class="note-more-menu" id="noteCleanMenu" hidden>
             <button type="button" class="icon-btn icon-btn--word" data-clean-go="toTaskBtn"><i class="ph ph-check-square" aria-hidden="true"></i><span class="icon-btn-word">Task</span></button>
             ${isJournalEntry(t) ? '' : '<button type="button" class="icon-btn icon-btn--word" data-clean-go="toJournalBtn"><i class="ph ph-book-open-text" aria-hidden="true"></i><span class="icon-btn-word">Journal</span></button>'}
-            <button type="button" class="icon-btn icon-btn--word" data-clean-go="noteCleanBtn"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show everything</span></button>
+            <button type="button" class="icon-btn icon-btn--word" data-clean-go="noteCleanBtn"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show all</span></button>
             <button type="button" class="icon-btn icon-btn--word note-more-delete" data-clean-go="deleteBtn"><i class="ph ph-trash" aria-hidden="true"></i><span class="icon-btn-word">Delete</span></button>
           </div>
         </div>
@@ -6039,8 +6040,8 @@ function selectThought(t, mark) {
     card.classList.toggle('is-full', on && (noteFullPage || isPhone()));
     noteShowAllId = on ? null : t.id;
     noteCleanBtn.setAttribute('aria-pressed', String(on));
-    noteCleanBtn.querySelector('.icon-btn-word').textContent = on ? 'Show everything' : 'Just the note';
-    noteCleanBtn.setAttribute('aria-label', on ? 'Show everything' : 'Just the note');
+    noteCleanBtn.querySelector('.icon-btn-word').textContent = on ? 'Show all' : 'Just the note';
+    noteCleanBtn.setAttribute('aria-label', on ? 'Show all' : 'Just the note');
   });
   // The strip over the clean note: back to the list, Edit, Show everything.
   document.getElementById('noteCleanBack').addEventListener('click', returnToList);
@@ -7394,7 +7395,7 @@ function wireCleanButton(card, focusEl) {
   const setClean = on => {
     document.documentElement.classList.toggle('compose-clean', on);
     cleanBtn.setAttribute('aria-pressed', String(on));
-    cleanBtn.querySelector('span').textContent = on ? 'Show everything' : 'Just the note';
+    cleanBtn.querySelector('span').textContent = on ? 'Show all' : 'Just the note';
     cleanBtn.querySelector('i').className = 'ph ' + (on ? 'ph-arrows-in' : 'ph-arrows-out');
   };
   try { localStorage.removeItem('ob.composeClean'); } catch (_) { /* storage blocked */ }
