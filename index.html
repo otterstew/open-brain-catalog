@@ -3684,6 +3684,13 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-railrow.is-hidden .ob-railtag, .ob-railhead.is-hidden > .ob-railrow > .ob-railhead__btn{color:var(--ink-3)}
 .ob-railrow.is-hidden .ob-railtag__name{text-decoration:line-through; text-decoration-color:color-mix(in oklab, var(--ink-3) 60%, transparent)}
 .ob-railrow.is-hidden .ob-railtag__hash{color:var(--ink-3)}
+.ob-railtags__filtered{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s1) 0 var(--s2); padding:8px 10px; border-radius:var(--r-md);
+  background:var(--gold-tint); color:var(--ink); font:12px/1.45 var(--sans)}
+.ob-railtags__filtered i{color:var(--gold); font-size:14px}
+.ob-railtags__filtered span{flex:1 1 140px; min-width:0}
+.facet-narrowed{flex-basis:100%; margin:0 0 var(--s2); padding:6px 10px; border-radius:var(--r-md); background:var(--gold-tint); color:var(--ink); font:12px/1.45 var(--sans)}
+.ob-railrow.is-empty .ob-railtag{color:var(--ink-3)}
+.ob-railrow.is-empty .ob-railtag__hash{color:var(--ink-3)}
 .ob-railtag__off{font-size:13px; color:var(--ink-3); flex:none}
 .ob-raileye[aria-pressed="true"]{color:var(--accent-deep)}
 @media (min-width:761px){
@@ -4836,11 +4843,16 @@ function headingGroups(counts) {
 
 function renderHeadingGroups(counts) {
   facetChips.classList.add('grouped');
+  const asPicked = tagCountsAsPicked();
+  const keepNorm = n => !asPicked.narrowed || (asPicked.byTag.get(n) || 0) > 0 || activeTopics.has(n);
   headingGroups(counts).forEach(g => {
+    if (asPicked.narrowed && !g.allNorms.some(keepNorm)) return;
+    g = Object.assign({}, g, { tags: g.tags.filter(([n]) => keepNorm(n) || g.tags.some(([k]) => keepNorm(k) && parentTagOf(k) === n)) });
     const wrap = document.createElement('div');
     wrap.className = 'heading-group' + (g.depth ? ' sub' : '');
     if (g.depth) wrap.style.setProperty('--depth', g.depth);
     const norms = g.allNorms;
+    const headN = tagCountsAsPicked().forHeading(norms);
     const allOn = norms.length > 0 && norms.every(n => activeTopics.has(n));
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -4849,7 +4861,7 @@ function renderHeadingGroups(counts) {
     btn.title = allOn ? 'Stop filtering by ' + g.heading : 'Show every note under ' + g.heading;
     btn.innerHTML = '<span class="heading-name">' + (g.depth ? '<span class="heading-sub" aria-hidden="true">↳</span>' : '')
       + escapeHtml(g.heading) + '</span>'
-      + '<span class="heading-n">' + g.notes + ' note' + (g.notes === 1 ? '' : 's') + '</span>'
+      + '<span class="heading-n">' + headN + ' note' + (headN === 1 ? '' : 's') + '</span>'
       + (g.suggested ? '<span class="heading-note">suggested</span>' : '');
     const own = g.tags.map(([n]) => n);
     const allOff = own.length > 0 && own.every(n => hiddenTopics.has(n));
@@ -4923,6 +4935,7 @@ function valueCounts(field) {
 }
 
 function facetChip(norm, label, count, activeSet, colour) {
+  if (activeSet === activeTopics) count = tagCountsAsPicked().byTag.get(norm) || 0;
   const chip = document.createElement('button');
   const on = activeSet.has(norm);
   chip.className = 'chip' + (on ? ' active' : '');
@@ -4933,7 +4946,7 @@ function facetChip(norm, label, count, activeSet, colour) {
   if (isTag && topicHideMode) chip.classList.add('chip-hiding');
   chip.innerHTML = '<span class="dot" style="background:' + colour + '"></span>'
     + escapeHtml(label)
-    + (count > 1 ? '<span class="chip-count">(' + count + ')</span>' : '')
+    + (count !== 1 ? '<span class="chip-count">(' + count + ')</span>' : '')
     + (off ? ' <i class="ph ph-eye-slash" aria-label="hidden"></i>' : '');
   if (isTag && topicHideMode) chip.title = off ? 'Show these notes in the list again' : 'Hide these notes from the list';
   chip.addEventListener('click', () => {
@@ -4996,6 +5009,7 @@ function renderAlphaStrip(counts) {
 }
 
 function renderFacetPanel() {
+  tagCountsCache = null;
   facetPanel.hidden = !openFacet;
   alphaStrip.hidden = openFacet !== 'topics';
   facetChips.innerHTML = '';
@@ -5007,8 +5021,16 @@ function renderFacetPanel() {
   if (openFacet === 'topics') {
     const counts = topicCounts();
     renderAlphaStrip(counts);
+    const narrowed = tagCountsAsPicked();
+    if (narrowed.narrowed) {
+      const warn = document.createElement('p');
+      warn.className = 'facet-narrowed';
+      warn.textContent = 'Filter on' + (otherFiltersInWords() ? ': ' + otherFiltersInWords() : '') + '. Only tags with notes in it are shown.';
+      facetChips.appendChild(warn);
+    }
     if (!topicLetter && topicHeadings) { renderHeadingGroups(counts); return; }
     let entries = [...counts.entries()];
+    if (narrowed.narrowed) entries = entries.filter(([norm]) => (narrowed.byTag.get(norm) || 0) > 0 || activeTopics.has(norm));
     if (topicLetter) {
       entries = entries.filter(([, v]) => (v.label[0] || '').toUpperCase() === topicLetter)
                        .sort((a, b) => a[1].label.localeCompare(b[1].label));
@@ -5018,7 +5040,7 @@ function renderFacetPanel() {
                        .sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label));
     }
     if (!entries.length) {
-      facetChips.innerHTML = '<span class="field-value empty">Nothing under that letter.</span>';
+      facetChips.insertAdjacentHTML('beforeend', '<span class="field-value empty">Nothing under that letter.</span>');
       return;
     }
     entries.forEach(([norm, v]) =>
@@ -5094,6 +5116,7 @@ function railTagsOpenSet() {
 function saveRailTagsOpen() { try { localStorage.setItem(RAIL_TAGS_OPEN, JSON.stringify([...railTagsOpenSet()])); } catch (_) {} }
 
 function renderRailTags() {
+  tagCountsCache = null;
   const host = document.getElementById('railTags');
   if (!host || isPhone()) return;
   const counts = topicCounts();
@@ -5105,24 +5128,35 @@ function renderRailTags() {
   const app = document.getElementById('app');
   if (app) app.classList.toggle('tags-organising', org);
   const hid = hiddenInForce();
+  const asPicked = tagCountsAsPicked();
+  const shownN = norm => asPicked.byTag.get(norm) || 0;
+  // While a search or a non-tag filter is on, tags with nothing to show leave
+  // the column (Stewart, 8 Dec: "1. seems good probs with some sort of warning
+  // that a filter is on?"). A picked tag always stays, so it can be unpicked;
+  // Organise always shows everything.
+  const trim = asPicked.narrowed && !org;
+  const keepNorm = norm => shownN(norm) > 0 || activeTopics.has(norm);
+  const leftOut = trim ? [...counts.keys()].filter(n => !keepNorm(n)).length : 0;
   const eye = (attr, val, off, what) => `<button type="button" class="ob-railmore ob-raileye" ${attr}="${escapeAttr(val)}" aria-pressed="${off}" aria-label="${off ? 'Show' : 'Hide'} ${escapeAttr(what)}" title="${off ? 'Hidden from the list. Press to show ' + escapeAttr(what) + ' again' : 'Hide ' + escapeAttr(what) + ' from the list (remembered on this device)'}"><i class="ph ${off ? 'ph-eye-slash' : 'ph-eye'}"></i></button>`;
-  const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n">${v.n}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
+  const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}${shownN(norm) ? '' : ' is-empty'}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n"${shownN(norm) !== v.n ? ` title="${shownN(norm)} of its ${v.n} notes show with your search, filters and hidden tags"` : ''}>${shownN(norm)}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
   host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button></span></div>`
     + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="Show every tag's notes again">Show all tags</button></div>` : '')
+    + (trim ? `<div class="ob-railtags__filtered" role="status"><i class="ph ph-funnel" aria-hidden="true"></i><span><b>Filter on</b>${otherFiltersInWords() ? ': ' + escapeHtml(otherFiltersInWords()) : ''}. Only tags with notes in it are shown${leftOut ? ' (' + leftOut + ' left out)' : ''}.</span><button type="button" class="ob-railtags__clear" data-tags-filters-clear title="Take off every filter and the search">Clear filter</button></div>` : '')
     + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯. The eye hides a tag’s notes from the list until you show them again.</p>' : '')
-    + groups.map(g => {
+    + groups.filter(g => !trim || asPicked.forHeading(g.allNorms) > 0 || g.allNorms.some(n => activeTopics.has(n))).map(g => {
     const isOpen = org || open.has(g.heading) || g.tags.some(([n]) => n === only);
     const inGroup = new Set(g.tags.map(([n]) => n));
     const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
-    const rows = isOpen ? g.tags.filter(([n]) => !under(n)).map(([n, v]) =>
-      tagRow(n, v, 0, g.heading) + g.tags.filter(([k]) => under(k) === n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
+    const kids = (n) => g.tags.filter(([k]) => under(k) === n && (!trim || keepNorm(k)));
+    const rows = isOpen ? g.tags.filter(([n]) => !under(n) && (!trim || keepNorm(n) || kids(n).length)).map(([n, v]) =>
+      tagRow(n, v, 0, g.heading) + kids(n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
     const real = g.placed !== false && g.heading !== 'No heading yet';
     const own = g.tags.map(([n]) => n);
     const headOff = own.length > 0 && own.every(n => hiddenTopics.has(n));
     return `<div class="ob-railhead${g.depth ? ' is-sub' : ''}${headOff ? ' is-hidden' : ''}" style="--depth:${g.depth || 0}">
       <div class="ob-railrow"${org && real ? ` draggable="true" data-drag-heading="${escapeAttr(g.heading)}" data-drop-heading="${escapeAttr(g.heading)}"` : ''}>
       <button type="button" class="ob-railhead__btn" data-heading="${escapeAttr(g.heading)}" aria-expanded="${isOpen}">
-        <i class="ph ${org && real ? 'ph-dots-six-vertical ob-grip' : 'ph-caret-right'}" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${g.notes}</span></button>
+        <i class="ph ${org && real ? 'ph-dots-six-vertical ob-grip' : 'ph-caret-right'}" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${asPicked.forHeading(g.allNorms)}</span></button>
       ${org && own.length ? eye('data-hide-heading', g.heading, headOff, 'every tag under ' + g.heading) : ''}
       ${org && real ? `<button type="button" class="ob-railmore" data-edit-heading="${escapeAttr(g.heading)}" aria-label="Change heading ${escapeAttr(g.heading)}" title="Rename, move or set Personal/Work"><i class="ph ph-dots-three"></i></button>` : ''}</div>
       ${rows}</div>`;
@@ -5134,6 +5168,7 @@ document.addEventListener('click', e => {
   if (!host) return;
   if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
   if (e.target.closest('[data-tags-unhide]')) { showAllTags(); return; }
+  if (e.target.closest('[data-tags-filters-clear]')) { clearAllFilters(); return; }
   const hideTag = e.target.closest('[data-hide-tag]');
   if (hideTag) { const n = hideTag.dataset.hideTag; setTopicsHidden([n], !hiddenTopics.has(n)); return; }
   const hideHead = e.target.closest('[data-hide-heading]');
@@ -5169,28 +5204,59 @@ document.addEventListener('click', e => {
   applyFilters();
 });
 
+// Every filter but the tags: kind, person, author, source.
+function passesOtherFilters(t) {
+  if (activeTypes.size && !activeTypes.has(t.type || '__unfiled__')) return false;
+  if (activePeople.size && !(t.people || []).some(p => activePeople.has(p.trim().toLowerCase()))) return false;
+  if (activeAuthors.size && !(t.author && activeAuthors.has(t.author.trim().toLowerCase()))) return false;
+  if (activeSources.size && !(t.source && activeSources.has(t.source.trim().toLowerCase()))) return false;
+  return true;
+}
+
+// How many notes each tag would show if it were picked now (8 Dec 2026).
+// Stewart: "how when I am looking through the tags it can show as having 1
+// note on the tag column but nothing shows under notes?" The numbers counted
+// the whole archive while the list was narrowed by a search, a kind/person/
+// author/source filter, or a hidden tag also on the note. Now a tag's number
+// is what clicking it gives: the search and the other filters count, and a
+// note is left out if it carries a hidden tag other than this one. A heading
+// counts its notes the same way, with its own tags picked.
+// The search and the non-tag filters in words, for the tag column's warning.
+function otherFiltersInWords() {
+  const parts = [];
+  if (searchMode && lastSearchQuery) parts.push('search “' + lastSearchQuery + '”');
+  [...activeTypes].forEach(t => parts.push(typeStyle(t === '__unfiled__' ? null : t).label));
+  [...activeAuthors, ...activePeople, ...activeSources].forEach(v => parts.push(v));
+  return parts.join(' · ');
+}
+let tagCountsCache = null;   // one count per drawing of the rail or the Filter panel
+function tagCountsAsPicked() {
+  if (tagCountsCache) return tagCountsCache;
+  const base = searchMode ? ((displayed && displayed.baseResults) || []) : allThoughts;
+  const pool = base.filter(t => inNotesView(t) && onActiveSide(t) && passesOtherFilters(t));
+  const byTag = new Map();
+  const notes = pool.map(t => {
+    const norms = [...new Set((t.topics || []).map(x => x.trim().toLowerCase()).filter(Boolean))];
+    const off = norms.filter(n => hiddenTopics.has(n));
+    norms.forEach(n => { if (!off.some(h => h !== n)) byTag.set(n, (byTag.get(n) || 0) + 1); });
+    return { norms, off };
+  });
+  const forHeading = (norms) => {
+    const set = new Set(norms);
+    return notes.filter(x => x.norms.some(n => set.has(n)) && !x.off.some(h => !set.has(h))).length;
+  };
+  tagCountsCache = { byTag, forHeading, narrowed: searchMode || !!(activeTypes.size + activePeople.size + activeAuthors.size + activeSources.size) };
+  return tagCountsCache;
+}
+
 function applyFilters() {
   try { renderRailTags(); } catch (_) { /* the rail tags must never stop the list */ }
   const base = searchMode ? displayed.baseResults : allThoughts;
-  let filtered = base.filter(t => inNotesView(t) && onActiveSide(t) && !hiddenByTags(t));
-  if (activeTypes.size > 0) {
-    filtered = filtered.filter(t => activeTypes.has(t.type || '__unfiled__'));
-  }
+  let filtered = base.filter(t => inNotesView(t) && onActiveSide(t) && !hiddenByTags(t) && passesOtherFilters(t));
   if (activeTopics.size > 0) {
     filtered = filtered.filter(t =>
       (t.topics || []).some(top => activeTopics.has(top.trim().toLowerCase()))
     );
-  }
-  if (activePeople.size > 0) {
-    filtered = filtered.filter(t =>
-      (t.people || []).some(p => activePeople.has(p.trim().toLowerCase()))
-    );
-  }
-  if (activeAuthors.size > 0) {
-    filtered = filtered.filter(t => t.author && activeAuthors.has(t.author.trim().toLowerCase()));
-  }
-  if (activeSources.size > 0) {
-    filtered = filtered.filter(t => t.source && activeSources.has(t.source.trim().toLowerCase()));
   }
   // One author or source picked: a numbered series reads in its order
   // (Stewart, 22 Nov 2026: "the notes should present in the numbered order for

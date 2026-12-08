@@ -192,6 +192,49 @@ async function setup(browser, viewport, opts = {}) {
   await page.click('[data-lh-view="list"]').catch(() => {});
   await page.waitForTimeout(150);
   await page.evaluate(() => showAllTags());
+  // ---- every tag's number is what clicking it shows (Stewart, 8 Dec: "it can
+  // show as having 1 note on the tag column but nothing shows under notes")
+  const railMatchesList = async (label) => {
+    const tags = await page.$$eval('.ob-railtag[data-tag]', els => els.map(e => ({ tag: e.dataset.tag, n: +e.querySelector('.ob-railtag__n').textContent })));
+    const bad = [];
+    for (const t of tags) {
+      await page.click(`.ob-railtag[data-tag="${t.tag}"]`);
+      await page.waitForTimeout(60);
+      const got = await page.evaluate(() => displayed.length);
+      if (got !== t.n) bad.push({ tag: t.tag, column: t.n, list: got });
+      await page.click(`.ob-railtag[data-tag="${t.tag}"]`);   // off again
+      await page.waitForTimeout(40);
+    }
+    check('column number = notes shown, ' + label, bad.length === 0 && tags.length > 0, { bad, seen: tags.length });
+  };
+  await railMatchesList('nothing on');
+  await page.evaluate(() => { hiddenTopics.add('open brain design'); saveHiddenTopics(); applyFilters(); });
+  await railMatchesList('with a hidden tag');
+  check('Meditation counts without the hidden design notes', await page.$eval('.ob-railtag[data-tag="meditation"] .ob-railtag__n', e => +e.textContent) === medShown);
+  await page.evaluate(() => { activeTypes.add('reference'); applyFilters(); });
+  await railMatchesList('with a kind picked');
+  check('a kind picked: the warning names it', /Filter on: Reference/.test(await page.$eval('.ob-railtags__filtered', e => e.textContent)), await page.$eval('.ob-railtags__filtered', e => e.textContent));
+  check('a kind picked: tags with nothing to show leave', (await page.$$('.ob-railtag[data-tag]')).length < TOPICS.length);
+  await page.evaluate(() => { activeTypes.clear(); searchMode = true; lastSearchQuery = 'x'; displayed.baseResults = allThoughts.filter((t, i) => i % 3 === 0); applyFilters(); });
+  await railMatchesList('in a search');
+  check('a search: the warning is up', !!(await page.$('.ob-railtags__filtered')));
+  // ---- while filtered, tags with nothing to show leave the column, with a warning
+  // (Stewart, 8 Dec: "1. seems good probs with some sort of warning that a filter is on?")
+  check('filtered: no tag shows 0', await page.$$eval('.ob-railtag[data-tag] .ob-railtag__n', els => els.every(e => +e.textContent > 0)));
+  check('filtered: the warning names the search', /Filter on: search “x”/.test(await page.$eval('.ob-railtags__filtered', e => e.textContent)), await page.$eval('.ob-railtags__filtered', e => e.textContent));
+  await page.evaluate(() => { displayed.baseResults = allThoughts.filter(t => t.topics.includes('Book')); applyFilters(); });
+  const left = await page.$$eval('.ob-railtag[data-tag]', els => els.map(e => e.dataset.tag));
+  check('filtered: only tags with notes stay', JSON.stringify(left) === JSON.stringify(['book']), left);
+  check('filtered: a heading with nothing left goes', !(await page.$('.ob-railhead__btn[data-heading="AI"]')));
+  check('filtered: says how many tags are left out', /\(5 left out\)/.test(await page.$eval('.ob-railtags__filtered', e => e.textContent)));
+  await page.click('[data-organise]');
+  check('Organise still shows every tag', (await page.$$('.ob-railtag[data-tag]')).length === TOPICS.length);
+  await page.click('[data-organise]');
+  await page.click('[data-tags-filters-clear]');
+  await page.waitForTimeout(800);
+  check('Clear filter brings every tag back', (await page.$$('.ob-railtag[data-tag]')).length === TOPICS.length && !(await page.$('.ob-railtags__filtered')));
+  check('Clear filter ends the search', await page.evaluate(() => !searchMode));
+  await page.evaluate(() => { searchMode = false; lastSearchQuery = ''; showAllTags(); });
   check('no errors on the Mac', errors.length === 0, errors);
   await ctx.close();
 
