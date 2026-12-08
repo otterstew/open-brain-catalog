@@ -3219,6 +3219,10 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .wv .o-write__bar [data-wv="save"] { flex-shrink: 0; }
   .wv .o-write__bar .wv-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (hover: none) { .wv.is-writing .o-write__bar { transform: none; } }
+  /* 8 Dec 2026 (Stewart, Edge on the work laptop: "I still can't navigate away"):
+     the bar slid away and only came back with the mouse at the very top. It
+     now stays while reading and hides only while writing. */
+  .wv:not(.is-writing) .o-write__bar { transform: none; }
   .mic-add.is-listening { background: var(--accent-mark); color: var(--paper); padding-left: 8px; padding-right: 8px; border-radius: var(--r-sm); }
   .mic-add.is-listening i { animation: mic-pulse 1.2s ease-in-out infinite; }
   @keyframes mic-pulse { 50% { opacity: .4; } }
@@ -7191,7 +7195,7 @@ function openWritingView(t, startWriting) {
   view.innerHTML = `
     <div class="o-write__zone" aria-hidden="true"></div>
     <div class="o-write__bar">
-      <button type="button" data-wv="close">Close</button>
+      <button type="button" data-wv="close" title="Back to the note (Esc)">← Back</button>
       <button type="button" data-wv="mode">Write</button>
       <button type="button" data-wv="focus" aria-pressed="false" hidden>Focus</button>
       <button type="button" class="photo-add" data-wv="photo" aria-label="Add photo" hidden><i class="ph ph-camera" aria-hidden="true"></i><span class="btn-lbl"> Add photo</span></button>
