@@ -3842,7 +3842,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
     <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks calendar meetings" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
     <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, stays, money and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
-    <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Assistant: ask about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Assistant</span><kbd class="ob-kbd">⌘J</kbd></button>
+    <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask</span><kbd class="ob-kbd">⌘J</kbd></button>
     <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
     <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
   </nav>
@@ -3992,9 +3992,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 <!-- Ask Claude (7 Dec 2026): a side panel on the Mac, a sheet on the phone.
      It reads the page you are on and, if you choose, your notes and the web.
      It never changes the archive. -->
-<aside class="ob-ask" id="askPanel" aria-label="Assistant" hidden>
+<aside class="ob-ask" id="askPanel" aria-label="Ask" hidden>
   <header class="ob-ask__head">
-    <h2 class="ob-ask__title">Assistant</h2>
+    <h2 class="ob-ask__title">Ask</h2>
     <button type="button" class="ob-ask__icon" id="askNew" title="Start a new conversation" aria-label="New conversation"><i class="ph ph-arrow-counter-clockwise"></i></button>
     <button type="button" class="ob-ask__icon" id="askClose" title="Close (Esc)" aria-label="Close"><i class="ph ph-x"></i></button>
   </header>
@@ -4009,7 +4009,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
       <span>“Summarise this note in three lines.” “What have I written about the body scan?” “What's new on this since last year?” (Web)</span></div>
   </div>
   <form class="ob-ask__form" id="askForm" autocomplete="off">
-    <textarea id="askInput" rows="2" placeholder="Ask the assistant…" aria-label="Your question"></textarea>
+    <textarea id="askInput" rows="2" placeholder="Ask about this page, your notes or the web…" aria-label="Your question"></textarea>
     <button type="submit" class="o-btn o-btn--primary ob-ask__send" aria-label="Send"><i class="ph ph-paper-plane-right"></i></button>
   </form>
 </aside>
@@ -4022,7 +4022,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <!-- 8 Dec 2026: Journal in the bar, a tap instead of two; Search stays at the top of the list. -->
   <button type="button" data-go="modeJournal" data-view="journal"><i class="ph ph-book-open-text"></i>Journal</button>
   <!-- 8 Dec 2026: Claude moved here from a floating button over the page. -->
-  <button type="button" data-ask-open aria-label="Assistant"><i class="ph ph-chat-circle-dots"></i>Assistant</button>
+  <button type="button" data-ask-open aria-label="Ask"><i class="ph ph-chat-circle-dots"></i>Ask</button>
   <button type="button" data-go="more" data-view="more" data-also="journal lists stays money"><i class="ph ph-dots-three-circle"></i>More</button>
 </nav>
 
