@@ -3550,14 +3550,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .card-row-meta{margin-top:5px}
 .card-row-type{color:var(--ink-3)}
 .card-row-tag{font-family:var(--mono); font-size:11.5px; color:var(--gold)}
-.o-tabbar{grid-template-columns:repeat(4,1fr)}
-.ob-fab{position:fixed; right:16px; bottom:calc(var(--tabbar-h,64px) + 16px); width:56px; height:56px; border:0; border-radius:16px;
-  background:var(--accent); color:var(--on-ink); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; z-index:5}
-.ob-fab i{font-size:24px}
-.ob-fab{display:none}
-@media (max-width:760px){ .ob-fab{display:flex} html.kb-open .ob-fab,body.ask-open .ob-fab,body.ask-open .ob-askfab{display:none} }
+.o-tabbar{grid-template-columns:repeat(5,1fr)}
 .ob-rail__mark{white-space:nowrap}
-@media (max-width:760px){ #newBtn{display:none} }  /* the round new-note button replaces it on the phone */
+/* 8 Dec 2026: the round floating new-note button is gone; New note is the + at the top of the list. */
 
 /* ── Ask Claude panel (7 Dec 2026) ── */
 .ob-kbd{margin-left:auto; font:500 11px/1 var(--mono); color:var(--ink-3)}
@@ -3600,14 +3595,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-ask__form textarea:focus{outline:2px solid var(--accent-mark); outline-offset:0}
 .ob-ask__send{min-height:44px; width:44px; padding:0}
 .ob-ask__send i{font-size:20px}
-.ob-askfab{display:none}
 @media (min-width:761px){ body.ask-open{margin-right:420px} }
 @media (max-width:760px){
   .ob-ask{width:100vw}
-  .ob-askfab{display:flex; position:fixed; right:22px; bottom:calc(var(--tabbar-h,64px) + 84px); width:44px; height:44px; border:0; border-radius:var(--r-lg);
-    background:var(--stone); color:var(--ink); align-items:center; justify-content:center; z-index:5; cursor:pointer}
-  .ob-askfab i{font-size:22px}
-  html.kb-open .ob-askfab{display:none}
 }
 .note-card-dot{background:var(--ink-3)!important}
 .note-card-foot{display:flex; justify-content:space-between; gap:var(--s2)}
@@ -3693,6 +3683,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 <div class="import" id="tagPanel" hidden>
   <div class="import-panel">
     <div class="import-tags" id="importTags">
+      <div class="edit-field-list tag-details" id="tagTitleRow" hidden>
+        <div class="edit-field-row"><span class="edit-field-label">Title</span><input class="edit-field-input" id="tagTitle" type="text" placeholder="blank — worked out from the text" /></div>
+      </div>
       <div class="import-tags-head" id="importTagsHead">Tags for this note</div>
       <div class="import-tag-row" id="importTagRow"></div>
       <div class="import-tag-add">
@@ -3713,6 +3706,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
       <div class="import-actions">
         <button class="import-btn" id="importTagSave" type="button">Save tags</button>
         <button class="import-btn ghost" id="importTagSkip" type="button">Leave as they are</button>
+        <button class="import-btn ghost" id="tagShowAll" type="button" hidden>Show everything</button>
       </div>
     </div>
   </div>
@@ -3963,8 +3957,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 <!-- Ask Claude (7 Dec 2026): a side panel on the Mac, a sheet on the phone.
      It reads the page you are on and, if you choose, your notes and the web.
      It never changes the archive. -->
-<button type="button" class="ob-fab" id="newFab" aria-label="New note" title="New note"><i class="ph ph-note-pencil"></i></button>
-<button type="button" class="ob-askfab" data-ask-open aria-label="Ask Claude" title="Ask Claude"><i class="ph ph-chat-circle-dots"></i></button>
 <aside class="ob-ask" id="askPanel" aria-label="Ask Claude" hidden>
   <header class="ob-ask__head">
     <h2 class="ob-ask__title">Ask Claude</h2>
@@ -3993,6 +3985,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <button type="button" data-go="modeNotes" data-view="notes"><i class="ph ph-notebook"></i>Notes</button>
   <button type="button" data-go="today" data-view="today" data-also="plan tasks calendar meetings"><i class="ph ph-sun"></i>Today</button>
   <button type="button" data-search-open><i class="ph ph-magnifying-glass"></i>Search</button>
+  <!-- 8 Dec 2026: Claude moved here from a floating button over the page. -->
+  <button type="button" data-ask-open aria-label="Ask Claude"><i class="ph ph-chat-circle-dots"></i>Claude</button>
   <button type="button" data-go="more" data-view="more" data-also="journal lists stays money"><i class="ph ph-dots-three-circle"></i>More</button>
 </nav>
 
@@ -5965,8 +5959,9 @@ function selectThought(t, mark) {
       <div class="note-clean-bar">
         <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
-        <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Show the buttons, colour, details, links and tags" aria-label="Show everything"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show everything</span></button>
+        <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
+        <button type="button" class="icon-btn icon-btn--word" id="noteCleanAsk" title="Ask Claude about this note, your notes or the web" aria-label="Ask Claude"><i class="ph ph-chat-circle-dots" aria-hidden="true"></i><span class="icon-btn-word">Claude</span></button>
         <button type="button" class="icon-btn icon-btn--word note-full-btn" id="noteFullBtn" title="Just the note, filling the screen. Write there to edit; Close comes back here."><i class="ph ph-arrows-out" aria-hidden="true"></i><span class="icon-btn-word">Full page</span></button>
       </div>
       <h1 class="note-clean-title">${escapeHtml(t.title || t.content.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled note')}</h1>
@@ -6027,12 +6022,24 @@ function selectThought(t, mark) {
   // 22 Nov 2026: "i no longer have the option to edit, and the focus option,
   // photo etc in clean mode"). The full editor is still under Show everything.
   document.getElementById('noteCleanEdit').addEventListener('click', () => openWritingView(t, true));
-  document.getElementById('noteCleanShow').addEventListener('click', () => noteCleanBtn.click());
+  // 8 Dec 2026: Details goes straight to the fields to change (title, tags,
+  // author, date, source, URL), not the whole card again with the body.
+  // Show everything is a button inside it, for colour, links, task and delete.
+  const reopen = () => {
+    const u = allThoughts.find(x => x.id === t.id);
+    if (u && selectedIndex === t.id) selectThought(u);
+  };
+  document.getElementById('noteCleanShow').addEventListener('click', () => confirmTags(t.id, { details: true }).then(reopen));
   // 7 Dec 2026: Full page is the writing view, opened to read. Edit opened the
   // same full-screen view to write, so on a computer the two were one thing
   // twice; Full page replaces Edit there (Write in its bar edits). The phone,
   // already one thing at a time, keeps Edit.
   document.getElementById('noteFullBtn').addEventListener('click', () => openWritingView(t, false));
+  // The tab bar is hidden while a note fills the phone, so Claude is here too.
+  document.getElementById('noteCleanAsk').addEventListener('click', () => {
+    const b = document.querySelector('.ob-tabbar [data-ask-open]');
+    if (b) b.click();
+  });
   document.getElementById('noteCleanExport').addEventListener('click', () => document.getElementById('exportBtn').click());
 
   const cardMetaToggle = document.getElementById('cardMetaToggle');
@@ -6070,7 +6077,10 @@ function selectThought(t, mark) {
   document.getElementById('writeBtn').addEventListener('click', () => openWritingView(t));
   // Tags and details on request (v187), instead of a step that pops up after
   // every save.
-  document.getElementById('detailsBtn').addEventListener('click', () => confirmTags(t.id, { details: true }));
+  document.getElementById('detailsBtn').addEventListener('click', () => confirmTags(t.id, { details: true }).then(() => {
+    const u = allThoughts.find(x => x.id === t.id);
+    if (u && selectedIndex === t.id) selectThought(u);
+  }));
   document.getElementById('exportBtn').addEventListener('click', () => {
     cardConfirm.style.display = 'flex';
     cardConfirm.innerHTML = `
@@ -7383,9 +7393,9 @@ function showComposer(prefill, parentId, opts) {
       </div>${ways}
       <!-- Title, then straight into the note; the rest waits underneath
            (Stewart, 16 Nov 2026, v178: the body was too far down on a phone). -->
-      <div class="edit-field-list compose-title-row">
-        <div class="edit-field-row"><span class="edit-field-label">Title</span><input class="edit-field-input" id="composeTitle" type="text" placeholder="blank — worked out from the text" value="${escapeAttr(opts.title || '')}" /></div>
-      </div>
+      <!-- 8 Dec 2026: no title box (Stewart: it looked clunky). The title is
+           worked out from the words when saved, and changed under Details. -->
+      <input type="hidden" id="composeTitle" value="${escapeAttr(opts.title || '')}" />
       <div class="index-card-body">
         <div class="edit-body-head">
           <label class="edit-body-label" for="composeText">Body</label>
@@ -7510,7 +7520,7 @@ function showComposer(prefill, parentId, opts) {
     textEl.focus();
     textEl.setSelectionRange(at, at);
   } else {
-    field('composeTitle').focus();
+    textEl.focus();
   }
   if (opts.intro) setStatus(opts.intro, 'var(--ink-3)');
   if (restored) setStatus('Your unsaved note is back.', 'var(--ink-3)');
@@ -9102,7 +9112,7 @@ async function confirmTags(id, opts) {
   const note = allThoughts.find(t => t.id === id);
   if (note) {
     topics = (note.topics || []).slice();
-    facts = { author: note.author, published_date: note.published_date, source_name: note.source, source_url: note.source_url };
+    facts = { title: note.title, author: note.author, published_date: note.published_date, source_name: note.source, source_url: note.source_url };
   } else {
     try {
       const doc = JSON.parse(await callTool('fetch', { id: id, max_chars: 1 }));
@@ -9116,13 +9126,20 @@ async function confirmTags(id, opts) {
   const details = document.getElementById('tagDetails');
   const showDetails = !!(opts && opts.details);
   details.hidden = !showDetails;
+  document.getElementById('tagTitleRow').hidden = !showDetails;
   document.getElementById('importTagSave').textContent = showDetails ? 'Save' : 'Save tags';
+  document.getElementById('importTagSkip').textContent = showDetails ? 'Close' : 'Leave as they are';
+  // Colour, links, task and delete: the rest of the note, one tap from here.
+  const card = document.getElementById('noteCard');
+  document.getElementById('tagShowAll').hidden = !(showDetails && card && card.classList.contains('is-clean'));
   tagDetailOriginal = null;
   if (showDetails) {
     tagDetailOriginal = {
+      title: facts.title || '',
       author: facts.author || '', published_date: facts.published_date || '',
       source_name: facts.source_name || '', source_url: facts.source_url || '',
     };
+    document.getElementById('tagTitle').value = tagDetailOriginal.title;
     document.getElementById('tagAuthor').value = tagDetailOriginal.author;
     document.getElementById('tagPublished').value = tagDetailOriginal.published_date ? formatDateInput(tagDetailOriginal.published_date) : '';
     document.getElementById('tagSource').value = tagDetailOriginal.source_name;
@@ -9131,7 +9148,8 @@ async function confirmTags(id, opts) {
   tagNoteId = id;
   tagOriginal = topics.slice();
   tagDraft = tagOriginal.slice();
-  importTagsHead.textContent = tagOriginal.length
+  importTagsHead.textContent = showDetails ? 'Tags'
+    : tagOriginal.length
     ? 'Suggested tags — change them if they are wrong'
     : 'No tags were suggested — add one';
   setTagStatus('');
@@ -9139,7 +9157,9 @@ async function confirmTags(id, opts) {
   renderTagDraft();
   tagPanel.hidden = false;
   importTagInput.value = '';
-  importTagInput.focus();
+  // Details opens ready to read on a phone, not with the keyboard covering it.
+  if (!showDetails) importTagInput.focus();
+  else if (!isPhone()) document.getElementById('tagTitle').focus();
   return new Promise(resolve => { tagResolve = resolve; });
 }
 
@@ -9155,6 +9175,11 @@ function setTagStatus(msg, isError) {
 }
 
 document.getElementById('importTagSkip').addEventListener('click', finishTags);
+document.getElementById('tagShowAll').addEventListener('click', () => {
+  finishTags();
+  const b = document.getElementById('noteCleanBtn');
+  if (b) b.click();
+});
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !tagPanel.hidden) { ev.preventDefault(); finishTags(); }
 });
@@ -9169,6 +9194,7 @@ document.getElementById('importTagSave').addEventListener('click', async ev => {
     const pubRaw = v('tagPublished');
     const pub = pubRaw ? parseDateInput(pubRaw) : '';
     if (pub === null) { setTagStatus('Date not recognised — try 01/08/1974, 1 Aug 1974 or 1974-08-01.', true); return; }
+    if (v('tagTitle') && v('tagTitle') !== tagDetailOriginal.title) extra.title = v('tagTitle');
     if (v('tagAuthor') !== tagDetailOriginal.author) extra.author = v('tagAuthor') || null;
     if ((pub || '') !== tagDetailOriginal.published_date) extra.published_date = pub || null;
     if (v('tagSource') !== tagDetailOriginal.source_name) extra.source_name = v('tagSource') || null;
@@ -15589,8 +15615,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     busy = false;
   }
 
-  const fab = document.getElementById('newFab');
-  if (fab) fab.addEventListener('click', () => { if (viewMode !== 'notes') setViewMode('notes'); newBtn.click(); });
   document.querySelectorAll('[data-ask-open]').forEach(b => b.addEventListener('click', () => (panel.hidden ? open() : close())));
   document.getElementById('askClose').addEventListener('click', close);
   document.getElementById('askNew').addEventListener('click', reset);
