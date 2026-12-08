@@ -192,6 +192,33 @@ async function setup(browser, viewport, opts = {}) {
   await page.click('[data-lh-view="list"]').catch(() => {});
   await page.waitForTimeout(150);
   await page.evaluate(() => showAllTags());
+  // ---- every tag's number is what clicking it shows (Stewart, 8 Dec: "it can
+  // show as having 1 note on the tag column but nothing shows under notes")
+  const railMatchesList = async (label) => {
+    const tags = await page.$$eval('.ob-railtag[data-tag]', els => els.map(e => ({ tag: e.dataset.tag, n: +e.querySelector('.ob-railtag__n').textContent })));
+    const bad = [];
+    for (const t of tags) {
+      await page.click(`.ob-railtag[data-tag="${t.tag}"]`);
+      await page.waitForTimeout(60);
+      const got = await page.evaluate(() => displayed.length);
+      if (got !== t.n) bad.push({ tag: t.tag, column: t.n, list: got });
+      await page.click(`.ob-railtag[data-tag="${t.tag}"]`);   // off again
+      await page.waitForTimeout(40);
+    }
+    check('column number = notes shown, ' + label, bad.length === 0 && tags.length === TOPICS.length, { bad, seen: tags.length });
+  };
+  await railMatchesList('nothing on');
+  await page.evaluate(() => { hiddenTopics.add('open brain design'); saveHiddenTopics(); applyFilters(); });
+  await railMatchesList('with a hidden tag');
+  check('Meditation counts without the hidden design notes', await page.$eval('.ob-railtag[data-tag="meditation"] .ob-railtag__n', e => +e.textContent) === medShown);
+  await page.evaluate(() => { activeTypes.add('reference'); applyFilters(); });
+  await railMatchesList('with a kind picked');
+  check('the column says the numbers are narrowed', /count only notes in your filter/.test(await page.$eval('#railTags', e => e.textContent)));
+  check('a tag with nothing to show is dimmed', (await page.$$('.ob-railrow.is-empty')).length > 0);
+  await page.evaluate(() => { activeTypes.clear(); searchMode = true; lastSearchQuery = 'x'; displayed.baseResults = allThoughts.filter((t, i) => i % 3 === 0); applyFilters(); });
+  await railMatchesList('in a search');
+  check('the column says it counts the search', /count only notes in your search/.test(await page.$eval('#railTags', e => e.textContent)));
+  await page.evaluate(() => { searchMode = false; lastSearchQuery = ''; showAllTags(); });
   check('no errors on the Mac', errors.length === 0, errors);
   await ctx.close();
 
