@@ -2620,6 +2620,15 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .index-card.is-clean .note-colour-row, .index-card.is-clean .card-meta-toggle, .index-card.is-clean .card-meta,
   .index-card.is-clean .journal-links, .index-card.is-clean .note-tasks { display: none !important; }
   .index-card.is-clean .index-card-head-right { margin-left: auto; }
+  /* 8 Dec 2026: under the note, what Show all used to hold. */
+  .note-extras { display: none; }
+  .index-card.is-clean .note-extras { display: block; margin: var(--s6) 28px var(--s5); padding-top: var(--s4); border-top: 1px solid var(--stone); }
+  @media (max-width: 760px) { .index-card.is-clean .note-extras { margin: var(--s5) 16px var(--s4); } }
+  .note-extras-line { font-size: var(--t-sm); color: var(--ink-3); margin-bottom: var(--s3); }
+  .index-card.is-clean .note-extras .note-colour-row { display: flex !important; margin: var(--s4) 0 0; padding: 0; }
+  .index-card.is-clean .note-extras .journal-links { display: flex !important; }
+  .index-card.is-clean .note-extras .note-tasks:not([hidden]) { display: block !important; }
+  .index-card.is-clean .note-extras .note-relations { margin: 0; }
   /* An info mark, not arrows: on a phone only the icons show, and the writing
      view's arrows sit beside it. Marked while everything is shown. */
   .note-clean-btn i { font-size: 15px; vertical-align: -2px; }
@@ -3727,7 +3736,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
       <div class="import-actions">
         <button class="import-btn" id="importTagSave" type="button">Save tags</button>
         <button class="import-btn ghost" id="importTagSkip" type="button">Leave as they are</button>
-        <button class="import-btn ghost" id="tagShowAll" type="button" hidden>Show all</button>
+        <button class="import-btn ghost" id="tagShowAll" type="button" hidden style="display:none">Show all</button>
       </div>
     </div>
   </div>
@@ -5986,11 +5995,10 @@ function selectThought(t, mark) {
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
         <div class="note-more">
-          <button type="button" class="icon-btn" id="noteCleanMore" aria-haspopup="true" aria-expanded="false" title="Task, journal, delete, show everything" aria-label="More actions"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
+          <button type="button" class="icon-btn" id="noteCleanMore" aria-haspopup="true" aria-expanded="false" title="Task, journal, delete" aria-label="More actions"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
           <div class="note-more-menu" id="noteCleanMenu" hidden>
             <button type="button" class="icon-btn icon-btn--word" data-clean-go="toTaskBtn"><i class="ph ph-check-square" aria-hidden="true"></i><span class="icon-btn-word">Task</span></button>
             ${isJournalEntry(t) ? '' : '<button type="button" class="icon-btn icon-btn--word" data-clean-go="toJournalBtn"><i class="ph ph-book-open-text" aria-hidden="true"></i><span class="icon-btn-word">Journal</span></button>'}
-            <button type="button" class="icon-btn icon-btn--word" data-clean-go="noteCleanBtn"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Show all</span></button>
             <button type="button" class="icon-btn icon-btn--word note-more-delete" data-clean-go="deleteBtn"><i class="ph ph-trash" aria-hidden="true"></i><span class="icon-btn-word">Delete</span></button>
           </div>
         </div>
@@ -6017,9 +6025,11 @@ function selectThought(t, mark) {
         <div class="field-row"><span class="field-label">Tags</span><span class="field-value">${tagsHtml}</span></div>
         <div class="field-row"><span class="field-label">URL</span><span class="field-value">${urlHtml}</span></div>
       </div>
+      <div class="note-relations" id="noteRelations">
       ${peopleHtml}
       ${linksHtml}
       ${linkedNotesHtml}
+      </div>
       </div>
       ${journalLinksHtml}
       <div class="note-tasks" id="noteTasks" hidden></div>
@@ -6031,8 +6041,22 @@ function selectThought(t, mark) {
         </div>
         <div class="note-text md">${renderBodyHtml(t.content)}</div>
       </div>
+      <div class="note-extras" id="noteExtras">
+        <div class="note-extras-line o-meta">${escapeHtml(style.label)} · captured ${formatDate(t.created_at)}</div>
+      </div>
     </div>
   `;
+  // 8 Dec 2026 (Stewart: "why do I need Show all?"): one view of a note.
+  // Details holds title, tags and the facts; Full page / Edit the words; and
+  // what only Show all had (card colour, people, links, linked notes, the
+  // journal's links, the note's tasks) now sits quietly under the note.
+  if (clean) {
+    const extras = document.getElementById('noteExtras');
+    ['noteTasks'].forEach(id => { const el = document.getElementById(id); if (el) extras.appendChild(el); });
+    const jl = document.querySelector('#noteCard > .journal-links'); if (jl) extras.appendChild(jl);
+    const rel = document.getElementById('noteRelations'); if (rel) extras.appendChild(rel);
+    const colour = document.querySelector('#noteCard .note-colour-row'); if (colour) extras.appendChild(colour);
+  }
 
   if (!sameNote) main.scrollTop = 0;
 
