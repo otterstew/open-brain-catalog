@@ -3684,6 +3684,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-railrow.is-hidden .ob-railtag, .ob-railhead.is-hidden > .ob-railrow > .ob-railhead__btn{color:var(--ink-3)}
 .ob-railrow.is-hidden .ob-railtag__name{text-decoration:line-through; text-decoration-color:color-mix(in oklab, var(--ink-3) 60%, transparent)}
 .ob-railrow.is-hidden .ob-railtag__hash{color:var(--ink-3)}
+.ob-railtags__filtered{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s1) 0 var(--s2); padding:8px 10px; border-radius:var(--r-md);
+  background:var(--gold-tint); color:var(--ink); font:12px/1.45 var(--sans)}
+.ob-railtags__filtered i{color:var(--gold); font-size:14px}
+.ob-railtags__filtered span{flex:1 1 140px; min-width:0}
+.facet-narrowed{flex-basis:100%; margin:0 0 var(--s2); padding:6px 10px; border-radius:var(--r-md); background:var(--gold-tint); color:var(--ink); font:12px/1.45 var(--sans)}
 .ob-railrow.is-empty .ob-railtag{color:var(--ink-3)}
 .ob-railrow.is-empty .ob-railtag__hash{color:var(--ink-3)}
 .ob-railtag__off{font-size:13px; color:var(--ink-3); flex:none}
@@ -4838,7 +4843,11 @@ function headingGroups(counts) {
 
 function renderHeadingGroups(counts) {
   facetChips.classList.add('grouped');
+  const asPicked = tagCountsAsPicked();
+  const keepNorm = n => !asPicked.narrowed || (asPicked.byTag.get(n) || 0) > 0 || activeTopics.has(n);
   headingGroups(counts).forEach(g => {
+    if (asPicked.narrowed && !g.allNorms.some(keepNorm)) return;
+    g = Object.assign({}, g, { tags: g.tags.filter(([n]) => keepNorm(n) || g.tags.some(([k]) => keepNorm(k) && parentTagOf(k) === n)) });
     const wrap = document.createElement('div');
     wrap.className = 'heading-group' + (g.depth ? ' sub' : '');
     if (g.depth) wrap.style.setProperty('--depth', g.depth);
@@ -5012,8 +5021,16 @@ function renderFacetPanel() {
   if (openFacet === 'topics') {
     const counts = topicCounts();
     renderAlphaStrip(counts);
+    const narrowed = tagCountsAsPicked();
+    if (narrowed.narrowed) {
+      const warn = document.createElement('p');
+      warn.className = 'facet-narrowed';
+      warn.textContent = 'Filter on' + (otherFiltersInWords() ? ': ' + otherFiltersInWords() : '') + '. Only tags with notes in it are shown.';
+      facetChips.appendChild(warn);
+    }
     if (!topicLetter && topicHeadings) { renderHeadingGroups(counts); return; }
     let entries = [...counts.entries()];
+    if (narrowed.narrowed) entries = entries.filter(([norm]) => (narrowed.byTag.get(norm) || 0) > 0 || activeTopics.has(norm));
     if (topicLetter) {
       entries = entries.filter(([, v]) => (v.label[0] || '').toUpperCase() === topicLetter)
                        .sort((a, b) => a[1].label.localeCompare(b[1].label));
@@ -5023,7 +5040,7 @@ function renderFacetPanel() {
                        .sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label));
     }
     if (!entries.length) {
-      facetChips.innerHTML = '<span class="field-value empty">Nothing under that letter.</span>';
+      facetChips.insertAdjacentHTML('beforeend', '<span class="field-value empty">Nothing under that letter.</span>');
       return;
     }
     entries.forEach(([norm, v]) =>
@@ -5113,18 +5130,26 @@ function renderRailTags() {
   const hid = hiddenInForce();
   const asPicked = tagCountsAsPicked();
   const shownN = norm => asPicked.byTag.get(norm) || 0;
+  // While a search or a non-tag filter is on, tags with nothing to show leave
+  // the column (Stewart, 8 Dec: "1. seems good probs with some sort of warning
+  // that a filter is on?"). A picked tag always stays, so it can be unpicked;
+  // Organise always shows everything.
+  const trim = asPicked.narrowed && !org;
+  const keepNorm = norm => shownN(norm) > 0 || activeTopics.has(norm);
+  const leftOut = trim ? [...counts.keys()].filter(n => !keepNorm(n)).length : 0;
   const eye = (attr, val, off, what) => `<button type="button" class="ob-railmore ob-raileye" ${attr}="${escapeAttr(val)}" aria-pressed="${off}" aria-label="${off ? 'Show' : 'Hide'} ${escapeAttr(what)}" title="${off ? 'Hidden from the list. Press to show ' + escapeAttr(what) + ' again' : 'Hide ' + escapeAttr(what) + ' from the list (remembered on this device)'}"><i class="ph ${off ? 'ph-eye-slash' : 'ph-eye'}"></i></button>`;
   const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}${shownN(norm) ? '' : ' is-empty'}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n"${shownN(norm) !== v.n ? ` title="${shownN(norm)} of its ${v.n} notes show with your search, filters and hidden tags"` : ''}>${shownN(norm)}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
   host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button></span></div>`
     + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="Show every tag's notes again">Show all tags</button></div>` : '')
-    + (asPicked.narrowed && !org ? `<p class="ob-railtags__hint">The numbers count only notes in your ${searchMode ? 'search' : 'filter'}.</p>` : '')
+    + (trim ? `<div class="ob-railtags__filtered" role="status"><i class="ph ph-funnel" aria-hidden="true"></i><span><b>Filter on</b>${otherFiltersInWords() ? ': ' + escapeHtml(otherFiltersInWords()) : ''}. Only tags with notes in it are shown${leftOut ? ' (' + leftOut + ' left out)' : ''}.</span><button type="button" class="ob-railtags__clear" data-tags-filters-clear title="Take off every filter and the search">Clear filter</button></div>` : '')
     + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯. The eye hides a tag’s notes from the list until you show them again.</p>' : '')
-    + groups.map(g => {
+    + groups.filter(g => !trim || asPicked.forHeading(g.allNorms) > 0 || g.allNorms.some(n => activeTopics.has(n))).map(g => {
     const isOpen = org || open.has(g.heading) || g.tags.some(([n]) => n === only);
     const inGroup = new Set(g.tags.map(([n]) => n));
     const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
-    const rows = isOpen ? g.tags.filter(([n]) => !under(n)).map(([n, v]) =>
-      tagRow(n, v, 0, g.heading) + g.tags.filter(([k]) => under(k) === n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
+    const kids = (n) => g.tags.filter(([k]) => under(k) === n && (!trim || keepNorm(k)));
+    const rows = isOpen ? g.tags.filter(([n]) => !under(n) && (!trim || keepNorm(n) || kids(n).length)).map(([n, v]) =>
+      tagRow(n, v, 0, g.heading) + kids(n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
     const real = g.placed !== false && g.heading !== 'No heading yet';
     const own = g.tags.map(([n]) => n);
     const headOff = own.length > 0 && own.every(n => hiddenTopics.has(n));
@@ -5143,6 +5168,7 @@ document.addEventListener('click', e => {
   if (!host) return;
   if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
   if (e.target.closest('[data-tags-unhide]')) { showAllTags(); return; }
+  if (e.target.closest('[data-tags-filters-clear]')) { clearAllFilters(); return; }
   const hideTag = e.target.closest('[data-hide-tag]');
   if (hideTag) { const n = hideTag.dataset.hideTag; setTopicsHidden([n], !hiddenTopics.has(n)); return; }
   const hideHead = e.target.closest('[data-hide-heading]');
@@ -5195,6 +5221,14 @@ function passesOtherFilters(t) {
 // is what clicking it gives: the search and the other filters count, and a
 // note is left out if it carries a hidden tag other than this one. A heading
 // counts its notes the same way, with its own tags picked.
+// The search and the non-tag filters in words, for the tag column's warning.
+function otherFiltersInWords() {
+  const parts = [];
+  if (searchMode && lastSearchQuery) parts.push('search “' + lastSearchQuery + '”');
+  [...activeTypes].forEach(t => parts.push(typeStyle(t === '__unfiled__' ? null : t).label));
+  [...activeAuthors, ...activePeople, ...activeSources].forEach(v => parts.push(v));
+  return parts.join(' · ');
+}
 let tagCountsCache = null;   // one count per drawing of the rail or the Filter panel
 function tagCountsAsPicked() {
   if (tagCountsCache) return tagCountsCache;

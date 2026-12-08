@@ -205,7 +205,7 @@ async function setup(browser, viewport, opts = {}) {
       await page.click(`.ob-railtag[data-tag="${t.tag}"]`);   // off again
       await page.waitForTimeout(40);
     }
-    check('column number = notes shown, ' + label, bad.length === 0 && tags.length === TOPICS.length, { bad, seen: tags.length });
+    check('column number = notes shown, ' + label, bad.length === 0 && tags.length > 0, { bad, seen: tags.length });
   };
   await railMatchesList('nothing on');
   await page.evaluate(() => { hiddenTopics.add('open brain design'); saveHiddenTopics(); applyFilters(); });
@@ -213,11 +213,27 @@ async function setup(browser, viewport, opts = {}) {
   check('Meditation counts without the hidden design notes', await page.$eval('.ob-railtag[data-tag="meditation"] .ob-railtag__n', e => +e.textContent) === medShown);
   await page.evaluate(() => { activeTypes.add('reference'); applyFilters(); });
   await railMatchesList('with a kind picked');
-  check('the column says the numbers are narrowed', /count only notes in your filter/.test(await page.$eval('#railTags', e => e.textContent)));
-  check('a tag with nothing to show is dimmed', (await page.$$('.ob-railrow.is-empty')).length > 0);
+  check('a kind picked: the warning names it', /Filter on: Reference/.test(await page.$eval('.ob-railtags__filtered', e => e.textContent)), await page.$eval('.ob-railtags__filtered', e => e.textContent));
+  check('a kind picked: tags with nothing to show leave', (await page.$$('.ob-railtag[data-tag]')).length < TOPICS.length);
   await page.evaluate(() => { activeTypes.clear(); searchMode = true; lastSearchQuery = 'x'; displayed.baseResults = allThoughts.filter((t, i) => i % 3 === 0); applyFilters(); });
   await railMatchesList('in a search');
-  check('the column says it counts the search', /count only notes in your search/.test(await page.$eval('#railTags', e => e.textContent)));
+  check('a search: the warning is up', !!(await page.$('.ob-railtags__filtered')));
+  // ---- while filtered, tags with nothing to show leave the column, with a warning
+  // (Stewart, 8 Dec: "1. seems good probs with some sort of warning that a filter is on?")
+  check('filtered: no tag shows 0', await page.$$eval('.ob-railtag[data-tag] .ob-railtag__n', els => els.every(e => +e.textContent > 0)));
+  check('filtered: the warning names the search', /Filter on: search “x”/.test(await page.$eval('.ob-railtags__filtered', e => e.textContent)), await page.$eval('.ob-railtags__filtered', e => e.textContent));
+  await page.evaluate(() => { displayed.baseResults = allThoughts.filter(t => t.topics.includes('Book')); applyFilters(); });
+  const left = await page.$$eval('.ob-railtag[data-tag]', els => els.map(e => e.dataset.tag));
+  check('filtered: only tags with notes stay', JSON.stringify(left) === JSON.stringify(['book']), left);
+  check('filtered: a heading with nothing left goes', !(await page.$('.ob-railhead__btn[data-heading="AI"]')));
+  check('filtered: says how many tags are left out', /\(5 left out\)/.test(await page.$eval('.ob-railtags__filtered', e => e.textContent)));
+  await page.click('[data-organise]');
+  check('Organise still shows every tag', (await page.$$('.ob-railtag[data-tag]')).length === TOPICS.length);
+  await page.click('[data-organise]');
+  await page.click('[data-tags-filters-clear]');
+  await page.waitForTimeout(800);
+  check('Clear filter brings every tag back', (await page.$$('.ob-railtag[data-tag]')).length === TOPICS.length && !(await page.$('.ob-railtags__filtered')));
+  check('Clear filter ends the search', await page.evaluate(() => !searchMode));
   await page.evaluate(() => { searchMode = false; lastSearchQuery = ''; showAllTags(); });
   check('no errors on the Mac', errors.length === 0, errors);
   await ctx.close();
