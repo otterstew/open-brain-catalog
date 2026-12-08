@@ -15,7 +15,8 @@
 // Nothing here writes to the archive. Claude answers; Stewart decides what, if
 // anything, to save (the same "suggest, Stewart confirms" rule as the helpers).
 
-export const ASK_MODEL_DEFAULT = "~anthropic/claude-sonnet-latest";
+// Haiku since 8 Dec 2026 (about a third of Sonnet's price); Sonnet was "~anthropic/claude-sonnet-latest".
+export const ASK_MODEL_DEFAULT = "~anthropic/claude-haiku-latest";
 export const ASK_SCOPES = ["page", "brain", "web"] as const;
 export type AskScope = typeof ASK_SCOPES[number];
 
