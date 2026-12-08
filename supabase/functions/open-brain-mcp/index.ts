@@ -3222,7 +3222,7 @@ function unauthorizedResponse(id: string | number | null): Response {
 
 
 // ---------- Ask Claude (7 Dec 2026) ----------
-// POST /ask {question, scope: "page"|"brain"|"web", page: {view, title, text}, history}
+// POST /ask {question, scope: "page"|"brain"|"web", page: {view, title, text}, history, only?: {ids, label}}
 // Claude searches the archive itself with read-only tools (ask.ts runAsk).
 // Answers {answer, notes: [{n, id, title}], steps: [{tool, detail}], seen, web, model}.
 const ASK_MODEL = Deno.env.get("ASK_MODEL") || ASK_MODEL_DEFAULT;
@@ -3234,46 +3234,79 @@ function clampInt(v: unknown, lo: number, hi: number, dflt: number) {
 }
 const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-async function askTool(name: string, args: Record<string, unknown>, reg: NoteRegistry): Promise<{ text: string; detail: string }> {
-  if (name === "search_notes") {
-    const query = String(args.query || "").trim().slice(0, 500);
-    if (!query) return { text: "Give a query.", detail: "" };
-    const limit = clampInt(args.limit, 1, 40, 12);
-    const { data } = await matchThoughts({ query_embedding: await getEmbedding(query), match_threshold: 0.3, match_count: limit + 10, filter: {} });
-    const rows = ((data || []) as ThoughtMatch[]);
-    const hidden = await shelvedIds(rows.map((r) => r.id));
-    const found = rows.filter((r) => !hidden.has(r.id)) as unknown as NoteRow[];
-    if (found.length < limit) {
-      const have = new Set(found.map((r) => r.id));
-      for (const hit of await keywordMatches(query, limit - found.length)) if (!have.has(hit.id)) found.push(hit as unknown as NoteRow);
+// The three tools, for one question. With only (the catalog's filter, 8 Dec
+// 2026) they see just those notes: searches over-fetch and keep the ones in
+// the filter, lists ask for the filter's ids in batches, and open_note refuses
+// a note outside it.
+function askToolFor(only: Set<string> | null) {
+  const inFilter = (id: string) => !only || only.has(id);
+  return async function askTool(name: string, args: Record<string, unknown>, reg: NoteRegistry): Promise<{ text: string; detail: string }> {
+    const where = only ? " in the filter" : "";
+    if (name === "search_notes") {
+      const query = String(args.query || "").trim().slice(0, 500);
+      if (!query) return { text: "Give a query.", detail: "" };
+      const limit = clampInt(args.limit, 1, 40, 12);
+      const { data } = await matchThoughts({ query_embedding: await getEmbedding(query), match_threshold: 0.3, match_count: only ? 300 : limit + 10, filter: {} });
+      const rows = ((data || []) as ThoughtMatch[]).filter((r) => inFilter(r.id));
+      const top = rows.slice(0, limit + 10);
+      const hidden = await shelvedIds(top.map((r) => r.id));
+      const found = top.filter((r) => !hidden.has(r.id)) as unknown as NoteRow[];
+      if (found.length < limit) {
+        const have = new Set(found.map((r) => r.id));
+        for (const hit of await keywordMatches(query, only ? 200 : limit - found.length)) {
+          if (found.length >= limit) break;
+          if (!have.has(hit.id) && inFilter(hit.id)) { found.push(hit as unknown as NoteRow); have.add(hit.id); }
+        }
+      }
+      const list = found.slice(0, limit);
+      return { text: formatNoteList(list, reg, `Search "${query}"${where}: ${list.length} notes`), detail: `Searched “${query}”${where} (${list.length})` };
     }
-    const list = found.slice(0, limit);
-    return { text: formatNoteList(list, reg, `Search "${query}": ${list.length} notes`), detail: `Searched “${query}” (${list.length})` };
-  }
-  if (name === "list_notes") {
-    const limit = clampInt(args.limit, 1, ASK_LIMITS.listMax, 30);
-    let q = supabase.from("thoughts").select(ASK_COLUMNS).eq("shelved", false).order("created_at", { ascending: false }).limit(limit);
-    const bits: string[] = [];
-    if (typeof args.topic === "string" && args.topic.trim()) { q = q.contains("metadata", { topics: [args.topic.trim()] }); bits.push("#" + args.topic.trim()); }
-    if (typeof args.person === "string" && args.person.trim()) { q = q.contains("metadata", { people: [args.person.trim()] }); bits.push(args.person.trim()); }
-    if (typeof args.type === "string" && args.type) { q = q.contains("metadata", { type: args.type }); bits.push(args.type); }
-    if (isDate(args.since)) { q = q.gte("created_at", args.since + "T00:00:00Z"); bits.push("from " + args.since); }
-    if (isDate(args.until)) { q = q.lte("created_at", args.until + "T23:59:59Z"); bits.push("to " + args.until); }
-    const { data, error } = await q;
-    if (error) return { text: "List error: " + error.message, detail: "" };
-    const rows = (data || []) as NoteRow[];
-    const what = bits.join(", ") || "recent notes";
-    return { text: formatNoteList(rows, reg, `Listed ${what}: ${rows.length} notes${rows.length === limit ? " (limit reached; there may be more)" : ""}`), detail: `Listed ${what} (${rows.length})` };
-  }
-  if (name === "open_note") {
-    const id = reg.idFor(String(args.note || ""));
-    if (!id) return { text: "No such note number or id.", detail: "" };
-    const { data, error } = await supabase.from("thoughts").select(ASK_COLUMNS).eq("id", id).single();
-    if (error || !data) return { text: "Could not open that note.", detail: "" };
-    const row = data as NoteRow;
-    return { text: formatNote(row, reg), detail: `Opened “${thoughtTitle(row.content || "", row.created_at, row.metadata)}”` };
-  }
-  return { text: "Unknown tool.", detail: "" };
+    if (name === "list_notes") {
+      const limit = clampInt(args.limit, 1, ASK_LIMITS.listMax, 30);
+      const bits: string[] = [];
+      const build = () => {
+        let q = supabase.from("thoughts").select(ASK_COLUMNS).eq("shelved", false).order("created_at", { ascending: false }).limit(limit);
+        if (typeof args.topic === "string" && args.topic.trim()) q = q.contains("metadata", { topics: [args.topic.trim()] });
+        if (typeof args.person === "string" && args.person.trim()) q = q.contains("metadata", { people: [args.person.trim()] });
+        if (typeof args.type === "string" && args.type) q = q.contains("metadata", { type: args.type });
+        if (isDate(args.since)) q = q.gte("created_at", args.since + "T00:00:00Z");
+        if (isDate(args.until)) q = q.lte("created_at", args.until + "T23:59:59Z");
+        return q;
+      };
+      if (typeof args.topic === "string" && args.topic.trim()) bits.push("#" + args.topic.trim());
+      if (typeof args.person === "string" && args.person.trim()) bits.push(args.person.trim());
+      if (typeof args.type === "string" && args.type) bits.push(args.type);
+      if (isDate(args.since)) bits.push("from " + args.since);
+      if (isDate(args.until)) bits.push("to " + args.until);
+      let rows: NoteRow[];
+      if (only) {
+        // 200 ids a request keeps the URL well under the gateway's limit.
+        const ids = [...only], batches: string[][] = [];
+        for (let i = 0; i < ids.length; i += 200) batches.push(ids.slice(i, i + 200));
+        const results = await Promise.all(batches.map((b) => build().in("id", b)));
+        const bad = results.find((r) => r.error);
+        if (bad) return { text: "List error: " + bad.error!.message, detail: "" };
+        rows = results.flatMap((r) => (r.data || []) as NoteRow[])
+          .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0, limit);
+      } else {
+        const { data, error } = await build();
+        if (error) return { text: "List error: " + error.message, detail: "" };
+        rows = (data || []) as NoteRow[];
+      }
+      const what = (bits.join(", ") || "recent notes") + where;
+      return { text: formatNoteList(rows, reg, `Listed ${what}: ${rows.length} notes${rows.length === limit ? " (limit reached; there may be more)" : ""}`), detail: `Listed ${what} (${rows.length})` };
+    }
+    if (name === "open_note") {
+      const id = reg.idFor(String(args.note || ""));
+      if (!id) return { text: "No such note number or id.", detail: "" };
+      if (!inFilter(id)) return { text: "That note is outside the notes he has filtered to, so it can't be opened in this question.", detail: "" };
+      const { data, error } = await supabase.from("thoughts").select(ASK_COLUMNS).eq("id", id).single();
+      if (error || !data) return { text: "Could not open that note.", detail: "" };
+      const row = data as NoteRow;
+      return { text: formatNote(row, reg), detail: `Opened “${thoughtTitle(row.content || "", row.created_at, row.metadata)}”` };
+    }
+    return { text: "Unknown tool.", detail: "" };
+  };
 }
 
 async function askClaude(c: Context) {
@@ -3295,7 +3328,8 @@ async function askClaude(c: Context) {
       const d = await r.json();
       return { message: (d?.choices?.[0]?.message || {}) as ModelMessage, model: d?.model };
     };
-    const out = await runAsk(req, ASK_MODEL, callModel, askTool);
+    const out = await runAsk(req, ASK_MODEL, callModel, askToolFor(req.only ? new Set(req.only.ids) : null));
+    if (req.only) (out as Record<string, unknown>).only = req.only.ids.length;
     return c.json(out, 200, corsHeaders);
   } catch (err) {
     return c.json({ error: (err as Error).message }, 502, corsHeaders);

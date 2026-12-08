@@ -2,7 +2,7 @@
 // (with a fake model and fake tools, no network or database).
 //   deno run --no-config supabase/functions/open-brain-mcp/tests/ask_test.ts
 
-import { ASK_LIMITS, askBody, askMessages, checkAsk, formatNote, formatNoteList, NoteRegistry, runAsk, webCitations } from "../ask.ts";
+import { ASK_LIMITS, askBody, askMessages, checkAsk, checkOnly, formatNote, formatNoteList, NoteRegistry, runAsk, webCitations } from "../ask.ts";
 
 let pass = 0, fail = 0;
 function eq(label: string, got: unknown, want: unknown) {
@@ -22,6 +22,22 @@ if (typeof r === "string") { fail++; console.log("FAIL valid request rejected");
   eq("page text capped", r.page?.text?.length, 24000);
   eq("history keeps user and assistant only", r.history, [{ role: "user", content: "hi" }]);
 }
+
+// ---- the catalog's filter (8 Dec 2026)
+const U = (i: number) => "00000000-0000-4000-8000-" + String(i).padStart(12, "0");
+eq("no only, no filter", checkOnly(undefined), null);
+eq("empty ids, no filter", checkOnly({ ids: [] }), null);
+eq("junk ids dropped", checkOnly({ ids: [U(1), "x';drop", 5, U(1)], label: "  #Bees   hiding 2 tags " }), { ids: [U(1)], label: "#Bees hiding 2 tags" });
+eq("ids capped", checkOnly({ ids: Array.from({ length: ASK_LIMITS.onlyMax + 5 }, (_, i) => U(i)) })!.ids.length, ASK_LIMITS.onlyMax);
+const withOnly = checkAsk({ question: "Q", scope: "brain", only: { ids: [U(1), U(2)], label: "#Bees" } });
+eq("checkAsk keeps only", typeof withOnly === "string" ? withOnly : withOnly.only, { ids: [U(1), U(2)], label: "#Bees" });
+const plain = checkAsk({ question: "Q", scope: "brain" });
+eq("checkAsk without only has none", typeof plain === "string" ? plain : "only" in plain, false);
+if (typeof withOnly !== "string") {
+  eq("filter told to Claude", askMessages(withOnly)[0].content.includes("filtered his notes to 2 notes (#Bees)"), true);
+  eq("page scope ignores the filter", askMessages({ ...withOnly, scope: "page" })[0].content.includes("filtered his notes"), false);
+}
+eq("no filter, no filter text", askMessages({ question: "Q", scope: "brain" })[0].content.includes("filtered his notes"), false);
 
 // ---- bodies
 const req = { question: "Q", scope: "web" as const, page: { view: "note", title: "Body scan", text: "Notes" }, history: [] };

@@ -3622,6 +3622,13 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-ask__steps summary{cursor:pointer; min-height:28px; display:flex; align-items:center}
 .ob-ask__steps summary:hover{color:var(--ink)}
 .ob-ask__steps ol{margin:var(--s1) 0 0; padding-left:1.4em; font:12.5px/1.5 var(--sans); color:var(--ink-2)}
+.ob-ask__filter{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s2) var(--s4) var(--s1); padding:8px 10px; border-radius:var(--r-md);
+  background:var(--gold-tint); color:var(--ink); font:12.5px/1.4 var(--sans)}
+.ob-ask__filter i{color:var(--gold); font-size:14px}
+.ob-ask__filter span{flex:1 1 180px; min-width:0}
+.ob-ask__filter button{border:0; background:none; color:var(--accent-deep); font:600 12.5px/1 var(--sans); cursor:pointer; padding:6px 0; min-height:28px}
+.ob-ask__filter button:hover{color:var(--ink)}
+.ob-ask__filter.is-all{background:var(--ground)}
 .ob-ask__wait{color:var(--ink-3); font:14px/1.5 var(--sans)}
 .ob-ask__err{padding:var(--s3); border-radius:var(--r-lg); background:var(--fail-tint); color:var(--ink); font:14px/1.5 var(--sans)}
 .ob-ask__form{display:flex; gap:var(--s2); align-items:flex-end; padding:var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px))}
@@ -3671,6 +3678,27 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-grip{color:var(--ink-3); cursor:grab; font-size:14px}
 .ob-railmore{flex:none; width:28px; height:28px; border:0; border-radius:var(--r-sm); background:transparent; color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center}
 .ob-railmore:hover{background:var(--stone); color:var(--ink)}
+/* ── Hidden tags and the wider Organise column (8 Dec 2026) ── */
+.ob-railtags__hidden{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s1) 8px var(--s2); font:12px/1.4 var(--sans); color:var(--ink-3)}
+.ob-railtags__hidden span{flex:1 1 auto}
+.ob-railrow.is-hidden .ob-railtag, .ob-railhead.is-hidden > .ob-railrow > .ob-railhead__btn{color:var(--ink-3)}
+.ob-railrow.is-hidden .ob-railtag__name{text-decoration:line-through; text-decoration-color:color-mix(in oklab, var(--ink-3) 60%, transparent)}
+.ob-railrow.is-hidden .ob-railtag__hash{color:var(--ink-3)}
+.ob-railtag__off{font-size:13px; color:var(--ink-3); flex:none}
+.ob-raileye[aria-pressed="true"]{color:var(--accent-deep)}
+@media (min-width:761px){
+  .app.tags-organising{grid-template-columns:360px 480px minmax(0,1fr)}
+  .app.tags-organising.ref-open{grid-template-columns:360px 480px minmax(0,1fr) 320px}
+  .app.tags-organising.on-screen{grid-template-columns:360px 380px minmax(0,1fr)}
+  .app.tags-organising.on-screen.ref-open{grid-template-columns:360px 380px minmax(0,1fr) 320px}
+  .app.tags-organising .ob-railtag__name,
+  .app.tags-organising .ob-railhead__btn span:first-of-type{white-space:normal; overflow:visible; overflow-wrap:anywhere}
+  .app.tags-organising .ob-railhead__btn,.app.tags-organising .ob-railtag{padding-top:5px; padding-bottom:5px}
+}
+.chip.chip-hidden{opacity:.6; text-decoration:line-through}
+.chip.chip-hiding{outline:1px dashed var(--ink-3); outline-offset:1px}
+.alpha-btn.alpha-hide{width:auto; padding:0 10px; display:inline-flex; align-items:center; gap:4px}
+.heading-btn.is-hidden{opacity:.6}
 .ob-tpwrap{position:fixed; inset:0; z-index:40; background:color-mix(in srgb, var(--ground) 60%, transparent); display:flex; align-items:center; justify-content:center; padding:var(--s4)}
 .ob-tpdialog{width:min(420px,100%); background:var(--side); border-radius:var(--r-lg); padding:var(--s5); display:grid; gap:var(--s2); box-shadow:0 0 0 1px var(--stone)}
 .ob-tpdialog h3{margin:0 0 var(--s2); font:700 1.0625rem/1.3 var(--sans)}
@@ -4004,6 +4032,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     <button type="button" data-scope="web" aria-pressed="false"><i class="ph ph-globe-simple"></i>Web</button>
   </div>
   <p class="ob-ask__on" id="askOn"></p>
+  <!-- 8 Dec 2026: with the notes filtered, Open Brain and Web look only at the filtered notes unless he says otherwise. -->
+  <div class="ob-ask__filter" id="askFilter" hidden><i class="ph ph-funnel" aria-hidden="true"></i><span id="askFilterText"></span><button type="button" id="askFilterSwitch"></button></div>
   <div class="ob-ask__thread" id="askThread" aria-live="polite">
     <div class="ob-ask__empty"><strong>Ask about what's on screen, or anything in your notes.</strong>
       <span>“Summarise this note in three lines.” “What have I written about the body scan?” “What's new on this since last year?” (Web)</span></div>
@@ -4099,6 +4129,17 @@ let activeTopics = new Set(); // normalized (lowercased) topic strings
 let activeAuthors = new Set(); // normalized (lowercased) author strings
 let activeSources = new Set(); // normalized (lowercased) source strings
 let activePeople = new Set();  // normalized (lowercased) person names
+// Hidden tags (8 Dec 2026). Stewart: "I want to be able to have them filtered so
+// that the filter is retained when I close Open Brain, so that I don't see a
+// bunch of old design notes by default." A hidden tag's notes stay out of the
+// note list (and out of Ask's filtered search) until he shows them again. It
+// is kept on this device, and it is never silent: the rail says what is hidden
+// and the list carries a chip that brings it all back. Picking a hidden tag
+// on purpose still shows its notes.
+const HIDDEN_TAGS = 'ob.hiddenTags';
+let hiddenTopics = new Set();
+try { hiddenTopics = new Set(JSON.parse(localStorage.getItem(HIDDEN_TAGS) || '[]').map(x => String(x).trim().toLowerCase()).filter(Boolean)); } catch (_) { /* storage blocked */ }
+function saveHiddenTopics() { try { localStorage.setItem(HIDDEN_TAGS, JSON.stringify([...hiddenTopics])); } catch (_) {} }
 let selectedIndex = null;
 let editingId = null;    // id of the thought currently open in the edit form, or null
 let referenceId = null;  // id of the thought shown read-only in the reference panel, or null
@@ -4672,6 +4713,44 @@ function onActiveSide(t) {
   return noteSides(t).has(activeSide);
 }
 
+// A note is out of the list when it carries a hidden tag, unless that tag is
+// the one he has picked.
+function hiddenByTags(t) {
+  if (!hiddenTopics.size) return false;
+  return (t.topics || []).some(x => { const n = x.trim().toLowerCase(); return hiddenTopics.has(n) && !activeTopics.has(n); });
+}
+// The hidden tags that some note still carries (a tag nobody uses any more
+// is not worth mentioning), and how many notes they keep out of the list.
+function hiddenInForce() {
+  if (!hiddenTopics.size) return { tags: [], notes: 0 };
+  const counts = topicCounts();
+  const tags = [...hiddenTopics].filter(n => counts.has(n));
+  // While searching, what counts is how many matches are hidden.
+  const pool = searchMode ? ((displayed && displayed.baseResults) || []).filter(inNotesView) : noteThoughts();
+  const notes = tags.length ? pool.filter(t => onActiveSide(t) && hiddenByTags(t)).length : 0;
+  return { tags, notes };
+}
+// The filters in words, hidden tags included, for the heads of the lists
+// (describeFilters stays as it is for the way back and the remembered list).
+function filtersInWords() {
+  const f = describeFilters();
+  const hid = hiddenInForce();
+  const h = hid.tags.length ? 'hiding ' + hid.tags.length + ' ' + (hid.tags.length === 1 ? 'tag' : 'tags') + ' (' + hid.notes + ' ' + (searchMode ? (hid.notes === 1 ? 'match' : 'matches') : (hid.notes === 1 ? 'note' : 'notes')) + ')' : '';
+  return [f, h].filter(Boolean).join(' · ');
+}
+function setTopicsHidden(norms, hide) {
+  norms.forEach(n => { if (hide) { hiddenTopics.add(n); activeTopics.delete(n); } else hiddenTopics.delete(n); });
+  saveHiddenTopics();
+  applyFilters();
+}
+// "Show all tags": nothing hidden, nothing picked.
+function showAllTags() {
+  hiddenTopics.clear();
+  activeTopics.clear();
+  saveHiddenTopics();
+  applyFilters();
+}
+
 function renderSideSwitch() {
   const box = document.getElementById('sideSwitch');
   if (!box) return;
@@ -4772,7 +4851,12 @@ function renderHeadingGroups(counts) {
       + escapeHtml(g.heading) + '</span>'
       + '<span class="heading-n">' + g.notes + ' note' + (g.notes === 1 ? '' : 's') + '</span>'
       + (g.suggested ? '<span class="heading-note">suggested</span>' : '');
+    const own = g.tags.map(([n]) => n);
+    const allOff = own.length > 0 && own.every(n => hiddenTopics.has(n));
+    if (allOff) btn.classList.add('is-hidden');
+    if (topicHideMode && own.length) btn.title = allOff ? 'Show every tag under ' + g.heading + ' again' : 'Hide every tag under ' + g.heading;
     btn.addEventListener('click', () => {
+      if (topicHideMode) { if (own.length) { setTopicsHidden(own, !allOff); renderFacetPanel(); } return; }
       if (allOn) norms.forEach(n => activeTopics.delete(n));
       else norms.forEach(n => activeTopics.add(n));
       const closed = closeFacetOnPhone();
@@ -4843,10 +4927,17 @@ function facetChip(norm, label, count, activeSet, colour) {
   const on = activeSet.has(norm);
   chip.className = 'chip' + (on ? ' active' : '');
   if (on) chip.style.background = colour;
+  const isTag = activeSet === activeTopics;
+  const off = isTag && hiddenTopics.has(norm);
+  if (off) chip.classList.add('chip-hidden');
+  if (isTag && topicHideMode) chip.classList.add('chip-hiding');
   chip.innerHTML = '<span class="dot" style="background:' + colour + '"></span>'
     + escapeHtml(label)
-    + (count > 1 ? '<span class="chip-count">(' + count + ')</span>' : '');
+    + (count > 1 ? '<span class="chip-count">(' + count + ')</span>' : '')
+    + (off ? ' <i class="ph ph-eye-slash" aria-label="hidden"></i>' : '');
+  if (isTag && topicHideMode) chip.title = off ? 'Show these notes in the list again' : 'Hide these notes from the list';
   chip.addEventListener('click', () => {
+    if (isTag && topicHideMode) { setTopicsHidden([norm], !hiddenTopics.has(norm)); renderFacetPanel(); return; }
     if (activeSet.has(norm)) activeSet.delete(norm); else activeSet.add(norm);
     const closed = closeFacetOnPhone();
     applyFilters();
@@ -4855,6 +4946,10 @@ function facetChip(norm, label, count, activeSet, colour) {
   return chip;
 }
 
+// The Filter panel's tags can be hidden too (8 Dec 2026), which is the only
+// way on a phone, where the rail is not shown: "Hide tags" turns a tap on a tag
+// or heading into hide/show instead of filter.
+let topicHideMode = false;
 function renderAlphaStrip(counts) {
   const letters = [...new Set([...counts.values()]
     .map(v => (v.label[0] || '').toUpperCase())
@@ -4880,6 +4975,24 @@ function renderAlphaStrip(counts) {
     });
     alphaStrip.appendChild(btn);
   });
+
+  const hide = document.createElement('button');
+  hide.type = 'button';
+  hide.className = 'alpha-btn alpha-hide' + (topicHideMode ? ' on' : '');
+  hide.setAttribute('aria-pressed', String(topicHideMode));
+  hide.innerHTML = '<i class="ph ' + (topicHideMode ? 'ph-check' : 'ph-eye-slash') + '" aria-hidden="true"></i> ' + (topicHideMode ? 'Done' : 'Hide tags');
+  hide.title = topicHideMode ? 'Back to filtering' : 'Tap tags to hide their notes from the list (remembered on this device)';
+  hide.addEventListener('click', () => { topicHideMode = !topicHideMode; renderFacetPanel(); });
+  alphaStrip.appendChild(hide);
+  const hid = hiddenInForce();
+  if (hid.tags.length) {
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'alpha-btn alpha-hide';
+    all.textContent = 'Show all tags (' + hid.tags.length + ' hidden)';
+    all.addEventListener('click', () => { showAllTags(); renderFacetPanel(); });
+    alphaStrip.appendChild(all);
+  }
 }
 
 function renderFacetPanel() {
@@ -4989,9 +5102,14 @@ function renderRailTags() {
   const only = activeTopics.size === 1 ? [...activeTopics][0] : null;
   const groups = headingGroups(counts);
   const org = railOrganise;
-  const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? 'Drag onto a heading or another tag, or press ⋯' : 'Show notes tagged ' + escapeAttr(v.label)}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span><span class="ob-railtag__n">${v.n}</span></button>${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
-  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button></span></div>`
-    + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯.</p>' : '')
+  const app = document.getElementById('app');
+  if (app) app.classList.toggle('tags-organising', org);
+  const hid = hiddenInForce();
+  const eye = (attr, val, off, what) => `<button type="button" class="ob-railmore ob-raileye" ${attr}="${escapeAttr(val)}" aria-pressed="${off}" aria-label="${off ? 'Show' : 'Hide'} ${escapeAttr(what)}" title="${off ? 'Hidden from the list. Press to show ' + escapeAttr(what) + ' again' : 'Hide ' + escapeAttr(what) + ' from the list (remembered on this device)'}"><i class="ph ${off ? 'ph-eye-slash' : 'ph-eye'}"></i></button>`;
+  const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n">${v.n}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
+  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button></span></div>`
+    + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="Show every tag's notes again">Show all tags</button></div>` : '')
+    + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯. The eye hides a tag’s notes from the list until you show them again.</p>' : '')
     + groups.map(g => {
     const isOpen = org || open.has(g.heading) || g.tags.some(([n]) => n === only);
     const inGroup = new Set(g.tags.map(([n]) => n));
@@ -4999,10 +5117,13 @@ function renderRailTags() {
     const rows = isOpen ? g.tags.filter(([n]) => !under(n)).map(([n, v]) =>
       tagRow(n, v, 0, g.heading) + g.tags.filter(([k]) => under(k) === n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
     const real = g.placed !== false && g.heading !== 'No heading yet';
-    return `<div class="ob-railhead${g.depth ? ' is-sub' : ''}" style="--depth:${g.depth || 0}">
+    const own = g.tags.map(([n]) => n);
+    const headOff = own.length > 0 && own.every(n => hiddenTopics.has(n));
+    return `<div class="ob-railhead${g.depth ? ' is-sub' : ''}${headOff ? ' is-hidden' : ''}" style="--depth:${g.depth || 0}">
       <div class="ob-railrow"${org && real ? ` draggable="true" data-drag-heading="${escapeAttr(g.heading)}" data-drop-heading="${escapeAttr(g.heading)}"` : ''}>
       <button type="button" class="ob-railhead__btn" data-heading="${escapeAttr(g.heading)}" aria-expanded="${isOpen}">
         <i class="ph ${org && real ? 'ph-dots-six-vertical ob-grip' : 'ph-caret-right'}" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${g.notes}</span></button>
+      ${org && own.length ? eye('data-hide-heading', g.heading, headOff, 'every tag under ' + g.heading) : ''}
       ${org && real ? `<button type="button" class="ob-railmore" data-edit-heading="${escapeAttr(g.heading)}" aria-label="Change heading ${escapeAttr(g.heading)}" title="Rename, move or set Personal/Work"><i class="ph ph-dots-three"></i></button>` : ''}</div>
       ${rows}</div>`;
   }).join('');
@@ -5012,6 +5133,16 @@ document.addEventListener('click', e => {
   const host = e.target.closest && e.target.closest('#railTags');
   if (!host) return;
   if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
+  if (e.target.closest('[data-tags-unhide]')) { showAllTags(); return; }
+  const hideTag = e.target.closest('[data-hide-tag]');
+  if (hideTag) { const n = hideTag.dataset.hideTag; setTopicsHidden([n], !hiddenTopics.has(n)); return; }
+  const hideHead = e.target.closest('[data-hide-heading]');
+  if (hideHead) {
+    const g = headingGroups(topicCounts()).find(x => x.heading === hideHead.dataset.hideHeading);
+    const own = g ? g.tags.map(([n]) => n) : [];
+    if (own.length) setTopicsHidden(own, !own.every(n => hiddenTopics.has(n)));
+    return;
+  }
   const editTag = e.target.closest('[data-edit-tag]');
   if (editTag) { openTagPlaceDialog('tag', editTag.dataset.editTag, editTag.dataset.inHeading); return; }
   const editHead = e.target.closest('[data-edit-heading]');
@@ -5041,7 +5172,7 @@ document.addEventListener('click', e => {
 function applyFilters() {
   try { renderRailTags(); } catch (_) { /* the rail tags must never stop the list */ }
   const base = searchMode ? displayed.baseResults : allThoughts;
-  let filtered = base.filter(t => inNotesView(t) && onActiveSide(t));
+  let filtered = base.filter(t => inNotesView(t) && onActiveSide(t) && !hiddenByTags(t));
   if (activeTypes.size > 0) {
     filtered = filtered.filter(t => activeTypes.has(t.type || '__unfiled__'));
   }
@@ -5076,6 +5207,7 @@ function applyFilters() {
   renderFacets();
   renderList(filtered, searchMode);
   recordNav();
+  if (window.obAskRefresh) window.obAskRefresh();
 }
 
 // The numbers in a title, in order, years left out: "Part 2: Week 10" → [2, 10],
@@ -5201,7 +5333,7 @@ function noteCardGrid(items) {
 
   const wrap = document.createElement('div');
   wrap.className = 'results results--cards';
-  const filters = describeFilters();
+  const filters = filtersInWords();
   const anyColoured = NOTE_COLOURS.some(c => counts[c]);
   const swatches = `<span class="colour-filter-label">Show colour</span>`
     + `<button type="button" class="o-chip colour-chip" data-colour="" aria-pressed="${!colourFilter}" title="Every note, coloured or not">All <span class="o-num">${items.length}</span></button>`
@@ -5271,7 +5403,7 @@ function renderMainList(items, homeF) {
     return;
   }
   const shown = items.slice(0, RESULTS_SHOWN);
-  const filters = describeFilters();
+  const filters = filtersInWords();
   main.innerHTML = `
     <div class="results">
       <div class="results-head">
@@ -5351,8 +5483,13 @@ function filterChipList(acts) {
   // chip too: with the filters folded away there was no other sign.
   if (document.getElementById('shelfToggle').getAttribute('aria-pressed') === 'true')
     chip('System notes', () => document.getElementById('shelfToggle').click());
+  // Hidden tags are standing, not a passing filter, so Clear all leaves them;
+  // their own chip shows them again (8 Dec 2026).
+  const passing = chips.length;
+  const hid = hiddenInForce();
+  if (hid.tags.length) chip('Hiding ' + hid.tags.length + ' ' + (hid.tags.length === 1 ? 'tag' : 'tags') + (searchMode ? ' · ' + hid.notes + ' ' + (hid.notes === 1 ? 'match' : 'matches') : ''), () => setTopicsHidden(hid.tags, false));
   // One button to take them all off, at the end of the chips (22 Nov 2026).
-  if (chips.length) chips.push('<button type="button" class="lh-chip lh-clear" data-lh="' + (acts.push(clearAllFilters) - 1) + '">'
+  if (passing) chips.push('<button type="button" class="lh-chip lh-clear" data-lh="' + (acts.push(clearAllFilters) - 1) + '">'
     + '<i class="ph ph-x-circle" aria-hidden="true"></i> Clear all</button>');
   return chips;
 }
@@ -5635,6 +5772,18 @@ function sameList(a, b) {
 function backToListLabel() {
   const f = describeFilters();
   return '← Back to ' + (f ? f : 'all notes') + ' (' + displayed.length + ')';
+}
+
+// What Ask should search when the notes are filtered (8 Dec 2026): the ids
+// in the list now, and the filter in words. null when nothing narrows the list.
+function askNoteFilter() {
+  const hid = hiddenInForce();
+  if (!anyFilterInForce() && !hid.tags.length && !(activeSide !== 'all' && headingSides.size)) return null;
+  const parts = [];
+  const f = describeFilters();
+  if (f) parts.push(f);
+  if (hid.tags.length) parts.push('hiding ' + hid.tags.length + ' ' + (hid.tags.length === 1 ? 'tag' : 'tags'));
+  return { ids: displayed.map(t => t.id), label: parts.join(' · ') };
 }
 
 function anyFilterInForce() {
@@ -15603,6 +15752,35 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let busy = false;
   let scope = 'brain';
   try { scope = localStorage.getItem('ob-ask-scope') || 'brain'; } catch (_) {}
+  // Filtered notes: the question searches only them, unless he presses "All
+  // notes" — which lasts until the filter changes or he starts again.
+  const filterBox = document.getElementById('askFilter');
+  const filterText = document.getElementById('askFilterText');
+  const filterSwitch = document.getElementById('askFilterSwitch');
+  let allNotes = false, allNotesFor = '';
+  const filterKey = f => f ? f.label + '|' + f.ids.length : '';
+  function currentFilter() {
+    const f = askNoteFilter();
+    if (filterKey(f) !== allNotesFor) allNotes = false;
+    return f;
+  }
+  function showFilter() {
+    const f = currentFilter();
+    filterBox.hidden = !f || scope === 'page';
+    if (filterBox.hidden) return;
+    const n = f.ids.length;
+    filterText.textContent = allNotes
+      ? 'All your notes. Your filter (' + f.label + ') is not applied.'
+      : 'Only the ' + n + ' ' + (n === 1 ? 'note' : 'notes') + ' in your filter: ' + f.label;
+    filterSwitch.textContent = allNotes ? 'Only filtered' : 'All notes';
+    filterSwitch.title = allNotes ? 'Search only the notes in your filter' : 'Search every note, ignoring the filter';
+    filterBox.classList.toggle('is-all', allNotes);
+  }
+  filterSwitch.addEventListener('click', () => {
+    allNotes = !allNotes;
+    allNotesFor = allNotes ? filterKey(askNoteFilter()) : '';
+    showFilter();
+  });
 
   function pageContext() {
     const card = main.querySelector('.index-card-body');
@@ -15617,8 +15795,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const p = pageContext();
     const what = p.title ? '“' + p.title + '”' : (p.view === 'notes' ? 'the note list' : 'the ' + p.view + ' screen');
     onLine.title = what;
-    onLine.textContent = (scope === 'page' ? 'Looking at ' : scope === 'brain' ? 'Looking at ' + what + ' and your notes' : 'Looking at ' + what + ', your notes and the web')
+    const f = scope === 'page' ? null : currentFilter();
+    const notes = f && !allNotes ? 'your filtered notes' : 'your notes';
+    onLine.textContent = (scope === 'page' ? 'Looking at ' : scope === 'brain' ? 'Looking at ' + what + ' and ' + notes : 'Looking at ' + what + ', ' + notes + ' and the web')
       + (scope === 'page' ? what : '');
+    showFilter();
   }
   function setScope(v) {
     scope = v;
@@ -15636,7 +15817,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     panel.hidden = true;
     document.body.classList.remove('ask-open');
   }
-  function reset() { history = []; thread.innerHTML = emptyHtml; input.focus(); }
+  function reset() { history = []; allNotes = false; allNotesFor = ''; thread.innerHTML = emptyHtml; showOn(); input.focus(); }
 
   function answerHtml(text, notes) {
     let html = renderBodyHtml(text);
@@ -15657,14 +15838,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (busy || !question) return;
     busy = true;
     add('ob-ask__q', escapeHtml(question));
-    const wait = add('ob-ask__wait', scope === 'page' ? 'Thinking…' : 'Searching your notes… (this can take a little while)');
     const used = scope;
+    const f = used === 'page' ? null : currentFilter();
+    const only = f && !allNotes && f.ids.length ? f : null;
+    if (f && !f.ids.length && !allNotes) {
+      add('ob-ask__err', '<strong>No notes in your filter.</strong> Take a filter off, or press “All notes” to ask across everything.');
+      busy = false;
+      return;
+    }
+    const wait = add('ob-ask__wait', scope === 'page' ? 'Thinking…' : only ? 'Searching the ' + only.ids.length + ' filtered notes… (this can take a little while)' : 'Searching your notes… (this can take a little while)');
     let res = null, payload = {};
     try {
       res = await fetch(MCP_URL + '/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-brain-key': mcpAccessKey },
-        body: JSON.stringify({ question, scope: used, page: pageContext(), history }),
+        body: JSON.stringify(Object.assign({ question, scope: used, page: pageContext(), history }, only ? { only } : {})),
       });
       try { payload = await res.json(); } catch (_) {}
     } catch (err) {
@@ -15682,7 +15870,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     let src = '';
     if (notes.length) src += '<b>From your notes</b>' + notes.map((n, i) => `<button type="button" data-note="${escapeHtml(n.id)}">${escapeHtml(String(n.n || i + 1))}. ${escapeHtml(n.title)}</button>`).join('');
     if (web.length) src += '<b>From the web</b>' + web.map(w => `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener">${escapeHtml(w.title)}</a>`).join('');
-    const label = { page: 'This page', brain: 'Open Brain', web: 'Web' }[used];
+    const label = { page: 'This page', brain: 'Open Brain', web: 'Web' }[used] + (only ? ' · ' + only.ids.length + ' filtered notes' : '');
     const steps = payload.steps || [];
     const searches = steps.filter(x => x.tool !== 'open_note').length, opened = steps.filter(x => x.tool === 'open_note').length;
     const did = steps.length ? `<details class="ob-ask__steps"><summary>${searches} ${searches === 1 ? 'search' : 'searches'} · opened ${opened} ${opened === 1 ? 'note' : 'notes'} · saw ${Number(payload.seen) || 0}</summary><ol>${steps.map(x => `<li>${escapeHtml(x.detail)}</li>`).join('')}</ol></details>` : '';
@@ -15691,6 +15879,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     busy = false;
   }
 
+  window.obAskRefresh = () => { if (!panel.hidden) showOn(); };
   document.querySelectorAll('[data-ask-open]').forEach(b => b.addEventListener('click', () => (panel.hidden ? open() : close())));
   document.getElementById('askClose').addEventListener('click', close);
   document.getElementById('askNew').addEventListener('click', reset);

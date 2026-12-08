@@ -23,7 +23,10 @@ export type AskScope = typeof ASK_SCOPES[number];
 export type AskTurn = { role: "user" | "assistant"; content: string };
 export type AskPage = { view?: string; title?: string; text?: string };
 export type AskSource = { id: string; title: string; snippet: string };
-export type AskRequest = { question: string; scope: AskScope; page?: AskPage; history?: AskTurn[] };
+// only: the notes the catalog is filtered to (8 Dec 2026). When it is set, the
+// tools see those notes and no others; label says, in words, what the filter is.
+export type AskOnly = { ids: string[]; label: string };
+export type AskRequest = { question: string; scope: AskScope; page?: AskPage; history?: AskTurn[]; only?: AskOnly };
 
 export const ASK_LIMITS = {
   question: 4000, pageText: 24000, turns: 12, turnChars: 8000,
@@ -32,6 +35,7 @@ export const ASK_LIMITS = {
   openChars: 20000,    // characters of one note open_note returns
   toolChars: 160000,   // all tool output in one question, after which tools answer "budget spent"
   snippet: 240,
+  onlyMax: 6000,       // note ids a filtered question may carry
 };
 
 // Checks and trims what the browser sent. Returns an error string, or the
@@ -53,7 +57,21 @@ export function checkAsk(body: unknown): AskRequest | string {
       .slice(-ASK_LIMITS.turns)
       .map((t) => ({ role: t.role, content: t.content.slice(0, ASK_LIMITS.turnChars) }))
     : [];
-  return { question, scope, page, history };
+  const only = checkOnly(b.only);
+  return only ? { question, scope, page, history, only } : { question, scope, page, history };
+}
+
+// The filter's note ids, checked: uuid-shaped strings only, at most onlyMax.
+// Anything else, or an empty list, means no filter.
+export function checkOnly(v: unknown): AskOnly | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  if (!Array.isArray(o.ids)) return null;
+  const ids = [...new Set((o.ids as unknown[]).filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{8,40}$/i.test(x)))]
+    .slice(0, ASK_LIMITS.onlyMax);
+  if (!ids.length) return null;
+  const label = typeof o.label === "string" ? o.label.replace(/\s+/g, " ").trim().slice(0, 200) : "";
+  return { ids, label };
 }
 
 const SYSTEM = `You are Claude, built into Open Brain: Stewart Morpurgo's personal notes app (his "second brain", several hundred notes on meditation teaching, AI tools, work projects, his gîtes in Brittany, books, a daily journal and more).
@@ -68,6 +86,11 @@ You can read his whole archive with three read-only tools. Use them as much as t
 Every note the tools show you has a number like [3]. Cite notes you use as [3], with the number exactly as given. Don't cite notes you haven't seen.
 If after searching you still can't find something, say what you searched for and that it isn't there, rather than guessing.
 You cannot change, save or delete anything; if he wants something kept, suggest the text and he will save it.`;
+
+// Said when the question is limited to the notes he has filtered to.
+export function onlyNote(only: AskOnly): string {
+  return `\nHe has filtered his notes to ${only.ids.length} ${only.ids.length === 1 ? "note" : "notes"}${only.label ? " (" + only.label.replace(/[<>]/g, "") + ")" : ""}, and asked within that filter: the tools show you those notes and no others. If the answer may lie outside them, say so and suggest he asks again with "All notes".`;
+}
 
 const SYSTEM_PAGE = `
 Answer from the screen only. If the answer needs the rest of his notes, say so and suggest switching to "Open Brain".`;
@@ -171,6 +194,7 @@ export function askMessages(req: AskRequest): { role: string; content: string }[
   const today = new Date().toISOString().slice(0, 10);
   return [
     { role: "system", content: SYSTEM + (req.scope === "page" ? SYSTEM_PAGE : SYSTEM_TOOLS)
+      + (req.scope !== "page" && req.only ? onlyNote(req.only) : "")
       + (req.scope === "web" ? "\nYou also have web results for this question; cite web sources by name." : "")
       + `\nToday is ${today}.` },
     { role: "system", content: screen },
