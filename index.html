@@ -3734,6 +3734,36 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .tag-chips__entry{width:100%; min-height:30px; border:0; background:transparent; color:var(--ink); font:15px/1.3 var(--sans); outline:none; padding:0 4px}
 .tag-chips__entry::placeholder{color:var(--ink-3)}
 .tag-suggest__head{margin-left:auto; margin-right:var(--s2); font:12px/1 var(--sans); color:var(--ink-3)}
+
+/* ── Night tide recolour (9 Dec 2026, Stewart's choice). Otter's sea, heather,
+   moss, ochre and blossom washes left on Calendar, Lists, links and the
+   Statistics page move to Night tide: teal for the current place, links and
+   events; greys (paper, stone) for surfaces; gold stays for tags only. The
+   card colours a note can be given (data-tint) are his choice and stay. ── */
+.body-link, .field-value a, .link-open, .journal-links .linked-note-open, .task-sub .note-link { color: var(--accent-deep); }
+.body-link { border-bottom-color: color-mix(in oklab, var(--accent) 40%, transparent); }
+.body-link:hover { border-bottom-color: var(--accent); }
+.card-row.referencing .card-row-body { background: var(--accent-tint); }
+/* Calendar and Today's hours */
+[data-view="calendar"], [data-go="calendar"], [data-section="calendar"], [data-view="lists"], [data-go="modeLists"] { --sec: var(--accent); }
+.cal-tabs .o-tab[data-cal-tab="calendar"] i { color: var(--accent-deep); }
+.cal-ev, .cal-cell__ev, .today-hours .o-day__block:not(.is-work):not(.is-plan) { background: var(--accent-tint); }
+.cal-ev.is-allday, .today-allday__item { background: var(--stone); }
+.cal-cell__dots i { background: var(--accent); }
+.cal-day.is-today .cal-day__num, .cal-cell.is-today .cal-cell__num { background: var(--accent-mark); color: var(--on-ink); }
+.cal-cell.is-today, .cal-day.is-today { background: var(--stone); }
+.cal-add, .meet-transcript { background: var(--stone); }
+.meet-keep { background: var(--gold-tint); }
+/* Lists */
+.mode-btn[data-mode="lists"] { --sec: var(--accent); }
+.lst-row:hover, .lst-row.is-current { background: var(--stone); }
+.lst-row > i, .lst-head .more-title em { color: var(--accent-deep); }
+/* Statistics: plain tiles, teal bars */
+.chart .bar { fill: var(--accent); }
+.stats-board .board-tile[data-tint] { --tile-bg: var(--paper); }
+.stats-board > .board-main { background: var(--paper); }
+.stats-tiles div:nth-child(n) { background: var(--paper); }
+#statsBtn, [data-view="notes"], [data-go="statsBtn"], [data-go="newBtn"] { --sec: var(--accent); }
 </style>
 </head>
 <body>
@@ -5109,9 +5139,9 @@ function renderFacetPanel() {
   }
 
   const spec = {
-    people:  { counts: () => listCounts('people'), set: activePeople,  colour: 'var(--heather)' },
+    people:  { counts: () => listCounts('people'), set: activePeople,  colour: 'var(--accent)' },
     authors: { counts: () => valueCounts('author'), set: activeAuthors, colour: 'var(--ok)' },
-    sources: { counts: () => valueCounts('source'), set: activeSources, colour: 'var(--sea)' },
+    sources: { counts: () => valueCounts('source'), set: activeSources, colour: 'var(--accent)' },
   }[openFacet];
   const counts = spec.counts();
   const set = spec.set;
@@ -10471,7 +10501,7 @@ const EXPLORE_LENSES = {
   topics:  { kind: 'topic',  one: 'topic',  many: 'topics',  label: 'Topics' },
   sources: { kind: 'source', one: 'source', many: 'sources', label: 'Sources' },
 };
-const EXPLORE_COLOUR = { person: 'var(--heather)', topic: 'var(--accent)', source: 'var(--sea)' };
+const EXPLORE_COLOUR = { person: 'var(--accent)', topic: 'var(--gold)', source: 'var(--ink-3)' };
 const EXPLORE_GROUP = { person: 'People', topic: 'Topics', source: 'Sources' };
 let exploreLens = 'people';
 // The trail: 'person:rob burbea', 'topic:mindfulness', 'note:<id>'. Empty is
