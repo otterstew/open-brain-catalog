@@ -3660,6 +3660,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-railtags__head{display:flex; align-items:center; justify-content:space-between}
 .ob-railtags__clear{border:0; background:none; color:var(--accent-deep); font:500 12px/1 var(--sans); cursor:pointer; padding:4px 0; min-height:28px}
 .ob-railtags__clear:hover{color:var(--ink)}
+.ob-railtags__close{display:inline-flex; align-items:center; gap:4px}
 .ob-railhead{margin-left:calc(var(--depth,0) * 12px)}
 .ob-railhead__btn,.ob-railtag{display:flex; align-items:center; gap:8px; width:100%; min-height:32px; padding:0 8px; border:0; border-radius:var(--r-md);
   background:transparent; color:var(--ink-2); font:500 13.5px/1.2 var(--sans); text-align:left; cursor:pointer}
@@ -4770,7 +4771,34 @@ function filtersInWords() {
 function setTopicsHidden(norms, hide) {
   norms.forEach(n => { if (hide) { hiddenTopics.add(n); activeTopics.delete(n); } else hiddenTopics.delete(n); });
   saveHiddenTopics();
+  pushHidden(hide ? { hide: norms } : { show: norms });
   applyFilters();
+}
+// Hidden tags live in the archive since 9 Dec 2026, so the Mac and the phone
+// hide the same ones. localStorage stays as this device's copy for a fast
+// start and for when the server cannot be reached.
+let hiddenOnServer = false;
+function pushHidden(args) {
+  if (!hiddenOnServer) return;
+  callTool('set_hidden_tags', args).catch(() => showToastStatus('Could not save hidden tags to the archive; this device keeps them for now.'));
+}
+// The archive's list, read with the tag headings. The first time a device
+// meets it, an empty archive list takes this device's hidden tags; after
+// that, the archive's list wins.
+function adoptServerHidden(list) {
+  hiddenOnServer = true;
+  const server = new Set(list.map(x => String(x).trim().toLowerCase()).filter(Boolean));
+  let first = false;
+  try { first = !localStorage.getItem('ob.hiddenSynced'); localStorage.setItem('ob.hiddenSynced', '1'); } catch (_) {}
+  if (first && !server.size && hiddenTopics.size) { pushHidden({ hide: [...hiddenTopics] }); return; }
+  if (first && hiddenTopics.size) {
+    const extra = [...hiddenTopics].filter(n => !server.has(n));
+    // A device's own default (Journal) is not worth adding to a list he has set elsewhere.
+    const add = extra.filter(n => n !== 'journal');
+    if (add.length) { add.forEach(n => server.add(n)); pushHidden({ hide: add }); }
+  }
+  hiddenTopics = server;
+  saveHiddenTopics();
 }
 // "Show hidden": the hidden notes come back for this visit; what is hidden
 // is kept, and "Hide again" puts it back (9 Dec 2026).
@@ -4792,6 +4820,7 @@ function unhideEveryTag() {
   hiddenTopics.clear();
   peekHidden = false;
   saveHiddenTopics();
+  pushHidden({ show_all: true });
   applyFilters();
   try { renderFacetPanel(); } catch (_) {}
 }
@@ -4806,6 +4835,7 @@ async function loadTopicHeadings() {
     topicHeadings = map.size ? map : null;
     headingSides = new Map(Object.entries(v.sides || {}));
     headingParents = new Map(Object.entries(v.parents || {}));
+    if (Array.isArray(v.hidden)) adoptServerHidden(v.hidden);
     const p = v.personal || {};
     personalExact = new Set((p.exact || []).map(x => x.trim().toLowerCase()));
     personalContains = (p.contains || []).map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -5266,7 +5296,7 @@ function renderRailTags() {
   const leftOut = trim ? [...counts.keys()].filter(n => !keepNorm(n)).length : 0;
   const eye = (attr, val, off, what) => `<button type="button" class="ob-railmore ob-raileye" ${attr}="${escapeAttr(val)}" aria-pressed="${off}" aria-label="${off ? 'Show' : 'Hide'} ${escapeAttr(what)}" title="${off ? 'Hidden from the list. Press to show ' + escapeAttr(what) + ' again' : 'Hide ' + escapeAttr(what) + ' from the list (remembered on this device)'}"><i class="ph ${off ? 'ph-eye-slash' : 'ph-eye'}"></i></button>`;
   const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}${shownN(norm) ? '' : ' is-empty'}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n"${shownN(norm) !== v.n ? ` title="${shownN(norm)} of its ${v.n} notes show with your search, filters and hidden tags"` : ''}>${shownN(norm)}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
-  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button></span></div>`
+  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button>${host.classList.contains('on-phone') ? '<button type="button" class="ob-railtags__clear ob-railtags__close" data-tags-close aria-label="Close tags" title="Close tags"><i class="ph ph-caret-up" aria-hidden="true"></i> Close</button>' : ''}</span></div>`
     + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="See their notes for now. What you hid is kept.">Show hidden</button></div>` : '')
     + (peekHidden && inUse.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye" aria-hidden="true"></i><span>Showing ${inUse.length} hidden ${inUse.length === 1 ? 'tag' : 'tags'} for now</span><button type="button" class="ob-railtags__clear" data-tags-rehide title="Hide them again">Hide again</button></div>` : '')
     + (inUse.length && !org ? `<div class="ob-railtags__kept"><button type="button" class="ob-railtags__clear" data-tags-kept aria-pressed="${keptOnly}" title="List only the tags you have not hidden"><i class="ph ${keptOnly ? 'ph-check-square' : 'ph-square'}" aria-hidden="true"></i> Kept tags only</button></div>` : '')
@@ -5296,6 +5326,9 @@ function renderRailTags() {
 document.addEventListener('click', e => {
   const host = e.target.closest && e.target.closest('#railTags');
   if (!host) return;
+  // Phone: close the tags from the top as well as from the Tags button under
+  // them (9 Dec 2026, Stewart).
+  if (e.target.closest('[data-tags-close]')) { if (railOrganise) { railOrganise = false; renderRailTags(); } setFiltersOpen(false); return; }
   if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
   if (e.target.closest('[data-system-notes]')) { toggleSystemNotes(); return; }
   const meta = e.target.closest('[data-meta]');
@@ -5698,7 +5731,10 @@ function filterChipList(acts) {
   const passing = chips.length;
   const hid = hiddenInForce();
   // Its × shows the hidden notes for now; it never forgets what is hidden.
-  if (hid.tags.length) chip('Hiding ' + hid.tags.length + ' ' + (hid.tags.length === 1 ? 'tag' : 'tags') + (searchMode ? ' · ' + hid.notes + ' ' + (hid.notes === 1 ? 'match' : 'matches') : ''), () => setPeekHidden(true));
+  // On the phone the Tags panel says what is hidden, so the list head stays
+  // clean (9 Dec 2026, Stewart: "I can just go into tags to see it").
+  if (hid.tags.length && isPhone() && !searchMode) { /* shown in Tags */ }
+  else if (hid.tags.length) chip('Hiding ' + hid.tags.length + ' ' + (hid.tags.length === 1 ? 'tag' : 'tags') + (searchMode ? ' · ' + hid.notes + ' ' + (hid.notes === 1 ? 'match' : 'matches') : ''), () => setPeekHidden(true));
   else if (peekHidden && hiddenTagsInUse().length) {
     const n = hiddenTagsInUse().length;
     chips.push('<button type="button" class="lh-chip lh-peek" data-lh="' + (acts.push(() => setPeekHidden(false)) - 1) + '" title="Hide the ' + n + ' hidden ' + (n === 1 ? 'tag' : 'tags') + ' again">'
