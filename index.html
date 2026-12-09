@@ -2855,6 +2855,12 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
   .today-add { background: var(--paper); margin-bottom: var(--s3); }
   .today-add input { min-height: 36px; }
+  .today-add input#todayAdd { flex: 1; min-width: 0; }
+  .today-add__today { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); white-space: nowrap; cursor: pointer; padding-right: var(--s2); }
+  .today-add__today input { min-height: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+  .today-add__date { background: var(--paper); border: 1px solid var(--stone); border-radius: var(--r-sm); color: var(--ink); padding: 4px 6px; font: inherit; font-size: var(--t-sm); min-height: 32px; }
+  .today-journal__acts { display: inline-flex; align-items: center; gap: var(--s3); }
+  .today-tabs { overflow-x: auto; scrollbar-width: none; }
   .today-tasks .o-tasks { margin-bottom: var(--s3); }
   .today-tasks .o-task.is-done { opacity: .6; transition: opacity .6s; }
   .today-empty { padding: var(--s3) 0; list-style: none; }
@@ -3660,7 +3666,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-railtags__head{display:flex; align-items:center; justify-content:space-between}
 .ob-railtags__clear{border:0; background:none; color:var(--accent-deep); font:500 12px/1 var(--sans); cursor:pointer; padding:4px 0; min-height:28px}
 .ob-railtags__clear:hover{color:var(--ink)}
-.ob-railtags__close{display:inline-flex; align-items:center; gap:4px}
+.ob-railtags__close{margin-left:var(--s3)}
 .ob-railhead{margin-left:calc(var(--depth,0) * 12px)}
 .ob-railhead__btn,.ob-railtag{display:flex; align-items:center; gap:8px; width:100%; min-height:32px; padding:0 8px; border:0; border-radius:var(--r-md);
   background:transparent; color:var(--ink-2); font:500 13.5px/1.2 var(--sans); text-align:left; cursor:pointer}
@@ -3679,6 +3685,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
 /* ── Organising tags (7 Dec 2026) ── */
 .ob-railtags__acts{display:inline-flex; gap:var(--s3)}
+#railTags.on-phone .ob-railtags__acts{margin-left:auto}
 .ob-railtags__clear[aria-pressed="true"]{color:var(--on-ink); background:var(--accent); padding:4px 10px; border-radius:var(--r-sm)}
 .ob-railtags__hint{margin:var(--s1) 8px var(--s2); font:12px/1.45 var(--sans); color:var(--ink-3)}
 .ob-railrow{display:flex; align-items:center; border-radius:var(--r-md)}
@@ -3908,8 +3915,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
          Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
          device's settings all moved to the More screen. -->
     <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
-    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks calendar meetings" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
-    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, your other apps and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
+    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks lists journal" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
+    <button type="button" class="o-rail__item" data-go="calendar" data-view="calendar" data-also="meetings" title="Calendar: the week or month, and meetings"><i class="ph ph-calendar-blank"></i><span class="ob-rail__label">Calendar</span></button>
+    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="stays money" title="Your other apps, statistics and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
     <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask</span><kbd class="ob-kbd">⌘J</kbd></button>
     <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
     <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
@@ -4079,11 +4087,13 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <!-- 7 Dec 2026 (Night tide v1.0): four places — Notes, Today, Search, More —
        and one new-note button in thumb reach. -->
   <button type="button" data-go="modeNotes" data-view="notes"><i class="ph ph-notebook"></i>Notes</button>
-  <button type="button" data-go="today" data-view="today" data-also="plan tasks calendar meetings"><i class="ph ph-sun"></i>Today</button>
+  <button type="button" data-go="today" data-view="today" data-also="plan tasks lists journal"><i class="ph ph-sun"></i>Today</button>
+  <!-- 9 Dec 2026: Calendar in the bar, out of More (Stewart). -->
+  <button type="button" data-go="calendar" data-view="calendar" data-also="meetings"><i class="ph ph-calendar-blank"></i>Calendar</button>
   <!-- 9 Dec 2026: Journal left the bar again; it is a tab in Today (and in More). -->
   <!-- 8 Dec 2026: Claude moved here from a floating button over the page. -->
   <button type="button" data-ask-open aria-label="Ask"><i class="ph ph-chat-circle-dots"></i>Ask</button>
-  <button type="button" data-go="more" data-view="more" data-also="journal lists stays money"><i class="ph ph-dots-three-circle"></i>More</button>
+  <button type="button" data-go="more" data-view="more" data-also="stays money"><i class="ph ph-dots-three-circle"></i>More</button>
 </nav>
 
 <script>
@@ -5295,7 +5305,7 @@ function renderRailTags() {
   const leftOut = trim ? [...counts.keys()].filter(n => !keepNorm(n)).length : 0;
   const eye = (attr, val, off, what) => `<button type="button" class="ob-railmore ob-raileye" ${attr}="${escapeAttr(val)}" aria-pressed="${off}" aria-label="${off ? 'Show' : 'Hide'} ${escapeAttr(what)}" title="${off ? 'Hidden from the list. Press to show ' + escapeAttr(what) + ' again' : 'Hide ' + escapeAttr(what) + ' from the list (remembered on this device)'}"><i class="ph ${off ? 'ph-eye-slash' : 'ph-eye'}"></i></button>`;
   const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}${shownN(norm) ? '' : ' is-empty'}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n"${shownN(norm) !== v.n ? ` title="${shownN(norm)} of its ${v.n} notes show with your search, filters and hidden tags"` : ''}>${shownN(norm)}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
-  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>Tags<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button>${host.classList.contains('on-phone') ? '<button type="button" class="ob-railtags__clear ob-railtags__close" data-tags-close aria-label="Close tags" title="Close tags"><i class="ph ph-caret-up" aria-hidden="true"></i> Close</button>' : ''}</span></div>`
+  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>${host.classList.contains('on-phone') ? '' : 'Tags'}<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button>${host.classList.contains('on-phone') ? '<button type="button" class="lh-top ob-railtags__close" data-tags-close aria-expanded="true" title="Close tags">Tags</button>' : ''}</span></div>`
     + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="See their notes for now. What you hid is kept.">Show hidden</button></div>` : '')
     + (peekHidden && inUse.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye" aria-hidden="true"></i><span>Showing ${inUse.length} hidden ${inUse.length === 1 ? 'tag' : 'tags'} for now</span><button type="button" class="ob-railtags__clear" data-tags-rehide title="Hide them again">Hide again</button></div>` : '')
     + (inUse.length && !org ? `<div class="ob-railtags__kept"><button type="button" class="ob-railtags__clear" data-tags-kept aria-pressed="${keptOnly}" title="List only the tags you have not hidden"><i class="ph ${keptOnly ? 'ph-check-square' : 'ph-square'}" aria-hidden="true"></i> Kept tags only</button></div>` : '')
@@ -5732,7 +5742,7 @@ function filterChipList(acts) {
   // Its × shows the hidden notes for now; it never forgets what is hidden.
   // On the phone the Tags panel says what is hidden, so the list head stays
   // clean (9 Dec 2026, Stewart: "I can just go into tags to see it").
-  if (hid.tags.length && isPhone() && !searchMode) { /* shown in Tags */ }
+  if (hid.tags.length && !searchMode) { /* shown in the Tags panel only (9 Dec 2026, Stewart, Mac and phone) */ }
   else if (hid.tags.length) chip('Hiding ' + hid.tags.length + ' ' + (hid.tags.length === 1 ? 'tag' : 'tags') + (searchMode ? ' · ' + hid.notes + ' ' + (hid.notes === 1 ? 'match' : 'matches') : ''), () => setPeekHidden(true));
   else if (peekHidden && hiddenTagsInUse().length) {
     const n = hiddenTagsInUse().length;
@@ -13314,7 +13324,11 @@ function renderListRows() {
   listScroll.querySelectorAll('[data-list]').forEach(b => b.addEventListener('click', () => { drawList(b.dataset.list); }));
 }
 
+// 9 Dec 2026 (Stewart: "there's an extra page"): on the Mac the third column
+// is never empty. With no list open it holds the new-list form; a list picked
+// on the left replaces it. The phone keeps its one column of lists.
 function showListsEmpty() {
+  if (!isPhone()) { showListForm(null, true); return; }
   main.innerHTML = `<div class="empty-state"><div class="glyph">§</div><p>${allLists.length ? 'Pick a list to open it, or make a new one.' : 'Make your first list with New list.'}</p></div>`;
 }
 
@@ -13327,7 +13341,7 @@ function bindListBack() {
 }
 
 // The form for a new list, or for renaming one and changing its kind.
-function showListForm(editId) {
+function showListForm(editId, resting) {
   const l = editId && allLists.find(x => x.id === editId);
   let kind = l ? l.kind : 'checklist';
   main.innerHTML = `<div class="lst-screen">
@@ -13343,12 +13357,12 @@ function showListForm(editId) {
       </div>
       <div class="lst-tools">
         <button type="submit" class="o-btn o-btn--primary">${l ? 'Save list' : 'Make list'}</button>
-        <button type="button" class="o-btn o-btn--quiet lst-cancel">Cancel</button>
+        ${resting ? '' : '<button type="button" class="o-btn o-btn--quiet lst-cancel">Cancel</button>'}
       </div>
       <p class="o-meta lst-status" role="status"></p>
     </form></div>`;
   main.scrollTop = 0;
-  app.classList.add('detail-open');
+  if (!resting) app.classList.add('detail-open');
   bindListBack();
   const form = main.querySelector('.lst-form');
   const status = form.querySelector('.lst-status');
@@ -13356,7 +13370,7 @@ function showListForm(editId) {
     kind = b.dataset.kind;
     form.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
-  form.querySelector('.lst-cancel').addEventListener('click', () => { if (l) drawList(l.id); else { app.classList.remove('detail-open'); showListsEmpty(); } });
+  form.querySelector('.lst-cancel')?.addEventListener('click', () => { if (l) drawList(l.id); else { app.classList.remove('detail-open'); showListsEmpty(); } });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const name = form.querySelector('#lstName').value.trim();
@@ -13373,7 +13387,7 @@ function showListForm(editId) {
       form.querySelectorAll('button').forEach(b => { b.disabled = false; });
     }
   });
-  setTimeout(() => form.querySelector('#lstName').focus(), 0);
+  if (!resting) setTimeout(() => form.querySelector('#lstName').focus(), 0);
 }
 
 // A photo on a list (17 Nov 2026) rides in the item's words as
@@ -13665,12 +13679,9 @@ function openFromLink() {
 // and Health joined it); and Settings, a screen of its own for the things a
 // device needs now and then (colours, refresh, lock).
 const MORE_ITEMS = [
-  // 7 Dec 2026 (Night tide): the rail and bar keep to Notes, Today, Search
-  // and More, so Journal, Tasks and Calendar join the rest here.
-  ['modeJournal', 'ph-book-open-text', 'Journal', 'A page a day'],
-  ['modeTasks', 'ph-check-square', 'Tasks', 'Everything to do, not only today'],
-  ['calendar', 'ph-calendar-blank', 'Calendar', 'The month, and meetings'],
-  ['modeLists', 'ph-list-bullets', 'Lists', 'Shopping, packing, things to watch'],
+  // 9 Dec 2026 (Stewart): Today is the hub. Tasks, Lists and Journal moved
+  // into its tabs and Calendar has its own place in the bar and rail, so
+  // More keeps the apps, Statistics and Settings.
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
 ];
 // Each app keeps its own key on each device; these links carry none.
@@ -14078,13 +14089,16 @@ function showTodayScreen() {
         <button type="button" class="o-tab" role="tab" aria-selected="true" data-today-tab="tasks">To do</button>
         <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="hours">Schedule</button>
         <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="journal">Journal</button>
+        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-go="modeLists">Lists</button>
       </div>
       <div class="today-grid" data-show="tasks">
         <section class="today-tasks" aria-label="To do today">
           <h2 class="today-h">To do</h2>
           <div class="today-stays" id="todayStays" hidden></div>
           <div class="o-capture today-add">
-            <input id="todayAdd" type="text" placeholder="Add a task for today" aria-label="Add a task for today" enterkeyhint="done">
+            <input id="todayAdd" type="text" placeholder="Add a task" aria-label="Add a task" enterkeyhint="done">
+            <label class="today-add__today" title="Untick to give it another day"><input type="checkbox" id="todayAddToday" checked> Today</label>
+            <input type="date" id="todayAddDate" class="today-add__date" aria-label="Due date" hidden>
           </div>
           <ul class="o-tasks" id="todayTasks"><li class="o-meta">Looking at what needs doing…</li></ul>
           <button type="button" class="o-btn o-btn--quiet o-btn--sm today-all">All tasks</button>
@@ -14098,7 +14112,8 @@ function showTodayScreen() {
         </section>
         <section class="today-journal" aria-label="Today's journal">
           <div class="today-journal__head"><h2 class="today-h today-h--journal">Journal</h2>
-            <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></div>
+            <span class="today-journal__acts"><button type="button" class="o-btn o-btn--quiet o-btn--sm today-journal__all">All days</button>
+            <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></span></div>
           <div class="today-journal__body" id="todayJournal"><p class="o-meta">Reading today’s entry…</p></div>
         </section>
       </div>
@@ -14114,6 +14129,13 @@ function showTodayScreen() {
     if (b.dataset.todayTab === 'journal') loadTodayJournal();
   }));
   main.querySelector('.today-journal__write').addEventListener('click', openTodaysJournal);
+  main.querySelector('.today-journal__all').addEventListener('click', () => openFromToday('modeJournal'));
+  main.querySelectorAll('[data-today-go]').forEach(b => b.addEventListener('click', () => openFromToday(b.dataset.todayGo)));
+  const tick = document.getElementById('todayAddToday'), dateIn = document.getElementById('todayAddDate');
+  tick.addEventListener('change', () => {
+    dateIn.hidden = tick.checked;
+    if (!tick.checked) { if (!dateIn.value) dateIn.value = isoAdd(todayISO(), 1); dateIn.focus(); }
+  });
   main.querySelector('.today-all').addEventListener('click', openAllTasks);
   const add = document.getElementById('todayAdd');
   add.addEventListener('keydown', e => {
@@ -14146,6 +14168,18 @@ async function loadTodayJournal() {
   box.innerHTML = entry
     ? `<div class="note-text md">${renderBodyHtml(entry.content)}</div>`
     : `<p class="o-meta">No entry yet today. Start one and it opens with the morning’s tide, sun and sea filled in.</p>`;
+}
+
+// Calendar, Lists and the whole Journal open from Today's tabs (9 Dec 2026);
+// Today stays lit in the bar and rail while they show.
+function openFromToday(id) {
+  if (id === 'calendar') { showSectionScreen('calendar'); return; }
+  if (!confirmLeavingEdit()) return;
+  const was = viewMode;
+  document.getElementById(id).click();
+  if (was === viewMode) app.classList.remove('detail-open');
+  showEmptyState();
+  syncNav();
 }
 
 function openAllTasks() {
@@ -14219,13 +14253,21 @@ async function addTodayTask(input) {
   const today = todayISO();
   const parsed = parseQuickAdd(text, today);
   if (!parsed.title) return;
-  const args = { title: parsed.title, status: 'next', source: 'today', due_date: parsed.due_date || today };
+  // The Today tick (9 Dec 2026): ticked, it is for today; unticked, the date
+  // beside it, or no date if that is cleared. A date typed in the words wins.
+  const tick = document.getElementById('todayAddToday'), dateIn = document.getElementById('todayAddDate');
+  const forToday = !tick || tick.checked;
+  const due = parsed.due_date || (forToday ? today : (dateIn && dateIn.value) || null);
+  const args = { title: parsed.title, status: 'next', source: 'today' };
+  if (due) args.due_date = due;
   if (parsed.project) args.project = parsed.project;
   input.disabled = true;
   try {
     const res = await callTool('create_task', args);
     if (!/id: [0-9a-f-]{36}/.test(res)) throw new Error(res);
     input.value = '';
+    if (due !== today) showToastStatus('Added' + (due ? ' for ' + dueLabel(due, today).text : ', with no date') + '. It is in All tasks.');
+    if (tick && !tick.checked) { tick.checked = true; dateIn.hidden = true; }
     await loadTodayTasks();
   } catch (err) {
     showToastStatus('Could not add that — ' + err.message);
