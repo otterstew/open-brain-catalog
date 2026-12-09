@@ -1741,17 +1741,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .shelf-state { color: var(--ink-3); font-size: 10px;  }
   /* Everything / Personal / Work & AI. A view of the whole drawer, so it sits
      above the filters rather than among them. */
-  .side-switch { display: flex; margin: 10px 0 2px; border: 1px solid transparent; border-radius: var(--r-sm); overflow: hidden; }
-  .side-switch[hidden] { display: none; }
-  .side-switch button {
-    flex: 1 1 0; min-width: 0; padding: 7px 4px; background: var(--paper); border: 0;
-    border-left: 1px solid var(--stone); color: var(--ink-2); cursor: pointer;
-    font-family: var(--mono); font-size: 10.5px; 
-  }
-  .side-switch button:first-child { border-left: 0; }
-  .side-switch button:hover { color: var(--ink); }
-  .side-switch button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-deep); }
-  .side-switch button:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: -2px; }
   /* Shown only when the shelf is open, so a bookkeeping note is never mistaken
      for something Stewart wrote. */
   .card-row.shelved .card-row-preview { color: var(--ink-2); }
@@ -3110,7 +3099,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     .drawer-title-row { display: flex; }
     .drawer-title { display: block !important; }
     .app { height: calc(100dvh - var(--tabbar-h, 72px)); }
-    html.work-mode .app { height: calc(100dvh - var(--tabbar-h, 72px) - 36px); }
     .ob-tabbar { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
     .ob-tabbar button { flex: 1; }
     html:has(.wv) .ob-tabbar, html.kb-open .ob-tabbar { display: none; }
@@ -3125,7 +3113,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   }
 
   /* ---------- 5 Nov 2026: a quieter front screen ----------
-     Search folds away behind a magnifier; the kind chips and the side switch
+     Search folds away behind a magnifier; the kind chips
      are off the screen; tags are one field that offers matches as you type;
      Statistics is a board with the graph large and the charts as tiles. */
   .search-row.is-folded { display: none; }
@@ -3236,21 +3224,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .mic-add.is-listening i { animation: mic-pulse 1.2s ease-in-out infinite; }
   @keyframes mic-pulse { 50% { opacity: .4; } }
   @media (prefers-reduced-motion: reduce) { .mic-add.is-listening i { animation: none; } }
-
-  /* ---------- work mode ---------- */
-  .work-ticker[hidden] { display: none; }
-  .work-ticker { height: 36px; box-sizing: border-box; align-items: center; justify-content: space-between; }
-  .work-ticker button { border: 0; background: transparent; color: inherit; font: inherit; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
-  html.work-mode .app { height: calc(100vh - 36px); }
-  @media (max-width: 760px) { .work-ticker { padding: 9px var(--s4); } .work-ticker__more { display: none; } .work-ticker > #workLeave { display: inline; } }
-  #workBtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .work-leave { position: fixed; inset: 0; z-index: 400; background: color-mix(in srgb, var(--ground) 92%, transparent); display: flex; align-items: flex-end; }
-  .work-leave[hidden] { display: none; }
-  .work-leave__inner { width: 100%; max-width: 520px; box-sizing: border-box; padding: var(--s7) var(--s6) var(--s8); }
-  .work-leave__inner h2 { font-family: var(--serif); font-weight: 500; font-size: 2rem; margin: 0 0 var(--s2); }
-  .work-leave__inner .o-field { width: 100%; margin-top: var(--s4); }
-  .work-leave__err { min-height: 1.2em; color: var(--fail-text); font-size: var(--t-sm); margin: var(--s2) 0; }
-  .work-leave__btns { display: flex; flex-wrap: wrap; gap: var(--s3); }
 
   /* ---------- card view (notes as a grid of soft-coloured cards) ---------- */
   .lh-views { display: inline-flex; flex-shrink: 0; margin-left: auto; background: var(--stone); border-radius: var(--r-sm); padding: 2px; gap: 2px; }
@@ -3445,10 +3418,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
        title strip and couldn't be seen or reached. It starts below it now. */
     .wv { top: var(--tb); }
     .wv .o-write__bar, .wv .o-write__zone { top: var(--tb); }
-    html.work-mode .app { height: calc(100vh - var(--tb) - 36px); }
     @media (max-width: 760px) {
       .app { height: calc(100dvh - var(--tb) - var(--tabbar-h, 72px)); }
-      html.work-mode .app { height: calc(100dvh - var(--tb) - var(--tabbar-h, 72px) - 36px); }
     }
   }
   /* ── Colour through the app (6 Nov 2026) ──
@@ -3846,23 +3817,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   </form>
 </div>
 
-<div class="work-ticker o-ticker" id="workTicker" hidden>
-  <span>Work mode<span class="work-ticker__more"> · work notes only</span></span>
-  <button type="button" id="workLeave">Leave work mode</button>
-</div>
-<div class="work-leave" id="workLeavePanel" hidden>
-  <form class="work-leave__inner" id="workLeaveForm" autocomplete="off">
-    <h2>Leave <em>work</em> mode</h2>
-    <p class="o-meta">Type the archive key to show personal notes again.</p>
-    <input class="o-field" id="workLeaveKey" type="password" autocomplete="off" aria-label="Archive key" />
-    <p class="work-leave__err" id="workLeaveErr" role="alert"></p>
-    <div class="work-leave__btns">
-      <button type="button" class="o-btn" id="workLeaveCancel">Stay in work mode</button>
-      <button type="submit" class="o-btn o-btn--primary">Show personal notes</button>
-    </div>
-  </form>
-</div>
-
 <div class="app" id="app">
 
   <!-- The functions down the left (Otter v2.1, Review 2). Every item stands in
@@ -3904,9 +3858,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
           </button>
           <input type="file" id="photoInput" hidden accept="image/*" capture="environment" />
           <input type="file" id="photoGalleryInput" hidden accept="image/*" />
-          <button class="refresh-btn" id="workBtn" type="button" title="Work mode: show only work notes, for screen-sharing" aria-label="Work mode" aria-pressed="false">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg>
-          </button>
           <button class="refresh-btn" id="themeBtn" type="button" title="Colours: follow this device" aria-label="Colours: follow this device">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
           </button>
@@ -3955,12 +3906,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
         <button class="task-btn" id="journalToday" type="button">Today’s entry</button>
         <button class="task-btn ghost" id="journalTemplateBtn" type="button"
                 title="The headings every new entry starts with">Template</button>
-      </div>
-
-      <div class="side-switch" id="sideSwitch" role="group" aria-label="Which side of the archive" hidden>
-        <button type="button" data-side="all" aria-pressed="true">Everything</button>
-        <button type="button" data-side="personal" aria-pressed="false">Personal</button>
-        <button type="button" data-side="work" aria-pressed="false">Work &amp; AI</button>
       </div>
 
       <div class="chip-group-label" id="chipRowLabel" hidden>Kind of note</div>
@@ -4497,8 +4442,7 @@ function parseJsonThoughts(text) {
   let raw;
   try { raw = JSON.parse(text); } catch (_) { raw = []; }
   if (!Array.isArray(raw)) raw = [];
-  const notes = raw.map(normalizeThought);
-  return workMode ? notes.filter(isWorkNote) : notes;
+  return raw.map(normalizeThought);
 }
 
 function findThought(id) {
@@ -4606,6 +4550,9 @@ let topicLetter = null;    // null means the "common" view
 // convenience, never a reason for the filter not to open.
 let topicHeadings = null;   // normalised tag -> { heading, suggested }
 let headingSides = new Map(); // heading -> 'personal' | 'work'
+// Since 9 Dec 2026 the sides only place tags on the Statistics map's two hubs
+// (Personal, Work & AI). Work mode and the side switch, which once filtered
+// the drawer by side, were taken out that day (retired 16 Nov and 5 Nov).
 // A heading can hang under another on the same side (2 Nov 2026): Traditions →
 // Practice → Mindfulness teacher training, AI → AI products, Work & career →
 // Work projects. Picking a heading picks everything beneath it.
@@ -4645,13 +4592,6 @@ function headingTagSets(counts) {
   });
   return new Map([...all.entries()].sort((a, b) => headingDepth(a[0]) - headingDepth(b[0])));
 }
-// The Everything / Personal / Work & AI switch was taken off the screen on
-// 5 Nov 2026 (Stewart: it only cluttered it). Work mode still narrows to the
-// work side; otherwise the drawer always shows everything, and a side saved on
-// this device from before is forgotten so nothing stays filtered out of sight.
-let activeSide = 'all';
-try { localStorage.removeItem('ob.side'); } catch (_) { /* storage blocked */ }
-
 // Tags that put a note on Personal only, from public.personal_rules (15 Oct
 // 2026): philosophy, consciousness, idealism, family, the house. They win over
 // headings, so "Theories of AI Consciousness" stays off Work & AI although it
@@ -4699,27 +4639,6 @@ function noteThoughts() {
   return allThoughts.filter(inNotesView);
 }
 
-// Work mode (4 Nov 2026, after Craft's spaces): for screen-sharing at work.
-// While it is on, only notes on the Work & AI side ever enter the page: the
-// filter sits in parseJsonThoughts, where every list and search arrives, so
-// nothing personal is in memory to show by accident. It fails closed: until
-// the tag headings have loaded, no note counts as work. The Journal and Tasks
-// are hidden. It stays on, per device, until the archive key is typed.
-// Work mode is retired (16 Nov 2026): Stewart no longer uses it. It is always
-// off, and a device that still had it switched on is switched off here. The
-// code that read it stays, inert, so nothing else has to change.
-const workMode = false;
-try { localStorage.removeItem('ob.workMode'); } catch (_) {}
-if (workMode) activeSide = 'work';
-function isWorkNote(t) {
-  return headingSides.size > 0 && noteSides(t).has('work');
-}
-
-function onActiveSide(t) {
-  if (activeSide === 'all' || !headingSides.size) return true;
-  return noteSides(t).has(activeSide);
-}
-
 // A note is out of the list when it carries a hidden tag, unless that tag is
 // the one he has picked.
 function hiddenByTags(t) {
@@ -4734,7 +4653,7 @@ function hiddenInForce() {
   const tags = [...hiddenTopics].filter(n => counts.has(n));
   // While searching, what counts is how many matches are hidden.
   const pool = searchMode ? ((displayed && displayed.baseResults) || []).filter(inNotesView) : noteThoughts();
-  const notes = tags.length ? pool.filter(t => onActiveSide(t) && hiddenByTags(t)).length : 0;
+  const notes = tags.length ? pool.filter(hiddenByTags).length : 0;
   return { tags, notes };
 }
 // The filters in words, hidden tags included, for the heads of the lists
@@ -4758,23 +4677,6 @@ function showAllTags() {
   applyFilters();
 }
 
-function renderSideSwitch() {
-  const box = document.getElementById('sideSwitch');
-  if (!box) return;
-  box.hidden = true;   // retired from view, 5 Nov 2026 (see activeSide)
-  box.querySelectorAll('button[data-side]').forEach(b =>
-    b.setAttribute('aria-pressed', b.dataset.side === activeSide ? 'true' : 'false'));
-}
-
-document.getElementById('sideSwitch').addEventListener('click', ev => {
-  const b = ev.target.closest('button[data-side]');
-  if (!b) return;
-  activeSide = b.dataset.side;
-  try { localStorage.setItem('ob.side', activeSide); } catch (_) { /* storage blocked */ }
-  renderSideSwitch();
-  applyFilters();
-});
-
 async function loadTopicHeadings() {
   try {
     const v = JSON.parse(await callTool('topic_vocabulary', { format: 'json' }));
@@ -4795,7 +4697,6 @@ async function loadTopicHeadings() {
     personalExact = new Set();
     personalContains = [];
   }
-  renderSideSwitch();
   applyFilters();
 }
 
@@ -4817,8 +4718,7 @@ function headingGroups(counts) {
       groups.set(p, { heading: p, placed: true, suggested: false, tags: [] });
     }
   });
-  const list = [...groups.values()].filter(g =>
-    activeSide === 'all' || !headingSides.has(g.heading) || headingSides.get(g.heading) === activeSide);
+  const list = [...groups.values()];
   list.forEach(g => {
     g.tags.sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label));
     g.depth = headingDepth(g.heading);
@@ -5233,7 +5133,7 @@ let tagCountsCache = null;   // one count per drawing of the rail or the Filter 
 function tagCountsAsPicked() {
   if (tagCountsCache) return tagCountsCache;
   const base = searchMode ? ((displayed && displayed.baseResults) || []) : allThoughts;
-  const pool = base.filter(t => inNotesView(t) && onActiveSide(t) && passesOtherFilters(t));
+  const pool = base.filter(t => inNotesView(t) && passesOtherFilters(t));
   const byTag = new Map();
   const notes = pool.map(t => {
     const norms = [...new Set((t.topics || []).map(x => x.trim().toLowerCase()).filter(Boolean))];
@@ -5252,7 +5152,7 @@ function tagCountsAsPicked() {
 function applyFilters() {
   try { renderRailTags(); } catch (_) { /* the rail tags must never stop the list */ }
   const base = searchMode ? displayed.baseResults : allThoughts;
-  let filtered = base.filter(t => inNotesView(t) && onActiveSide(t) && !hiddenByTags(t) && passesOtherFilters(t));
+  let filtered = base.filter(t => inNotesView(t) && !hiddenByTags(t) && passesOtherFilters(t));
   if (activeTopics.size > 0) {
     filtered = filtered.filter(t =>
       (t.topics || []).some(top => activeTopics.has(top.trim().toLowerCase()))
@@ -5351,7 +5251,6 @@ const RESULTS_SHOWN = 1000;
 // What the filters currently narrow to, in words, for the head of the list.
 function describeFilters() {
   const parts = [];
-  if (activeSide !== 'all' && headingSides.size) parts.push(activeSide === 'personal' ? 'Personal' : 'Work & AI');
   if (searchMode && lastSearchQuery) parts.push('“' + lastSearchQuery + '”');
   const tags = [...activeTopics];
   if (tags.length) {
@@ -5844,7 +5743,7 @@ function backToListLabel() {
 // in the list now, and the filter in words. null when nothing narrows the list.
 function askNoteFilter() {
   const hid = hiddenInForce();
-  if (!anyFilterInForce() && !hid.tags.length && !(activeSide !== 'all' && headingSides.size)) return null;
+  if (!anyFilterInForce() && !hid.tags.length) return null;
   const parts = [];
   const f = describeFilters();
   if (f) parts.push(f);
@@ -7965,14 +7864,9 @@ async function loadAll(opts) {
     // and went on quietly hiding two thirds of it once it passed 300: a filter
     // showed one Meditation note where fifteen existed. All 313 notes are about
     // 2 MB and a second to fetch (24 Sep 2026); revisit if that stops being true.
-    if (workMode && !headingSides.size) await loadTopicHeadings();
     const text = await callTool('list_thoughts',
       { limit: 1000, format: 'json', include_shelved: showShelved });
     allThoughts = parseJsonThoughts(text);
-    if (workMode && !headingSides.size) {
-      showStatus('Work mode could not load the tag headings, so it is showing no notes.', true, loadAll);
-      return;
-    }
     loadTopicHeadings();
     if (reset) {
       activeTypes = new Set();
@@ -10366,11 +10260,11 @@ try {
 } catch (_) { /* storage blocked */ }
 
 // Who and what each note names, and which notes link either way, over the
-// notes the drawer would show (so Personal / Work & AI carries through).
+// notes the drawer would show.
 // Stewart is in half the archive; as a name he would tie everything to
 // everything, as he would on the Map.
 function exploreIndex() {
-  const notes = noteThoughts().filter(onActiveSide);
+  const notes = noteThoughts();
   const byId = new Map(notes.map(t => [t.id, t]));
   const ents = new Map(), keysOf = new Map();
   const add = (kind, raw, t) => {
@@ -12852,7 +12746,6 @@ function renderTaskFilters() {
 }
 
 function setViewMode(mode) {
-  if (workMode) mode = 'notes';   // the Journal and Tasks are personal
   viewMode = mode;
   const notes = mode === 'notes';
   const journal = mode === 'journal';
@@ -12876,7 +12769,6 @@ function setViewMode(mode) {
   document.getElementById('chipRowLabel').style.display = notes ? '' : 'none';
   document.querySelector('.facet-bar').hidden = !notes;
   if (!notes) document.getElementById('facetPanel').hidden = true;
-  renderSideSwitch();
 
   // The note-only header buttons have nothing to act on in the other two.
   ['newBtn', 'statsBtn', 'importBtn'].forEach(id => {
@@ -13370,7 +13262,7 @@ function showMoreScreen() {
       <div class="o-stones">${items.map(([id, icon, label, sub]) => `
         <button type="button" class="o-stone" data-go="${id}">
           <i class="ph ${icon}" aria-hidden="true"></i>
-          <span class="o-stone__main"><span class="o-stone__title">${label}${id === 'workBtn' && workMode ? ' is on' : ''}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>
+          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>
         </button>`).join('')}
       </div>
     </div>`;
@@ -13426,7 +13318,7 @@ const INBOX_KIND = {
 };
 
 function setInboxCount() {
-  const n = workMode ? 0 : inboxItems.length;   // personal, so not shown in work mode
+  const n = inboxItems.length;
   const rail = document.getElementById('railInboxN');
   if (rail) rail.textContent = n ? String(n) : '';
   const tab = document.getElementById('tabInboxN');
@@ -13443,7 +13335,7 @@ async function loadInbox() {
 }
 
 function refreshInboxCount() {
-  if (!mcpAccessKey || workMode) return;
+  if (!mcpAccessKey) return;
   loadInbox().then(() => { if (main.querySelector('.inbox-screen')) renderInboxList(); }).catch(() => {});
 }
 
@@ -13522,8 +13414,7 @@ function showInboxScreen() {
   main.innerHTML = `
     <div class="inbox-screen">
       <h1 class="more-title"><em>Inbox</em></h1>
-      ${workMode ? personalHiddenHtml('The Inbox') : ''}
-      <div${workMode ? ' hidden' : ''}>
+      <div>
       <p class="o-lede inbox-lede">Put anything here. The Sorter suggests where each one belongs, and nothing is filed until you choose.</p>
       <div class="o-capture inbox-capture">
         <textarea id="inboxInput" rows="1" placeholder="${matchMedia('(max-width: 480px)').matches ? 'Add anything' : 'Type or speak anything'}" aria-label="Add to the inbox"></textarea>
@@ -13550,7 +13441,6 @@ function showInboxScreen() {
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('inbox');
-  if (workMode) return;
   renderInboxList();
   loadInbox().then(renderInboxList).catch(err => {
     const box = main.querySelector('.inbox-list');
@@ -13681,10 +13571,6 @@ async function settleInbox(card, filedAs, filedId) {
 // with the Morning plan.
 let todayTimer = null;
 
-function personalHiddenHtml(what) {
-  return `<p class="o-notice">${what} is personal, so it is hidden while work mode is on. Turn work mode off in More to see it.</p>`;
-}
-
 function showTodayScreen() {
   if (!confirmLeavingEdit()) return;
   selectedIndex = null;
@@ -13697,7 +13583,6 @@ function showTodayScreen() {
     <div class="today-screen">
       <div class="o-dateline">${escapeHtml(dateline)} · Jersey</div>
       <h1 class="more-title"><em>Today</em></h1>
-      ${workMode ? personalHiddenHtml('Today') : `
       <div class="today-sea" id="todaySea" aria-label="Sun and tides" hidden></div>
       <div class="o-tabs today-tabs" role="tablist" aria-label="Today">
         <button type="button" class="o-tab" role="tab" aria-selected="true" data-today-tab="tasks">To do</button>
@@ -13720,12 +13605,11 @@ function showTodayScreen() {
           <div class="o-day" id="todayDay"></div>
           <p class="o-meta today-cal-note" aria-live="polite">Reading the calendar…</p>
         </section>
-      </div>`}
+      </div>
     </div>`;
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('today');
-  if (workMode) return;
 
   main.querySelectorAll('[data-today-tab]').forEach(b => b.addEventListener('click', () => {
     main.querySelectorAll('[data-today-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
@@ -14090,7 +13974,7 @@ async function showMeetingPrep(e) {
 
 // ---------- Calendar, Meetings, Stays and Money in the menu (5 Nov 2026) ----------
 // From the joined-up-app plan. Stays works here; Money links to its own app;
-// the others say what is coming and link to what does the job today. Personal, so hidden in work mode.
+// the others say what is coming and link to what does the job today.
 const SECTION_SCREENS = {
   calendar: {
     title: 'Calendar', icon: 'ph-calendar-blank',
@@ -14120,8 +14004,8 @@ const SECTION_SCREENS = {
 function showSectionScreen(kind) {
   const def = SECTION_SCREENS[kind];
   if (def) recordScreen(kind);
-  if (kind === 'calendar' && !workMode) { showCalendarScreen(); return; }
-  if (kind === 'meetings') { showMeetingsScreen(); return; }   // work meetings too, so not hidden in work mode
+  if (kind === 'calendar') { showCalendarScreen(); return; }
+  if (kind === 'meetings') { showMeetingsScreen(); return; }
   if (!def || !confirmLeavingEdit()) return;
   selectedIndex = null;
   editingId = null;
@@ -14129,20 +14013,19 @@ function showSectionScreen(kind) {
   main.innerHTML = `
     <div class="more-screen section-screen" data-section="${kind}">
       <h1 class="more-title"><em>${escapeHtml(def.title)}</em></h1>
-      ${workMode ? personalHiddenHtml(def.title) : `
       <p class="section-lead">${escapeHtml(def.lead)}</p>
       ${kind === 'stays' ? `<div class="section-stays" id="sectionStays">
         <div class="today-sub">Your actions</div><div id="stayActions"><p class="o-meta">Reading your tasks and the French rentals mail…</p></div>
         <div class="today-sub">Guest messages</div><div id="stayMessages"><p class="o-meta">Reading the stays…</p></div></div>` : ''}
       ${def.links.length ? `<div class="section-links">${def.links.map(([href, label]) => /^https?:/.test(href)
         ? `<a class="o-btn o-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener">${escapeHtml(label)} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>`
-        : `<button type="button" class="o-btn o-btn--sm" data-section-go="${escapeAttr(href)}">${escapeHtml(label)}</button>`).join('')}</div>` : ''}`}
+        : `<button type="button" class="o-btn o-btn--sm" data-section-go="${escapeAttr(href)}">${escapeHtml(label)}</button>`).join('')}</div>` : ''}
     </div>`;
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav(kind);
   main.querySelectorAll('[data-section-go="today"]').forEach(b => b.addEventListener('click', showTodayScreen));
-  if (kind === 'stays' && !workMode) loadStaysScreen();
+  if (kind === 'stays') loadStaysScreen();
 }
 
 async function loadStaysScreen() {
@@ -14250,8 +14133,6 @@ function renderStayActions(box, tasks, mail, problems) {
 // that note and only adds the new actions. Nothing is filed until Stewart taps.
 // Recording and transcripts are not here yet: work meetings are undecided,
 // and transcription needs a provider and a key decided first (see the plan).
-// In work mode only work-calendar meetings show, and the prep list already
-// arrives filtered to work notes (parseJsonThoughts).
 const MEET_STORE = 'ob.meetings.v1';
 const MEET_TOPIC = 'Meeting notes';
 const MEET_STOP = new Set(['the', 'and', 'for', 'with', 'meeting', 'call', 'catch', 'weekly', 'sync', 'prep', 'chat', 'from', 'about']);
@@ -14343,7 +14224,7 @@ async function loadMeetings() {
   ]);
   (cal.problems || []).forEach(p => problems.push(p));
   const meetings = (cal.events || [])
-    .filter(e => !e.all_day && (!workMode || e.calendar === 'work'))
+    .filter(e => !e.all_day)
     .map(e => {
       const date = new Date(e.start).toLocaleDateString('en-CA');
       const time = hhmm(e.start);
@@ -14361,7 +14242,7 @@ async function loadMeetings() {
   // their notes are still on this device.
   const have = new Set(meetings.map(m => m.key));
   Object.entries(meetDrafts()).forEach(([key, d]) => {
-    if (have.has(key) || (workMode && d.calendar !== 'work' && !d.work)) return;
+    if (have.has(key)) return;
     meetings.push({ key, title: d.title || 'Meeting', date: d.date || today, time: d.time || '', until: d.until || '', where: '', calendar: d.calendar || null, prep: null, adhoc: !!d.adhoc });
   });
   meetings.sort((a, b) => (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99')));
@@ -14462,7 +14343,7 @@ function drawMeetingList(screen) {
       </div>
     </form>
     ${meetData.problems.length ? `<p class="o-meta meet-problems">${meetData.problems.map(escapeHtml).join(' · ')}</p>` : ''}
-    ${coming.length ? group(coming) : `<p class="o-meta">No meetings in the calendar for the coming week${workMode ? ' (work mode shows the work calendar only)' : ''}. Prep written in One Side shows here on its day.</p>`}
+    ${coming.length ? group(coming) : `<p class="o-meta">No meetings in the calendar for the coming week. Prep written in One Side shows here on its day.</p>`}
     ${past.length ? `<details class="meet-past"><summary class="more">Earlier this week <span class="o-meta">${past.length}</span></summary>${group(past)}</details>` : ''}
     <div class="section-links">
       <a class="o-btn o-btn--sm" href="https://oneside.thewishingstream.com/" target="_blank" rel="noopener">Write prep in One Side <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
@@ -14479,7 +14360,7 @@ function drawMeetingList(screen) {
     const time = form.querySelector('#meetNewTime').value || '';
     if (!title) return;
     const key = meetKey(date, time, title);
-    if (!meetPutDraft(key, Object.assign(meetDraft(key) || { notes: '', actions: [] }, { title, date, time, adhoc: true, work: workMode }))) {
+    if (!meetPutDraft(key, Object.assign(meetDraft(key) || { notes: '', actions: [] }, { title, date, time, adhoc: true }))) {
       form.querySelector('.note-make-status').textContent = 'This browser will not save notes, so they would be lost.';
       return;
     }
@@ -15420,7 +15301,6 @@ async function showPlanScreen() {
     <div class="plan-screen">
       <div class="o-dateline">${escapeHtml(dateline)} · Jersey</div>
       <h1 class="more-title">Morning <em>plan</em></h1>
-      ${workMode ? personalHiddenHtml('The Morning plan') : `
       <p class="o-lede plan-lede">Choose what to do today. The plan fits it around your calendar, and nothing is saved until you say so.</p>
       <section class="plan-hours" aria-label="Hours to plan in">
         <h2 class="plan-h">Hours</h2>
@@ -15431,12 +15311,11 @@ async function showPlanScreen() {
         <h2 class="plan-h">Choose</h2>
         <ul class="plan-tasks"><li class="o-meta">Looking at what needs doing…</li></ul>
       </section>
-      <section class="plan-result" aria-label="The suggested plan" aria-live="polite"></section>`}
+      <section class="plan-result" aria-label="The suggested plan" aria-live="polite"></section>
     </div>`;
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('plan');
-  if (workMode) return;
 
   const today = todayISO();
   planState = { date: today, windows: defaultPlanHours(now), busy: [], tasks: [], chosen: new Map(), saved: [], showAll: false };
@@ -15619,8 +15498,6 @@ function syncNav(override) {
     else b.removeAttribute('aria-current');
   });
   syncNotesLayout();
-  const pressed = document.getElementById('workBtn').getAttribute('aria-pressed') === 'true';
-  document.querySelectorAll('#rail [data-mirror="workBtn"]').forEach(b => b.classList.toggle('is-on', pressed));
 }
 
 document.querySelectorAll('#rail [data-go], #tabbar [data-go]').forEach(b => b.addEventListener('click', () => {
@@ -15720,41 +15597,6 @@ syncNav();
   const copyTheme = () => { if (railTheme) railTheme.title = theme.title; };  // the rail's Colours item moved to More (7 Dec 2026)
   new MutationObserver(copyTheme).observe(theme, { attributes: true, attributeFilter: ['title'] });
   copyTheme();
-})();
-
-// ---------- work mode switches ----------
-(() => {
-  const btn = document.getElementById('workBtn');
-  const ticker = document.getElementById('workTicker');
-  const panel = document.getElementById('workLeavePanel');
-  const keyIn = document.getElementById('workLeaveKey');
-  const err = document.getElementById('workLeaveErr');
-  const setMode = on => {
-    try { localStorage.setItem('ob.workMode', on ? '1' : '0'); } catch (_) {}
-    // A fresh page, so nothing from the other mode stays in memory or history.
-    location.replace(location.pathname);
-  };
-  btn.setAttribute('aria-pressed', String(workMode));
-  syncNav();
-  if (workMode) {
-    document.documentElement.classList.add('work-mode');
-    ticker.hidden = false;
-    ['modeJournal', 'modeTasks'].forEach(id => {
-      document.getElementById(id).style.display = 'none';
-      document.querySelectorAll('[data-go="' + id + '"]').forEach(b => { b.style.display = 'none'; });
-    });
-    btn.title = 'Work mode is on';
-  }
-  const openLeave = () => { panel.hidden = false; keyIn.value = ''; err.textContent = ''; keyIn.focus(); };
-  btn.addEventListener('click', () => { if (workMode) openLeave(); else setMode(true); });
-  document.getElementById('workLeave').addEventListener('click', openLeave);
-  document.getElementById('workLeaveCancel').addEventListener('click', () => { panel.hidden = true; });
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') panel.hidden = true; });
-  document.getElementById('workLeaveForm').addEventListener('submit', e => {
-    e.preventDefault();
-    if (keyIn.value.trim() && keyIn.value.trim() === (mcpAccessKey || '').trim()) setMode(false);
-    else { err.textContent = 'That is not the archive key.'; keyIn.select(); }
-  });
 })();
 
 if (mcpAccessKey) loadAll({ reset: true }).then(openFromLink);
