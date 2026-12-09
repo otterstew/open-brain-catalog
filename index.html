@@ -2855,6 +2855,12 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
   .today-add { background: var(--paper); margin-bottom: var(--s3); }
   .today-add input { min-height: 36px; }
+  .today-add input#todayAdd { flex: 1; min-width: 0; }
+  .today-add__today { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); white-space: nowrap; cursor: pointer; padding-right: var(--s2); }
+  .today-add__today input { min-height: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+  .today-add__date { background: var(--paper); border: 1px solid var(--stone); border-radius: var(--r-sm); color: var(--ink); padding: 4px 6px; font: inherit; font-size: var(--t-sm); min-height: 32px; }
+  .today-journal__acts { display: inline-flex; align-items: center; gap: var(--s3); }
+  .today-tabs { overflow-x: auto; scrollbar-width: none; }
   .today-tasks .o-tasks { margin-bottom: var(--s3); }
   .today-tasks .o-task.is-done { opacity: .6; transition: opacity .6s; }
   .today-empty { padding: var(--s3) 0; list-style: none; }
@@ -3909,8 +3915,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
          Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
          device's settings all moved to the More screen. -->
     <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
-    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks calendar meetings" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
-    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, your other apps and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
+    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks lists journal" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
+    <button type="button" class="o-rail__item" data-go="calendar" data-view="calendar" data-also="meetings" title="Calendar: the week or month, and meetings"><i class="ph ph-calendar-blank"></i><span class="ob-rail__label">Calendar</span></button>
+    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="stays money" title="Your other apps, statistics and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
     <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask</span><kbd class="ob-kbd">⌘J</kbd></button>
     <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
     <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
@@ -4080,11 +4087,13 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <!-- 7 Dec 2026 (Night tide v1.0): four places — Notes, Today, Search, More —
        and one new-note button in thumb reach. -->
   <button type="button" data-go="modeNotes" data-view="notes"><i class="ph ph-notebook"></i>Notes</button>
-  <button type="button" data-go="today" data-view="today" data-also="plan tasks calendar meetings"><i class="ph ph-sun"></i>Today</button>
+  <button type="button" data-go="today" data-view="today" data-also="plan tasks lists journal"><i class="ph ph-sun"></i>Today</button>
+  <!-- 9 Dec 2026: Calendar in the bar, out of More (Stewart). -->
+  <button type="button" data-go="calendar" data-view="calendar" data-also="meetings"><i class="ph ph-calendar-blank"></i>Calendar</button>
   <!-- 9 Dec 2026: Journal left the bar again; it is a tab in Today (and in More). -->
   <!-- 8 Dec 2026: Claude moved here from a floating button over the page. -->
   <button type="button" data-ask-open aria-label="Ask"><i class="ph ph-chat-circle-dots"></i>Ask</button>
-  <button type="button" data-go="more" data-view="more" data-also="journal lists stays money"><i class="ph ph-dots-three-circle"></i>More</button>
+  <button type="button" data-go="more" data-view="more" data-also="stays money"><i class="ph ph-dots-three-circle"></i>More</button>
 </nav>
 
 <script>
@@ -13670,12 +13679,9 @@ function openFromLink() {
 // and Health joined it); and Settings, a screen of its own for the things a
 // device needs now and then (colours, refresh, lock).
 const MORE_ITEMS = [
-  // 7 Dec 2026 (Night tide): the rail and bar keep to Notes, Today, Search
-  // and More, so Journal, Tasks and Calendar join the rest here.
-  ['modeJournal', 'ph-book-open-text', 'Journal', 'A page a day'],
-  ['modeTasks', 'ph-check-square', 'Tasks', 'Everything to do, not only today'],
-  ['calendar', 'ph-calendar-blank', 'Calendar', 'The month, and meetings'],
-  ['modeLists', 'ph-list-bullets', 'Lists', 'Shopping, packing, things to watch'],
+  // 9 Dec 2026 (Stewart): Today is the hub. Tasks, Lists and Journal moved
+  // into its tabs and Calendar has its own place in the bar and rail, so
+  // More keeps the apps, Statistics and Settings.
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
 ];
 // Each app keeps its own key on each device; these links carry none.
@@ -14083,13 +14089,16 @@ function showTodayScreen() {
         <button type="button" class="o-tab" role="tab" aria-selected="true" data-today-tab="tasks">To do</button>
         <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="hours">Schedule</button>
         <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="journal">Journal</button>
+        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-go="modeLists">Lists</button>
       </div>
       <div class="today-grid" data-show="tasks">
         <section class="today-tasks" aria-label="To do today">
           <h2 class="today-h">To do</h2>
           <div class="today-stays" id="todayStays" hidden></div>
           <div class="o-capture today-add">
-            <input id="todayAdd" type="text" placeholder="Add a task for today" aria-label="Add a task for today" enterkeyhint="done">
+            <input id="todayAdd" type="text" placeholder="Add a task" aria-label="Add a task" enterkeyhint="done">
+            <label class="today-add__today" title="Untick to give it another day"><input type="checkbox" id="todayAddToday" checked> Today</label>
+            <input type="date" id="todayAddDate" class="today-add__date" aria-label="Due date" hidden>
           </div>
           <ul class="o-tasks" id="todayTasks"><li class="o-meta">Looking at what needs doing…</li></ul>
           <button type="button" class="o-btn o-btn--quiet o-btn--sm today-all">All tasks</button>
@@ -14103,7 +14112,8 @@ function showTodayScreen() {
         </section>
         <section class="today-journal" aria-label="Today's journal">
           <div class="today-journal__head"><h2 class="today-h today-h--journal">Journal</h2>
-            <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></div>
+            <span class="today-journal__acts"><button type="button" class="o-btn o-btn--quiet o-btn--sm today-journal__all">All days</button>
+            <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></span></div>
           <div class="today-journal__body" id="todayJournal"><p class="o-meta">Reading today’s entry…</p></div>
         </section>
       </div>
@@ -14119,6 +14129,13 @@ function showTodayScreen() {
     if (b.dataset.todayTab === 'journal') loadTodayJournal();
   }));
   main.querySelector('.today-journal__write').addEventListener('click', openTodaysJournal);
+  main.querySelector('.today-journal__all').addEventListener('click', () => openFromToday('modeJournal'));
+  main.querySelectorAll('[data-today-go]').forEach(b => b.addEventListener('click', () => openFromToday(b.dataset.todayGo)));
+  const tick = document.getElementById('todayAddToday'), dateIn = document.getElementById('todayAddDate');
+  tick.addEventListener('change', () => {
+    dateIn.hidden = tick.checked;
+    if (!tick.checked) { if (!dateIn.value) dateIn.value = isoAdd(todayISO(), 1); dateIn.focus(); }
+  });
   main.querySelector('.today-all').addEventListener('click', openAllTasks);
   const add = document.getElementById('todayAdd');
   add.addEventListener('keydown', e => {
@@ -14151,6 +14168,18 @@ async function loadTodayJournal() {
   box.innerHTML = entry
     ? `<div class="note-text md">${renderBodyHtml(entry.content)}</div>`
     : `<p class="o-meta">No entry yet today. Start one and it opens with the morning’s tide, sun and sea filled in.</p>`;
+}
+
+// Calendar, Lists and the whole Journal open from Today's tabs (9 Dec 2026);
+// Today stays lit in the bar and rail while they show.
+function openFromToday(id) {
+  if (id === 'calendar') { showSectionScreen('calendar'); return; }
+  if (!confirmLeavingEdit()) return;
+  const was = viewMode;
+  document.getElementById(id).click();
+  if (was === viewMode) app.classList.remove('detail-open');
+  showEmptyState();
+  syncNav();
 }
 
 function openAllTasks() {
@@ -14224,13 +14253,21 @@ async function addTodayTask(input) {
   const today = todayISO();
   const parsed = parseQuickAdd(text, today);
   if (!parsed.title) return;
-  const args = { title: parsed.title, status: 'next', source: 'today', due_date: parsed.due_date || today };
+  // The Today tick (9 Dec 2026): ticked, it is for today; unticked, the date
+  // beside it, or no date if that is cleared. A date typed in the words wins.
+  const tick = document.getElementById('todayAddToday'), dateIn = document.getElementById('todayAddDate');
+  const forToday = !tick || tick.checked;
+  const due = parsed.due_date || (forToday ? today : (dateIn && dateIn.value) || null);
+  const args = { title: parsed.title, status: 'next', source: 'today' };
+  if (due) args.due_date = due;
   if (parsed.project) args.project = parsed.project;
   input.disabled = true;
   try {
     const res = await callTool('create_task', args);
     if (!/id: [0-9a-f-]{36}/.test(res)) throw new Error(res);
     input.value = '';
+    if (due !== today) showToastStatus('Added' + (due ? ' for ' + dueLabel(due, today).text : ', with no date') + '. It is in All tasks.');
+    if (tick && !tick.checked) { tick.checked = true; dateIn.hidden = true; }
     await loadTodayTasks();
   } catch (err) {
     showToastStatus('Could not add that — ' + err.message);
