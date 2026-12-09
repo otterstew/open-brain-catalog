@@ -3791,6 +3791,36 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .stats-board > .board-main { background: var(--paper); }
 .stats-tiles div:nth-child(n) { background: var(--paper); }
 #statsBtn, [data-view="notes"], [data-go="statsBtn"], [data-go="newBtn"] { --sec: var(--accent); }
+
+/* ---- The Filter panel in Night tide (9 Dec 2026, Stewart: "doesn't feel in
+   keeping with the rest of the app"). Filter opens the panel straight away,
+   so the old Tags dropdown button goes; the panel is a quiet card like the
+   Tags column; the toolbar is a segmented control plus teal words; tags read
+   as #tags in gold, as on the cards, with the count muted beside them. */
+@media (min-width: 761px) { #facetBar { display: none !important; } }
+#facetPanel { background: var(--side); border-radius: var(--r-lg); padding: var(--s4) var(--s4) var(--s3); margin: var(--s2) 0 var(--s4); border: 0; box-shadow: none; }
+#facetPanel .alpha-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); padding: 0 0 var(--s3); margin: 0 0 var(--s3); border-bottom: 1px solid var(--stone); }
+#facetPanel .alpha-btn { font-family: var(--sans); font-size: var(--t-sm); font-weight: 500; color: var(--accent-deep); background: none; border: 0; border-radius: var(--r-sm); padding: 4px 6px; min-height: 28px; cursor: pointer; }
+#facetPanel .alpha-btn:hover { color: var(--ink); }
+#facetPanel .alpha-btn.on { background: var(--accent); color: var(--on-ink); }
+#facetPanel .alpha-btn:not(.alpha-hide) { color: var(--ink-2); font-weight: 600; min-width: 24px; }
+#facetPanel .alpha-btn:not(.alpha-hide).on { color: var(--on-ink); }
+#facetPanel .alpha-hide:first-of-type { margin-left: auto; }
+#facetPanel .heading-group { margin: 0 0 var(--s3); }
+#facetPanel .heading-btn { font-family: var(--sans); font-size: var(--t-sm); font-weight: 600; color: var(--ink); background: none; border: 0; padding: 2px 0; margin-bottom: var(--s1); cursor: pointer; display: inline-flex; align-items: baseline; gap: var(--s2); }
+#facetPanel .heading-btn.on { color: var(--accent-deep); }
+#facetPanel .heading-n { font-family: var(--sans); font-weight: 400; font-size: var(--t-xs); color: var(--ink-3); }
+#facetPanel .chip-row { gap: 6px; }
+#facetPanel .chip { font-family: var(--sans); font-size: var(--t-sm); background: transparent; border: 1px solid var(--stone); border-radius: 999px; padding: 3px 10px; min-height: 28px; color: var(--ink); gap: 6px; }
+#facetPanel .chip .dot { display: none; }
+#facetPanel .chip .chip-count { color: var(--ink-3); font-size: var(--t-xs); margin-left: 0; }
+#facetPanel .chip .chip-hash { color: var(--gold); }
+#facetPanel .chip:hover { border-color: var(--ink-3); }
+#facetPanel .chip.active { background: var(--accent) !important; border-color: var(--accent); color: var(--on-ink); }
+#facetPanel .chip.active .chip-count, #facetPanel .chip.active .chip-hash { color: var(--on-ink); }
+#facetPanel .chip.chip-hidden { opacity: .55; text-decoration: none; }
+#facetPanel .chip.chip-hidden * { text-decoration: none; }
+#facetPanel .facet-narrowed { font-size: var(--t-sm); color: var(--ink-2); margin: 0 0 var(--s3); }
 </style>
 </head>
 <body>
@@ -5007,9 +5037,11 @@ function facetChip(norm, label, count, activeSet, colour) {
   const off = isTag && hiddenTopics.has(norm);
   if (off) chip.classList.add('chip-hidden');
   if (isTag && topicHideMode) chip.classList.add('chip-hiding');
+  // Tags show as #tag, the hash in gold as on the cards (9 Dec 2026).
+  const text = /^# /.test(label) ? '<span class="chip-hash">#</span>' + escapeHtml(label.slice(2)) : escapeHtml(label);
   chip.innerHTML = '<span class="dot" style="background:' + colour + '"></span>'
-    + escapeHtml(label)
-    + (count !== 1 ? '<span class="chip-count">(' + count + ')</span>' : '')
+    + text
+    + (count !== 1 ? '<span class="chip-count">' + count + '</span>' : '')
     + (off ? ' <i class="ph ph-eye-slash" aria-label="hidden"></i>' : '');
   if (isTag && topicHideMode) chip.title = off ? 'Show these notes in the list again' : 'Hide these notes from the list';
   chip.addEventListener('click', () => {
