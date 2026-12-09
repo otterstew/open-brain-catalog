@@ -1657,7 +1657,13 @@ function buildServer(): McpServer {
             exact: rules.filter((r) => r.match === "exact").map((r) => r.pattern),
             contains: rules.filter((r) => r.match === "contains").map((r) => r.pattern),
           };
-          return { content: [{ type: "text" as const, text: JSON.stringify({ ...vocab, headings, sides, parents, personal }) }] };
+          // Hidden tags (9 Dec 2026): one list for every device. Absent when
+          // the table cannot be read, so the catalog keeps its own copy.
+          const { data: hidRows, error: hidErr } = await supabase
+            .from("hidden_tags")
+            .select("topic");
+          const hidden = hidErr ? undefined : ((hidRows || []) as { topic: string }[]).map((r) => r.topic);
+          return { content: [{ type: "text" as const, text: JSON.stringify({ ...vocab, headings, sides, parents, personal, ...(hidden ? { hidden } : {}) }) }] };
         }
         const lines = [
           `Preferred topics (${vocab.preferred.length}), in the order the extractor is shown them:`,
@@ -3018,6 +3024,41 @@ function buildServer(): McpServer {
       return tagPlaceText(`Moved “${head.topic}” to ${head.parent_topic ? `under “${head.parent_topic}” in ` : ""}“${head.heading}”` + (plan.write.length > 1 ? ` (with ${plan.write.length - 1} sub-tag${plan.write.length === 2 ? "" : "s"})` : "") + ".");
     },
   );
+  // Hidden tags (9 Dec 2026): hide or show tags' notes in the catalog's list,
+  // the same on every device. Display only.
+  server.registerTool(
+    "set_hidden_tags",
+    {
+      title: "Hide or Show Tags",
+      description: "Hide tags' notes from the catalog's note list, or show them again. The list is shared by every device. Display only: search, Ask and every other tool still see those notes.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        hide: z.array(z.string()).optional().describe("Tags to hide"),
+        show: z.array(z.string()).optional().describe("Tags to show again"),
+        show_all: z.boolean().optional().describe("Show every hidden tag again"),
+      },
+    },
+    async ({ hide, show, show_all }) => {
+      const norm = (xs?: string[]) => [...new Set((xs || []).map((x) => String(x).trim().toLowerCase()).filter((x) => x && x.length <= 120))];
+      const h = norm(hide), sh = norm(show);
+      if (show_all) {
+        const { error } = await supabase.from("hidden_tags").delete().neq("topic", "");
+        if (error) return { ...tagPlaceText("Could not show the tags: " + error.message), isError: true };
+      } else if (sh.length) {
+        const { error } = await supabase.from("hidden_tags").delete().in("topic", sh);
+        if (error) return { ...tagPlaceText("Could not show the tags: " + error.message), isError: true };
+      }
+      if (h.length) {
+        const { error } = await supabase.from("hidden_tags").upsert(h.map((topic) => ({ topic })), { onConflict: "topic", ignoreDuplicates: true });
+        if (error) return { ...tagPlaceText("Could not hide the tags: " + error.message), isError: true };
+      }
+      const { data, error } = await supabase.from("hidden_tags").select("topic").order("topic");
+      if (error) return { ...tagPlaceText("Saved, but could not read the list back: " + error.message), isError: true };
+      const list = ((data || []) as { topic: string }[]).map((r) => r.topic);
+      return tagPlaceText(list.length ? `Hidden (${list.length}): ${list.join(", ")}` : "No tags are hidden.");
+    },
+  );
+
   server.registerTool(
     "change_heading",
     {
