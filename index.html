@@ -13314,7 +13314,11 @@ function renderListRows() {
   listScroll.querySelectorAll('[data-list]').forEach(b => b.addEventListener('click', () => { drawList(b.dataset.list); }));
 }
 
+// 9 Dec 2026 (Stewart: "there's an extra page"): on the Mac the third column
+// is never empty. With no list open it holds the new-list form; a list picked
+// on the left replaces it. The phone keeps its one column of lists.
 function showListsEmpty() {
+  if (!isPhone()) { showListForm(null, true); return; }
   main.innerHTML = `<div class="empty-state"><div class="glyph">§</div><p>${allLists.length ? 'Pick a list to open it, or make a new one.' : 'Make your first list with New list.'}</p></div>`;
 }
 
@@ -13327,7 +13331,7 @@ function bindListBack() {
 }
 
 // The form for a new list, or for renaming one and changing its kind.
-function showListForm(editId) {
+function showListForm(editId, resting) {
   const l = editId && allLists.find(x => x.id === editId);
   let kind = l ? l.kind : 'checklist';
   main.innerHTML = `<div class="lst-screen">
@@ -13343,12 +13347,12 @@ function showListForm(editId) {
       </div>
       <div class="lst-tools">
         <button type="submit" class="o-btn o-btn--primary">${l ? 'Save list' : 'Make list'}</button>
-        <button type="button" class="o-btn o-btn--quiet lst-cancel">Cancel</button>
+        ${resting ? '' : '<button type="button" class="o-btn o-btn--quiet lst-cancel">Cancel</button>'}
       </div>
       <p class="o-meta lst-status" role="status"></p>
     </form></div>`;
   main.scrollTop = 0;
-  app.classList.add('detail-open');
+  if (!resting) app.classList.add('detail-open');
   bindListBack();
   const form = main.querySelector('.lst-form');
   const status = form.querySelector('.lst-status');
@@ -13356,7 +13360,7 @@ function showListForm(editId) {
     kind = b.dataset.kind;
     form.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
-  form.querySelector('.lst-cancel').addEventListener('click', () => { if (l) drawList(l.id); else { app.classList.remove('detail-open'); showListsEmpty(); } });
+  form.querySelector('.lst-cancel')?.addEventListener('click', () => { if (l) drawList(l.id); else { app.classList.remove('detail-open'); showListsEmpty(); } });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const name = form.querySelector('#lstName').value.trim();
@@ -13373,7 +13377,7 @@ function showListForm(editId) {
       form.querySelectorAll('button').forEach(b => { b.disabled = false; });
     }
   });
-  setTimeout(() => form.querySelector('#lstName').focus(), 0);
+  if (!resting) setTimeout(() => form.querySelector('#lstName').focus(), 0);
 }
 
 // A photo on a list (17 Nov 2026) rides in the item's words as
