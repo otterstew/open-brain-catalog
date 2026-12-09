@@ -121,6 +121,24 @@ British English, sentence case everywhere, plain verbs. Buttons name the verb an
 - [ ] Every colour and size from a token.
 - [ ] No sideways scroll on the phone; tap targets 44px.
 
+
+## The family thread (shared by every app, agreed 9 Dec 2026)
+
+Each of Stewart's apps has its own colours, faces and one big idea; these rules are the same in all of them, so moving between apps feels familiar:
+
+1. One face for words and tabular figures for numbers; one accent for the one primary action, the current place and focus; ok, warn and fail as the only other colours.
+2. Flat panels on a tinted ground: no borders round cards, no shadows on panels, hairlines only between rows. Light and dark both designed, every text pair 4.5:1.
+3. Phone first: 16px gutter, 44px taps, no sideways scroll; bottom tabs (four or five), the add button bottom-right above them, one primary action per view.
+4. Token names are the same everywhere, values are each app's own: `--bg`, `--surface`, `--surface-2`, `--ink`, `--ink-2`, `--ink-3`, `--accent`, `--on-accent`, `--ok`, `--warn`, `--fail`, `--font-words`, `--font-figures`, `--font-display`. Apps written before this keep their names until they are next restyled.
+5. Phosphor icon shapes in every app, at the app's own weight (inline SVG where the app must work offline).
+6. Dates: `7 Dec` in lists, `7 Dec 2026` in full, day first; stored `YYYY-MM-DD`.
+7. A small "Notes" mark top-left in every app other than Open Brain, going back to openbrain.thewishingstream.com.
+8. Home-screen icons on one grid: a rounded square in the app's ground colour with one glyph in its accent.
+9. Words: British English, sentence case, plain verbs, no exclamation marks; empty states say what will appear and how.
+10. Never: cream with terracotta, the generic Claude faces, pills, spaced capitals, coloured stripes down a card, or another app's accent.
+
+Hues in use, so no two apps share one: Notes teal (with gold tags), AI Desk cyan, Money bottle green, Health rose, Trips marine blue. Planned: Drive mode amber, the study apps violet, the Wishing Stream owner page from the public site's palette.
+
 ## Decisions
 
 - 7 Dec 2026: Stewart chose a new language for Open Brain over refining Otter. Pain points: too many screens and options, notes hard to find, colours dull, the phone clumsy.
@@ -133,3 +151,4 @@ British English, sentence case everywhere, plain verbs. Buttons name the verb an
 
 - v1.0 — 7 Dec 2026 — created from review 1, direction B.
 - v1.1 — 7 Dec 2026 — added the Ask Claude panel (AskPanel).
+- v1.1.1 — 9 Dec 2026 — added the shared family thread (agreed for every app). The design system artifact needs the same section.
