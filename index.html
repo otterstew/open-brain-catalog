@@ -2851,7 +2851,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-journal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
   .today-journal__head .today-h { display: block !important; margin: 0; }
   .today-journal__body .note-text { font-family: var(--read); font-size: 17px; line-height: 28px; max-width: 68ch; }
-  .today-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s7); align-items: start; }
+  /* 9 Dec 2026 (Stewart): one tab, one thing, on a computer too; To do and
+     Schedule no longer sit side by side under each other's tab. */
+  .today-grid { display: block; max-width: 760px; }
+  .today-grid[data-show="tasks"] .today-hours, .today-grid[data-show="hours"] .today-tasks { display: none; }
+  .today-screen .today-tasks > .today-h, .today-screen .today-hours > .today-h { display: none; }
   .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
   .today-add { background: var(--paper); margin-bottom: var(--s3); }
   .today-add input { min-height: 36px; }
@@ -6208,10 +6212,20 @@ const pageBack = document.createElement('button');
 pageBack.type = 'button';
 pageBack.className = 'o-btn o-btn--quiet o-btn--sm page-back';
 pageBack.innerHTML = '<i class="ph ph-caret-left" aria-hidden="true"></i> Back';
-pageBack.addEventListener('click', () => history.back());
+pageBack.addEventListener('click', () => {
+  // A note opened from Today goes back to Today, edited or not (9 Dec 2026).
+  if (noteReturn && (editingId === noteReturn.id || selectedIndex === noteReturn.id)) {
+    const r = noteReturn;
+    if (!confirmLeavingEdit()) return;
+    noteReturn = null; editingId = null;
+    r.go();
+    return;
+  }
+  history.back();
+});
 function placePageBack() {
   const st = history.state && history.state.ob ? history.state : null;
-  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.getClientRects().length);
+  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : b.getClientRects().length > 0);
   const skip = !st || !st.depth || !main.firstElementChild || own
     || main.querySelector('.empty-state, .today-screen, .more-screen:not(.section-screen) > .more-title');
   if (skip) { if (pageBack.parentNode) pageBack.remove(); return; }
@@ -6477,7 +6491,7 @@ function selectThought(t, mark) {
         </div>
       </div>
       <div class="note-clean-bar">
-        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
+        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(noteReturn && noteReturn.id === t.id ? noteReturn.label : backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
@@ -6570,7 +6584,11 @@ function selectThought(t, mark) {
     noteCleanBtn.setAttribute('aria-label', on ? 'Show all' : 'Just the note');
   });
   // The strip over the clean note: back to the list, Edit, Show everything.
-  document.getElementById('noteCleanBack').addEventListener('click', returnToList);
+  document.getElementById('noteCleanBack').addEventListener('click', () => {
+    const r = noteReturn && noteReturn.id === t.id ? noteReturn : null;
+    noteReturn = null;
+    if (r) { if (confirmLeavingEdit()) r.go(); } else returnToList();
+  });
   // Edit from the clean note opens the writing view, already writing: it is
   // clean too, and it has Focus, Add photo, Transcribe and Record (Stewart,
   // 22 Nov 2026: "i no longer have the option to edit, and the focus option,
@@ -7934,6 +7952,9 @@ function wireCleanButton(card, focusEl) {
 const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
 
 let composeReturn = null;
+// A note opened from somewhere other than a list (a journal entry from Today,
+// 9 Dec 2026): its back button returns there instead of to the notes.
+let noteReturn = null;
 let taskOpenedElsewhere = false;
 function showComposer(prefill, parentId, opts) {
   opts = opts || {};
@@ -13203,6 +13224,8 @@ async function openTodaysJournal() {
   const today = todayISO();
   const existing = allJournal.find(t => journalDate(t) === today);
   if (existing) {
+    noteReturn = composeReturn ? { id: existing.id, label: '← Back to Today', go: showTodayScreen } : null;
+    composeReturn = null;
     selectThought(existing);
     startEdit(existing, existing.content.length,
       morningWanted(existing.content) ? { fill: journalMorning(today) } : null);
