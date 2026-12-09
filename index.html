@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Stew's 2nd Brain</title>
+<title>Sea Glass</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#F5F7F7" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0F171B" media="(prefers-color-scheme: dark)" />
@@ -17,7 +17,7 @@
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Stew's 2nd Brain" />
+<meta name="apple-mobile-web-app-title" content="Sea Glass" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" href="icon-192.png" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3940,7 +3940,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
 <div class="unlock" id="unlock" hidden>
   <form class="unlock-panel" id="unlockForm">
-    <h2 class="unlock-title">Stew's 2nd <em>Brain</em></h2>
+    <h2 class="unlock-title">Sea <em>Glass</em></h2>
     <p class="unlock-copy" id="unlockCopy">
       Enter your archive access key. It is kept in this browser only, never in the page.
     </p>
@@ -3957,7 +3957,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
        for an existing control: it clicks that control, so behaviour and ids stay
        where they were. On a phone the rail hides and the tab bar takes over. -->
   <nav class="o-rail ob-rail" id="rail" aria-label="Sections">
-    <span class="o-wordmark ob-rail__mark">Stew's 2nd <em>Brain</em></span>
+    <span class="o-wordmark ob-rail__mark">Sea <em>Glass</em></span>
     <button type="button" class="o-rail__item ob-search-go" data-search-open title="Search by meaning"><i class="ph ph-magnifying-glass"></i><span class="ob-rail__label">Search</span></button>
     <!-- 7 Dec 2026 (Night tide v1.0): four front doors — Search, Notes, Today, More.
          Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
@@ -3974,7 +3974,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <div class="drawer">
     <div class="drawer-header">
       <div class="drawer-title-row">
-        <h1 class="drawer-title">Stew's 2nd&nbsp;<em>Brain</em></h1>
+        <h1 class="drawer-title">Sea&nbsp;<em>Glass</em></h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
         <div class="header-actions">
           <button class="refresh-btn" id="newBtn" title="New thought" aria-label="New thought">
@@ -7572,7 +7572,7 @@ function noteArticleHtml(t) {
       <footer class="ex-foot">
         ${tags ? `<p>${tags}</p>` : ''}
         ${t.source_url ? `<p><a href="${escapeAttr(t.source_url)}">${escapeHtml(t.source_url)}</a></p>` : ''}
-        <p>From Stew's 2nd Brain · exported ${escapeHtml(formatDateInput(todayISO()))}</p>
+        <p>From Sea Glass · exported ${escapeHtml(formatDateInput(todayISO()))}</p>
       </footer>
     </article>`;
 }
@@ -13274,7 +13274,7 @@ function setViewMode(mode) {
   const lists = mode === 'lists';
 
   const head = document.querySelector('.drawer-title');
-  if (head) head.innerHTML = notes ? 'Stew\'s 2nd&nbsp;<em>Brain</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
+  if (head) head.innerHTML = notes ? 'Sea&nbsp;<em>Glass</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
   document.getElementById('modeLists').setAttribute('aria-pressed', String(lists));
   document.getElementById('listsRow').hidden = !lists;
   document.getElementById('modeNotes').setAttribute('aria-pressed', String(notes));
