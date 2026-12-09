@@ -2841,7 +2841,16 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     .today-screen .today-h { display: none; }
   }
   .today-screen .o-dateline { margin-bottom: var(--s2); }
-  .today-tabs { display: none; margin-bottom: var(--s5); }
+  .today-tabs { display: flex; margin-bottom: var(--s5); }
+  /* Journal is a tab everywhere (9 Dec 2026); on a wide screen To do and
+     Schedule still sit side by side, and Journal takes the page. */
+  .today-journal { display: none; }
+  .today-grid[data-show="journal"] { display: block; }
+  .today-grid[data-show="journal"] .today-tasks, .today-grid[data-show="journal"] .today-hours { display: none; }
+  .today-grid[data-show="journal"] .today-journal { display: block; }
+  .today-journal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+  .today-journal__head .today-h { display: block !important; margin: 0; }
+  .today-journal__body .note-text { font-family: var(--read); font-size: 17px; line-height: 28px; max-width: 68ch; }
   .today-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s7); align-items: start; }
   .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
   .today-add { background: var(--paper); margin-bottom: var(--s3); }
@@ -14021,7 +14030,8 @@ function showTodayScreen() {
       <div class="today-sea" id="todaySea" aria-label="Sun and tides" hidden></div>
       <div class="o-tabs today-tabs" role="tablist" aria-label="Today">
         <button type="button" class="o-tab" role="tab" aria-selected="true" data-today-tab="tasks">To do</button>
-        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="hours">Hours</button>
+        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="hours">Schedule</button>
+        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="journal">Journal</button>
       </div>
       <div class="today-grid" data-show="tasks">
         <section class="today-tasks" aria-label="To do today">
@@ -14034,11 +14044,16 @@ function showTodayScreen() {
           <button type="button" class="o-btn o-btn--quiet o-btn--sm today-all">All tasks</button>
         </section>
         <section class="today-hours" aria-label="The day's hours">
-          <h2 class="today-h">Hours</h2>
+          <h2 class="today-h">Schedule</h2>
           <div class="today-allday"></div>
           <div class="today-prep" id="todayPrep" aria-live="polite" hidden></div>
           <div class="o-day" id="todayDay"></div>
           <p class="o-meta today-cal-note" aria-live="polite">Reading the calendar…</p>
+        </section>
+        <section class="today-journal" aria-label="Today's journal">
+          <div class="today-journal__head"><h2 class="today-h today-h--journal">Journal</h2>
+            <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></div>
+          <div class="today-journal__body" id="todayJournal"><p class="o-meta">Reading today’s entry…</p></div>
         </section>
       </div>
     </div>`;
@@ -14050,7 +14065,9 @@ function showTodayScreen() {
     main.querySelectorAll('[data-today-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     main.querySelector('.today-grid').dataset.show = b.dataset.todayTab;
     if (b.dataset.todayTab === 'hours') scrollTodayToNow();
+    if (b.dataset.todayTab === 'journal') loadTodayJournal();
   }));
+  main.querySelector('.today-journal__write').addEventListener('click', openTodaysJournal);
   main.querySelector('.today-all').addEventListener('click', openAllTasks);
   const add = document.getElementById('todayAdd');
   add.addEventListener('keydown', e => {
@@ -14067,6 +14084,22 @@ function showTodayScreen() {
     if (!main.querySelector('.today-screen')) { clearInterval(todayTimer); return; }
     placeNowLine();
   }, 60_000);
+}
+
+// Today's journal as the third tab (9 Dec 2026, Stewart: "the journal then
+// could go there as well, because that's today"). It shows today's entry to
+// read; Write opens it in the Journal, as Today's entry always has.
+async function loadTodayJournal() {
+  const box = document.getElementById('todayJournal');
+  if (!box) return;
+  try { if (!journalLoaded) journalReady = loadJournal(); await journalReady; } catch (_) {}
+  if (!document.getElementById('todayJournal')) return;
+  const entry = (allJournal || []).find(t => journalDate(t) === todayISO());
+  const btn = main.querySelector('.today-journal__write');
+  if (btn) btn.innerHTML = '<i class="ph ph-pencil-simple" aria-hidden="true"></i> ' + (entry ? 'Write' : 'Start today’s entry');
+  box.innerHTML = entry
+    ? `<div class="note-text md">${renderBodyHtml(entry.content)}</div>`
+    : `<p class="o-meta">No entry yet today. Start one and it opens with the morning’s tide, sun and sea filled in.</p>`;
 }
 
 function openAllTasks() {
