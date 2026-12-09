@@ -1017,6 +1017,13 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     background: var(--paper); border: 1px solid var(--stone); border-radius: var(--r-sm); padding: 8px 10px; resize: vertical; }
   .note-make-field:focus { outline: 2px solid var(--accent-mark); outline-offset: 0; border-color: transparent; }
   .note-make-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .due-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+  .task-hint .due-chips { margin-right: 6px; }
+  .task-due-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px var(--s3, 12px) 10px; }
+  .task-due-ask:focus { outline: none; }
+  .task-due-ask__q { font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
+  .task-due-ask__pick { position: relative; cursor: pointer; }
+  .task-due-ask__pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
   .note-make-due { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
   .note-make-due input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--stone); border-radius: var(--r-sm); padding: 4px 6px; }
   .note-make-status { margin-right: auto; font-size: 12px; color: var(--ink-3); }
@@ -2851,6 +2858,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .section-links a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   .section-stays { max-width: 640px; }
   .section-stays > .today-sub { margin: 24px 0 8px; }
+  .more-screen .more-group { margin: var(--s5, 20px) 0 var(--s2, 8px); }
+  .more-screen .more-out { margin-left: auto; color: var(--ink-3); }
+  .more-screen .o-stone.is-soon { opacity: .6; cursor: default; }
   .section-stays > .today-sub:first-child { margin-top: 0; }
   .section-stays .o-task > .o-btn { flex: none; align-self: center; }
   /* Calendar (5 Nov 2026) */
@@ -3830,7 +3840,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
          device's settings all moved to the More screen. -->
     <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
     <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks calendar meetings" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
-    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, stays, money and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
+    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="journal lists stays money" title="Journal, tasks, lists, calendar, your other apps and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
     <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask</span><kbd class="ob-kbd">⌘J</kbd></button>
     <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
     <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
@@ -5785,6 +5795,7 @@ function returnToList() {
 // whatever note or list came before.
 const SCREEN_SHOWS = {
   more: () => showMoreScreen(),
+  settings: () => showSettingsScreen(),
   // The Inbox and the Morning plan were taken out (16 Nov 2026); an old Back
   // entry for either opens Today instead.
   inbox: () => showTodayScreen(),
@@ -11426,6 +11437,26 @@ const RECUR_HINT = "daily · weekly · fortnightly · monthly · quarterly · ye
 // The placeholders now say what empty means, the way "Hide until" always did.
 const DATE_HINT = "friday · tomorrow · 1 Sep · 2026-09-01";
 
+// One tap for the common due dates, beside a typed date field (9 Dec 2026:
+// "today should be an option for due date"). `field` is the text or date
+// input the chips fill; "No date" empties it.
+function dueChipsHtml(field) {
+  return `<span class="due-chips" data-due-for="${escapeAttr(field)}">
+    <button type="button" class="o-chip" data-due-pick="0">Today</button>
+    <button type="button" class="o-chip" data-due-pick="1">Tomorrow</button>
+    <button type="button" class="o-chip" data-due-pick="">No date</button></span>`;
+}
+function wireDueChips(root) {
+  (root || document).querySelectorAll('.due-chips').forEach(box => box.querySelectorAll('[data-due-pick]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById(box.dataset.dueFor);
+    if (!el) return;
+    const iso = b.dataset.duePick === '' ? '' : isoAdd(todayISO(), +b.dataset.duePick);
+    el.value = el.type === 'date' ? iso : (iso ? formatDateInput(iso) : '');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    box.querySelectorAll('[data-due-pick]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  })));
+}
+
 function daysBetween(fromISO, toISO) {
   const a = Date.parse(fromISO + 'T00:00:00Z');
   const b = Date.parse(toISO + 'T00:00:00Z');
@@ -11613,12 +11644,13 @@ function wireNoteMakers(t, strip) {
         <input class="note-make-field" id="noteMakeTitle" maxlength="200" value="${escapeAttr((t.title || firstLine).slice(0, 200))}">
         <div class="note-make-matches" id="noteMakeMatches" hidden></div>
         <div class="note-make-row">
-          <label class="note-make-due">Due <input type="date" id="noteMakeDue"></label>
+          <label class="note-make-due">Due <input type="date" id="noteMakeDue"></label>${dueChipsHtml('noteMakeDue')}
           <span class="note-make-status" role="status"></span>
           <button class="confirm-cancel" type="button" data-x="cancel">Cancel</button>
           <button class="compose-save" type="submit">Make task</button>
         </div>
       </form>`);
+    wireDueChips(strip);
 
     // The title box doubles as a search of the open tasks, so a task that
     // already exists can be linked to this note instead of made twice
@@ -11929,9 +11961,47 @@ function showToastStatus(msg) {
 
 // ---------- quick add ----------
 
-async function quickAddTask(text) {
+// A new task asks when it is due (9 Dec 2026): Today, Tomorrow, a date, or
+// none. Typed with due:… it already has its answer and goes straight in.
+function askDueThenAdd(text, input) {
   const parsed = parseQuickAdd(text, todayISO());
   if (!parsed.title) return;
+  if (parsed.due_date) { input.value = ''; quickAddTask(text); return; }
+  const row = input.closest('.search-row');
+  let ask = document.getElementById('taskDueAsk');
+  if (ask) ask.remove();
+  ask = document.createElement('div');
+  ask.id = 'taskDueAsk';
+  ask.className = 'task-due-ask';
+  ask.setAttribute('role', 'group');
+  ask.setAttribute('aria-label', 'When is it due?');
+  ask.innerHTML = `<span class="task-due-ask__q">Due?</span>
+    <button type="button" class="o-chip" data-ask="0">Today</button>
+    <button type="button" class="o-chip" data-ask="1">Tomorrow</button>
+    <label class="o-chip task-due-ask__pick">Pick… <input type="date" aria-label="Pick a due date"></label>
+    <button type="button" class="o-chip" data-ask="">No due date</button>
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-ask-x aria-label="Cancel"><i class="ph ph-x" aria-hidden="true"></i></button>`;
+  row.after(ask);
+  const done = iso => {
+    ask.remove();
+    input.value = '';
+    quickAddTask(text, iso === null ? undefined : iso);
+    input.focus();
+  };
+  ask.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', () => done(b.dataset.ask === '' ? '' : isoAdd(todayISO(), +b.dataset.ask))));
+  ask.querySelector('input[type="date"]').addEventListener('change', e => { if (e.target.value) done(e.target.value); });
+  ask.querySelector('input[type="date"]').addEventListener('click', e => { try { e.target.showPicker(); } catch (_) {} });
+  ask.querySelector('[data-ask-x]').addEventListener('click', () => { ask.remove(); input.focus(); });
+  ask.addEventListener('keydown', e => { if (e.key === 'Escape') { ask.remove(); input.focus(); } });
+  // Focus the group, not a button: the Enter that opened it would press it.
+  ask.tabIndex = -1;
+  ask.focus();
+}
+
+async function quickAddTask(text, dueISO) {
+  const parsed = parseQuickAdd(text, todayISO());
+  if (!parsed.title) return;
+  if (dueISO) parsed.due_date = dueISO;
   const args = { title: parsed.title, source: 'catalog' };
   // Typed while looking at Claude's list, it is a job for Claude.
   if (taskFilter === 'claude') args.owner = 'claude';
@@ -12055,7 +12125,7 @@ function selectTask(t) {
       </div>
 
       <div class="task-row-fields">
-        ${taskFieldRow('Due', 'tdDue', formatDateInput(t.due_date), 'no due date', DATE_HINT, true)}
+        ${taskFieldRow('Due', 'tdDue', formatDateInput(t.due_date), 'no due date', dueChipsHtml('tdDue') + ' ' + DATE_HINT, true)}
         ${taskFieldRow('Hide until', 'tdDefer', formatDateInput(t.defer_until), 'not hidden', DATE_HINT, true)}
       </div>
 
@@ -12100,6 +12170,7 @@ function selectTask(t) {
 
 function wireTaskDetail(t) {
   wireDatePicker('tdDue');
+  wireDueChips(main);
   wireDatePicker('tdDefer');
 
   const msg = document.getElementById('tdStatusMsg');
@@ -13148,8 +13219,7 @@ document.getElementById('taskAddInput').addEventListener('keydown', ev => {
   const input = ev.currentTarget;
   const text = input.value;
   if (!text.trim()) return;
-  input.value = '';
-  quickAddTask(text);
+  askDueThenAdd(text, input);
 });
 
 // A link ending #tasks opens straight on the task list, Overdue at the top —
@@ -13226,22 +13296,55 @@ function openFromLink() {
 // ---------- the rail and the phone's tab bar ----------
 // Each item clicks the control it stands for. "More" opens a screen of the
 // rest on a phone, so the bar keeps to five.
+// 9 Dec 2026: More is three groups. The archive's own places; the other apps,
+// each its own site (Stays became the Wishing Stream owner app; Trips, Money
+// and Health joined it); and Settings, a screen of its own for the things a
+// device needs now and then (colours, refresh, lock).
 const MORE_ITEMS = [
   // 7 Dec 2026 (Night tide): the rail and bar keep to Notes, Today, Search
   // and More, so Journal, Tasks and Calendar join the rest here.
   ['modeJournal', 'ph-book-open-text', 'Journal', 'A page a day'],
   ['modeTasks', 'ph-check-square', 'Tasks', 'Everything to do, not only today'],
   ['calendar', 'ph-calendar-blank', 'Calendar', 'The month, and meetings'],
-  // 16 Nov 2026 (v180): the bar has Calendar, Tasks, Notes and Journal; the
-  // rest is here, and nothing is in both places.
   ['modeLists', 'ph-list-bullets', 'Lists', 'Shopping, packing, things to watch'],
-  ['stays', 'ph-house-line', 'Stays', 'Messages to send for the gîtes'],
-  ['money', 'ph-coins', 'Money', 'Our accounts and what is left to review'],
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
+];
+// Each app keeps its own key on each device; these links carry none.
+const MORE_APPS = [
+  ['ws', 'ph-house-line', 'Wishing Stream', 'The gîtes: stays, guests, messages and money', 'https://owner.thewishingstream.com/'],
+  ['trips', 'ph-airplane-tilt', 'Trips', 'Plans, bookings and what to pack', 'https://trips.thewishingstream.com/'],
+  ['money', 'ph-coins', 'Money', 'Our accounts, buckets and what is left to review', 'https://money.thewishingstream.com/#overview'],
+  ['health', 'ph-heartbeat', 'Health', 'Being built: food, exercise and the sunrise swims', ''],
+];
+const SETTINGS_ITEMS = [
   ['themeBtn', 'ph-circle-half', 'Colours', 'Follow the device, or always light or dark'],
   ['refreshBtn', 'ph-arrows-clockwise', 'Refresh', 'Fetch the archive again'],
   ['lockBtn', 'ph-lock', 'Lock', 'Forget the access key on this device'],
 ];
+
+function moreStonesHtml(items) {
+  return `<div class="o-stones">${items.map(([id, icon, label, sub, url]) => {
+    const inner = `<i class="ph ${icon}" aria-hidden="true"></i>
+          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>`;
+    if (url) return `
+        <a class="o-stone" href="${escapeAttr(url)}" target="_blank" rel="noopener">${inner}<i class="ph ph-arrow-up-right more-out" aria-hidden="true"></i></a>`;
+    if (url === '') return `
+        <div class="o-stone is-soon" aria-disabled="true">${inner}</div>`;
+    return `
+        <button type="button" class="o-stone" data-go="${id}">${inner}${id === 'settings' ? '<i class="ph ph-caret-right more-out" aria-hidden="true"></i>' : ''}</button>`;
+  }).join('')}
+      </div>`;
+}
+
+function moreItemsShown(list) {
+  return list.filter(([id]) => {
+    if (id === 'plan' || SECTION_SCREENS[id]) return true;
+    if (id === 'speakNote') return !!micButtonHtml();
+    if (id === 'recordNote') return CAN_RECORD;
+    const el = document.getElementById(id);
+    return el && !(el.hidden && id !== 'importBtn' && id !== 'statsBtn' && id !== 'newBtn' && id !== 'modeTasks');
+  });
+}
 
 function showMoreScreen() {
   if (!confirmLeavingEdit()) return;
@@ -13249,25 +13352,41 @@ function showMoreScreen() {
   editingId = null;
   closeReference();
   recordScreen('more');
-  const items = MORE_ITEMS.filter(([id]) => {
-    if (id === 'plan' || SECTION_SCREENS[id]) return true;
-    if (id === 'speakNote') return !!micButtonHtml();
-    if (id === 'recordNote') return CAN_RECORD;
-    const el = document.getElementById(id);
-    return el && !(el.hidden && id !== 'importBtn' && id !== 'statsBtn' && id !== 'newBtn' && id !== 'modeTasks');
-  });
   main.innerHTML = `
     <div class="more-screen">
       <h1 class="more-title"><em>More</em></h1>
-      <div class="o-stones">${items.map(([id, icon, label, sub]) => `
-        <button type="button" class="o-stone" data-go="${id}">
-          <i class="ph ${icon}" aria-hidden="true"></i>
-          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>
-        </button>`).join('')}
-      </div>
+      ${moreStonesHtml(moreItemsShown(MORE_ITEMS))}
+      <div class="today-sub more-group">Apps</div>
+      ${moreStonesHtml(MORE_APPS)}
+      <div class="today-sub more-group">This device</div>
+      ${moreStonesHtml([['settings', 'ph-gear-six', 'Settings', 'Colours, refresh and lock']])}
     </div>`;
+  wireMoreButtons();
+  main.scrollTop = 0;
+  app.classList.add('detail-open');
+  syncNav('more');
+}
+
+function showSettingsScreen() {
+  if (!confirmLeavingEdit()) return;
+  recordScreen('settings');
+  main.innerHTML = `
+    <div class="more-screen settings-screen">
+      <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+      <h1 class="more-title"><em>Settings</em></h1>
+      ${moreStonesHtml(moreItemsShown(SETTINGS_ITEMS))}
+    </div>`;
+  wireMoreButtons();
+  main.scrollTop = 0;
+  app.classList.add('detail-open');
+  syncNav('more');
+}
+
+function wireMoreButtons() {
   main.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.go;
+    if (id === 'more') { showMoreScreen(); return; }
+    if (id === 'settings') { showSettingsScreen(); return; }
     if (id === 'modeTasks') { openAllTasks(); return; }
     if (/^mode/.test(id)) {
       // Journal or Lists: the drawer shows it; on a computer the More screen clears.
@@ -13285,11 +13404,8 @@ function showMoreScreen() {
     // Statistics and the colours button work from the notes view.
     if ((id === 'statsBtn' || id === 'newBtn') && viewMode !== 'notes') setViewMode('notes');
     document.getElementById(id).click();
-    if (id === 'themeBtn') showMoreScreen();
+    if (id === 'themeBtn') showSettingsScreen();
   }));
-  main.scrollTop = 0;
-  app.classList.add('detail-open');
-  syncNav('more');
 }
 
 // Speak a note / Record a sound: open a new note and press its Speak or
@@ -14138,6 +14254,7 @@ const MEET_TOPIC = 'Meeting notes';
 const MEET_STOP = new Set(['the', 'and', 'for', 'with', 'meeting', 'call', 'catch', 'weekly', 'sync', 'prep', 'chat', 'from', 'about']);
 let meetData = null;          // { meetings, problems, loadedAt }
 let meetOpenKey = null;
+let meetDay = null;           // a day opened from the calendar: the Meetings tab shows only it, with a way back
 
 function meetDrafts() {
   try { const x = JSON.parse(localStorage.getItem(MEET_STORE) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (_) { return {}; }
@@ -14210,12 +14327,13 @@ function prepFits(p, m) {
   return [...meetWords(b)].some(w => wa.has(w));
 }
 
-async function loadMeetings() {
+// A week either side of today, or one day picked on the calendar (9 Dec 2026).
+async function loadMeetings(day) {
   const today = todayISO();
-  const start = isoAdd(today, -7), end = isoAdd(today, 7);
+  const start = day || isoAdd(today, -7), end = day || isoAdd(today, 7);
   const problems = [];
   const [cal, preps] = await Promise.all([
-    callTool('calendar_range', { start, days: 15, format: 'json' })
+    callTool('calendar_range', { start, days: day ? 1 : 15, format: 'json' })
       .then(t => { try { return JSON.parse(t); } catch (_) { throw new Error(t.slice(0, 160)); } })
       .catch(err => { problems.push('The calendar: ' + err.message); return { events: [] }; }),
     callTool('list_thoughts', { topic: 'Meeting prep', limit: 300, format: 'json', include_shelved: true })
@@ -14242,11 +14360,11 @@ async function loadMeetings() {
   // their notes are still on this device.
   const have = new Set(meetings.map(m => m.key));
   Object.entries(meetDrafts()).forEach(([key, d]) => {
-    if (have.has(key)) return;
+    if (have.has(key) || (day && d.date !== day)) return;
     meetings.push({ key, title: d.title || 'Meeting', date: d.date || today, time: d.time || '', until: d.until || '', where: '', calendar: d.calendar || null, prep: null, adhoc: !!d.adhoc });
   });
   meetings.sort((a, b) => (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99')));
-  return { meetings, problems, loadedAt: Date.now() };
+  return { meetings, problems, loadedAt: Date.now(), day: day || null };
 }
 
 function meetDayLabel(iso) {
@@ -14270,17 +14388,25 @@ main.addEventListener('click', e => {
   if (t.dataset.calTab === 'meetings') showMeetingsScreen(); else showSectionScreen('calendar');
 });
 
+// Back from a day opened on the calendar: to the same week or month, which
+// calView and calAnchor still hold. The browser's own Back does the same.
+function backToCalendar() {
+  if (history.state && history.state.screen === 'meetings' && history.state.depth) { history.back(); return; }
+  showSectionScreen('calendar');
+}
+
 // A meeting opened from the calendar that falls outside the Meetings
 // screen's fortnight: drawMeetings adds it so it still opens.
 let meetPending = null;
 
-function showMeetingsScreen(openKey, fromCal) {
+function showMeetingsScreen(openKey, fromCal, day) {
   if (!confirmLeavingEdit()) return;
   selectedIndex = null;
   editingId = null;
   closeReference();
   meetOpenKey = openKey || null;
   meetPending = fromCal || null;
+  meetDay = day || null;
   recordScreen('meetings');
   main.innerHTML = `<div class="more-screen section-screen" data-section="meetings">${calTabsHtml('meetings')}<div class="meet-screen"></div></div>`;
   main.scrollTop = 0;
@@ -14292,9 +14418,12 @@ function showMeetingsScreen(openKey, fromCal) {
 async function drawMeetings(force) {
   const screen = main.querySelector('.meet-screen');
   if (!screen) return;
-  if (!meetData || force || Date.now() - meetData.loadedAt > 5 * 60_000) {
+  // A day outside the usual fortnight is read on its own.
+  const today = todayISO();
+  const want = meetDay && (meetDay < isoAdd(today, -7) || meetDay > isoAdd(today, 7)) ? meetDay : null;
+  if (!meetData || force || Date.now() - meetData.loadedAt > 5 * 60_000 || (meetData.day || null) !== want) {
     if (!meetOpenKey || !meetData) screen.innerHTML = `<h1 class="more-title"><em>Meetings</em></h1><p class="o-meta">Reading the calendar and the prep notes…</p>`;
-    try { meetData = await loadMeetings(); }
+    try { meetData = await loadMeetings(want); }
     catch (err) { if (main.querySelector('.meet-screen') === screen) screen.innerHTML = `<h1 class="more-title"><em>Meetings</em></h1><p class="o-meta">Could not read the meetings — ${escapeHtml(err.message)}</p>`; return; }
     if (main.querySelector('.meet-screen') !== screen) return;
   }
@@ -14323,19 +14452,22 @@ function drawMeetingList(screen) {
     list.forEach(m => { const last = days[days.length - 1]; if (last && last.date === m.date) last.items.push(m); else days.push({ date: m.date, items: [m] }); });
     return days.map(g => `<div class="meet-day"><h3 class="meet-day__name">${escapeHtml(meetDayLabel(g.date))}</h3><ul class="meet-list">${g.items.map(row).join('')}</ul></div>`).join('');
   };
-  const coming = meetData.meetings.filter(m => m.date >= today);
-  const past = meetData.meetings.filter(m => m.date < today).reverse();
+  const day = meetDay;
+  const onDay = day ? meetData.meetings.filter(m => m.date === day) : [];
+  const coming = day ? [] : meetData.meetings.filter(m => m.date >= today);
+  const past = day ? [] : meetData.meetings.filter(m => m.date < today).reverse();
   screen.innerHTML = `
+    ${day ? `<button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back meet-tocal"><i class="ph ph-caret-left" aria-hidden="true"></i> Back to the calendar</button>` : ''}
     <div class="meet-head">
-      <h1 class="more-title"><em>Meetings</em></h1>
+      <h1 class="more-title"><em>${day ? escapeHtml(meetDayLabel(day)) : 'Meetings'}</em></h1>
       <button type="button" class="big-add meet-new"><i class="ph ph-plus" aria-hidden="true"></i> New meeting</button>
     </div>
-    <p class="section-lead">A week either side of today. Open one for its prep, then take notes and actions in it, and file them to Open Brain when it ends.</p>
+    ${day ? `<p class="o-dateline">${escapeHtml(calDayName(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>` : `<p class="section-lead">A week either side of today. Open one for its prep, then take notes and actions in it, and file them to Open Brain when it ends.</p>`}
     <form class="meet-newform note-make" hidden>
       <label class="note-make-label" for="meetNewTitle">A meeting that is not in the calendar</label>
       <input class="note-make-field" id="meetNewTitle" maxlength="200" placeholder="What is it?" required>
       <div class="note-make-row">
-        <input type="date" id="meetNewDate" value="${escapeAttr(today)}" aria-label="Date">
+        <input type="date" id="meetNewDate" value="${escapeAttr(day || today)}" aria-label="Date">
         <input type="time" id="meetNewTime" aria-label="Time">
         <span class="note-make-status" role="status"></span>
         <button class="confirm-cancel" type="button" data-x="cancel">Cancel</button>
@@ -14343,13 +14475,16 @@ function drawMeetingList(screen) {
       </div>
     </form>
     ${meetData.problems.length ? `<p class="o-meta meet-problems">${meetData.problems.map(escapeHtml).join(' · ')}</p>` : ''}
-    ${coming.length ? group(coming) : `<p class="o-meta">No meetings in the calendar for the coming week. Prep written in One Side shows here on its day.</p>`}
+    ${day ? (onDay.length ? `<ul class="meet-list">${onDay.map(row).join('')}</ul>` : `<p class="o-meta">Nothing with a time in the calendar on this day. Prep written in One Side shows here on its day.</p>`)
+      : coming.length ? group(coming) : `<p class="o-meta">No meetings in the calendar for the coming week. Prep written in One Side shows here on its day.</p>`}
     ${past.length ? `<details class="meet-past"><summary class="more">Earlier this week <span class="o-meta">${past.length}</span></summary>${group(past)}</details>` : ''}
     <div class="section-links">
       <a class="o-btn o-btn--sm" href="https://oneside.thewishingstream.com/" target="_blank" rel="noopener">Write prep in One Side <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
       <a class="o-btn o-btn--sm" href="https://twosides.thewishingstream.com/prep.html" target="_blank" rel="noopener">Prep deck <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
     </div>`;
   screen.querySelectorAll('[data-meet]').forEach(b => b.addEventListener('click', () => { meetOpenKey = b.dataset.meet; drawMeetings(); main.scrollTop = 0; }));
+  const toCal = screen.querySelector('.meet-tocal');
+  if (toCal) toCal.addEventListener('click', backToCalendar);
   const form = screen.querySelector('.meet-newform');
   screen.querySelector('.meet-new').addEventListener('click', () => { form.hidden = false; form.querySelector('#meetNewTitle').focus(); });
   form.querySelector('[data-x="cancel"]').addEventListener('click', () => { form.hidden = true; });
@@ -14479,7 +14614,7 @@ function drawMeeting(screen, m) {
   // Prep is read, not edited, so bold shows as bold, without its marks.
   const words = s => s.split('\n').map(l => l.trim() ? `<p>${escapeHtml(l.replace(/^\s*[-*•]\s+/, '• ')).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|[.,;:!?]|$)/g, '$1<em>$2</em>')}</p>` : '').join('');
   screen.innerHTML = `
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back"><i class="ph ph-caret-left" aria-hidden="true"></i> All meetings</button>
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back"><i class="ph ph-caret-left" aria-hidden="true"></i> ${meetDay ? escapeHtml(meetDayLabel(meetDay)) : 'All meetings'}</button>
     <h1 class="more-title meet-title">${escapeHtml(m.title)}</h1>
     <p class="o-dateline">${escapeHtml(when)}</p>
     <section class="meet-sec meet-prep">
@@ -15106,7 +15241,7 @@ async function drawCalendar(force) {
     for (let i = 0; i < 7; i++) {
       const d = isoAdd(start, i), list = by.get(d) || [];
       html += `<section class="cal-day${d === today ? ' is-today' : ''}${d < today ? ' is-past' : ''}" data-day="${d}">
-        <button type="button" class="cal-day__head" data-add-on="${d}" title="Add an event on this day">
+        <button type="button" class="cal-day__head" data-open-day="${d}" title="Open this day's meetings">
           <span class="cal-day__name">${escapeHtml(calDayName(d, { weekday: 'short' }))}</span>
           <span class="cal-day__num o-num">${escapeHtml(calDayName(d, { day: 'numeric' }))}</span></button>
         <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">—</li>'}</ul>
@@ -15120,26 +15255,21 @@ async function drawCalendar(force) {
     for (let i = 0; i < 42; i++) {
       const d = isoAdd(start, i), list = by.get(d) || [];
       const out = d.slice(0, 7) !== month;
-      html += `<button type="button" class="cal-cell${out ? ' is-out' : ''}${d === today ? ' is-today' : ''}${d === calPicked ? ' is-picked' : ''}" data-pick="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ', ' + list.length + ' event' + (list.length > 1 ? 's' : '') : ''))}">
+      html += `<button type="button" class="cal-cell${out ? ' is-out' : ''}${d === today ? ' is-today' : ''}${d === calPicked ? ' is-picked' : ''}" data-open-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ', ' + list.length + ' event' + (list.length > 1 ? 's' : '') : ''))}">
         <span class="cal-cell__num o-num">${escapeHtml(calDayName(d, { day: 'numeric' }))}</span>
         <span class="cal-cell__evs">${list.slice(0, 3).map(e => `<span class="cal-cell__ev${e.calendar === 'work' ? ' is-work' : ''}">${escapeHtml(e.title)}</span>`).join('')}${list.length > 3 ? `<span class="cal-cell__more">+${list.length - 3}</span>` : ''}</span>
         ${list.length ? `<span class="cal-cell__dots" aria-hidden="true">${'<i></i>'.repeat(Math.min(list.length, 4))}</span>` : ''}
       </button>`;
     }
     html += '</div></div>';
-    if (calPicked && by) {
-      const list = by.get(calPicked) || [];
-      html += `<section class="cal-picked">
-        <div class="cal-picked__head"><span class="today-sub">${escapeHtml(calDayName(calPicked, { weekday: 'long', day: 'numeric', month: 'long' }))}</span>
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-add-on="${calPicked}"><i class="ph ph-plus" aria-hidden="true"></i> Add</button></div>
-        <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">Nothing in the calendar.</li>'}</ul></section>`;
-    }
     body.innerHTML = html;
-    body.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-      calPicked = calPicked === b.dataset.pick ? null : b.dataset.pick;
-      drawCalendar();
-    }));
   }
+  // A day, clicked in the week or the month, opens as that day's meetings,
+  // with a way back to this same view (9 Dec 2026).
+  body.querySelectorAll('[data-open-day]').forEach(b => b.addEventListener('click', () => {
+    calPicked = b.dataset.openDay;
+    showMeetingsScreen(null, null, b.dataset.openDay);
+  }));
   body.querySelectorAll('[data-add-on]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); openCalendarAdd(b.dataset.addOn); }));
   // A timed event opens on the Meetings tab, as that meeting (16 Nov 2026).
   const timed = (data.events || []).filter(e => !e.all_day);
