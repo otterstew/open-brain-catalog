@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Stew's 2nd Brain</title>
+<title>Sea Glass</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#F5F7F7" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0F171B" media="(prefers-color-scheme: dark)" />
@@ -17,7 +17,7 @@
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Stew's 2nd Brain" />
+<meta name="apple-mobile-web-app-title" content="Sea Glass" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" href="icon-192.png" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2851,7 +2851,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-journal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
   .today-journal__head .today-h { display: block !important; margin: 0; }
   .today-journal__body .note-text { font-family: var(--read); font-size: 17px; line-height: 28px; max-width: 68ch; }
-  .today-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s7); align-items: start; }
+  /* 9 Dec 2026 (Stewart): one tab, one thing, on a computer too; To do and
+     Schedule no longer sit side by side under each other's tab. */
+  .today-grid { display: block; max-width: 760px; }
+  .today-grid[data-show="tasks"] .today-hours, .today-grid[data-show="hours"] .today-tasks { display: none; }
+  .today-screen .today-tasks > .today-h, .today-screen .today-hours > .today-h { display: none; }
   .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
   .today-add { background: var(--paper); margin-bottom: var(--s3); }
   .today-add input { min-height: 36px; }
@@ -3827,6 +3831,20 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 #facetPanel .chip.chip-hidden { opacity: .55; text-decoration: none; }
 #facetPanel .chip.chip-hidden * { text-decoration: none; }
 #facetPanel .facet-narrowed { font-size: var(--t-sm); color: var(--ink-2); margin: 0 0 var(--s3); }
+
+/* The page Back button (9 Dec 2026): top left of the page on a computer,
+   above it on a phone. */
+.main { position: relative; }
+.page-back { position: absolute; top: 10px; left: 16px; z-index: 5; }
+@media (max-width: 760px) { .page-back { position: static; align-self: flex-start; margin: var(--s3) 16px 0; } }
+
+/* Another app inside this one (9 Dec 2026). */
+.app-screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--ground); }
+.app-screen__bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--stone); }
+.app-screen__title { flex: 1; font-weight: 600; color: var(--ink); }
+.app-screen__frame { flex: 1; width: 100%; border: 0; background: #fff; }
+@media (min-width: 761px) { .app:has(.app-screen) > .drawer { display: none; } .app:has(.app-screen) > .main { grid-column: 2 / -1; } }
+
 </style>
 </head>
 <body>
@@ -3932,7 +3950,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
 <div class="unlock" id="unlock" hidden>
   <form class="unlock-panel" id="unlockForm">
-    <h2 class="unlock-title">Stew's 2nd <em>Brain</em></h2>
+    <h2 class="unlock-title">Sea <em>Glass</em></h2>
     <p class="unlock-copy" id="unlockCopy">
       Enter your archive access key. It is kept in this browser only, never in the page.
     </p>
@@ -3949,7 +3967,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
        for an existing control: it clicks that control, so behaviour and ids stay
        where they were. On a phone the rail hides and the tab bar takes over. -->
   <nav class="o-rail ob-rail" id="rail" aria-label="Sections">
-    <span class="o-wordmark ob-rail__mark">Stew's 2nd <em>Brain</em></span>
+    <span class="o-wordmark ob-rail__mark">Sea <em>Glass</em></span>
     <button type="button" class="o-rail__item ob-search-go" data-search-open title="Search by meaning"><i class="ph ph-magnifying-glass"></i><span class="ob-rail__label">Search</span></button>
     <!-- 7 Dec 2026 (Night tide v1.0): four front doors — Search, Notes, Today, More.
          Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
@@ -3966,7 +3984,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <div class="drawer">
     <div class="drawer-header">
       <div class="drawer-title-row">
-        <h1 class="drawer-title">Stew's 2nd&nbsp;<em>Brain</em></h1>
+        <h1 class="drawer-title">Sea&nbsp;<em>Glass</em></h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
         <div class="header-actions">
           <button class="refresh-btn" id="newBtn" title="New thought" aria-label="New thought">
@@ -4236,12 +4254,14 @@ let peekHidden = false;
 // "Kept tags only": the tag lists leave out the hidden tags themselves, so
 // what is left is the tags he wants to see. Remembered on this device.
 const KEPT_ONLY = 'ob.keptTagsOnly';
-let keptOnly = false;
-try { keptOnly = localStorage.getItem(KEPT_ONLY) === '1'; } catch (_) {}
-function setKeptOnly(on) { keptOnly = !!on; try { localStorage.setItem(KEPT_ONLY, keptOnly ? '1' : '0'); } catch (_) {} applyFilters(); renderFacetPanel(); }
+// 9 Dec 2026 (Stewart: "what does the kept tags box mean?"): no longer a
+// choice. Hidden tags always leave the tag lists; "Show hidden" brings them
+// back for a look, and Organise shows every tag with its eye button.
+const keptOnly = true;
+function setKeptOnly() {}
 // A tag row is listed unless "kept only" is on and the tag is hidden (a
 // picked tag always stays, so it can be unpicked).
-function tagListed(norm) { return !keptOnly || !hiddenTopics.has(norm) || activeTopics.has(norm); }
+function tagListed(norm) { return !keptOnly || peekHidden || !hiddenTopics.has(norm) || activeTopics.has(norm); }
 let selectedIndex = null;
 let editingId = null;    // id of the thought currently open in the edit form, or null
 let referenceId = null;  // id of the thought shown read-only in the reference panel, or null
@@ -5107,14 +5127,6 @@ function renderAlphaStrip(counts) {
     all.title = peekHidden ? 'Your hidden tags were kept; this hides their notes again' : 'See the hidden tags’ notes for now. What you hid is kept.';
     all.addEventListener('click', () => setPeekHidden(!peekHidden));
     alphaStrip.appendChild(all);
-    const kept = document.createElement('button');
-    kept.type = 'button';
-    kept.className = 'alpha-btn alpha-hide' + (keptOnly ? ' on' : '');
-    kept.setAttribute('aria-pressed', String(keptOnly));
-    kept.textContent = 'Kept tags only';
-    kept.title = 'List only the tags you have not hidden';
-    kept.addEventListener('click', () => setKeptOnly(!keptOnly));
-    alphaStrip.appendChild(kept);
     if (topicHideMode) {
       const forget = document.createElement('button');
       forget.type = 'button';
@@ -5350,7 +5362,6 @@ function renderRailTags() {
   host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>${host.classList.contains('on-phone') ? '' : 'Tags'}<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button>${host.classList.contains('on-phone') ? '<button type="button" class="lh-top ob-railtags__close" data-tags-close aria-expanded="true" title="Close tags">Tags</button>' : ''}</span></div>`
     + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="See their notes for now. What you hid is kept.">Show hidden</button></div>` : '')
     + (peekHidden && inUse.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye" aria-hidden="true"></i><span>Showing ${inUse.length} hidden ${inUse.length === 1 ? 'tag' : 'tags'} for now</span><button type="button" class="ob-railtags__clear" data-tags-rehide title="Hide them again">Hide again</button></div>` : '')
-    + (inUse.length && !org ? `<div class="ob-railtags__kept"><button type="button" class="ob-railtags__clear" data-tags-kept aria-pressed="${keptOnly}" title="List only the tags you have not hidden"><i class="ph ${keptOnly ? 'ph-check-square' : 'ph-square'}" aria-hidden="true"></i> Kept tags only</button></div>` : '')
     + (org && inUse.length ? `<div class="ob-railtags__kept"><button type="button" class="ob-railtags__clear" data-tags-forget>Unhide all ${inUse.length}</button></div>` : '')
     + (trim && asPicked.narrowed ? `<div class="ob-railtags__filtered" role="status"><i class="ph ph-funnel" aria-hidden="true"></i><span><b>Filter on</b>${otherFiltersInWords() ? ': ' + escapeHtml(otherFiltersInWords()) : ''}. Only tags with notes in it are shown${leftOut ? ' (' + leftOut + ' left out)' : ''}.</span><button type="button" class="ob-railtags__clear" data-tags-filters-clear title="Take off every filter and the search">Clear filter</button></div>` : '')
     + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯. The eye hides a tag’s notes from the list until you show them again.</p>' : '')
@@ -6145,6 +6156,7 @@ function restoreNav(state) {
   if (state.screen) {
     if (state.view && state.view !== viewMode) setViewMode(state.view);
     if (SCREEN_SHOWS[state.screen]) SCREEN_SHOWS[state.screen]();
+    else if (/^app-/.test(state.screen)) showAppScreen(state.screen.slice(4));
     else if (SECTION_SCREENS[state.screen]) showSectionScreen(state.screen);
     return;
   }
@@ -6198,7 +6210,42 @@ function restoreNav(state) {
   }).catch(() => { /* the list is showing, which is the honest fallback */ });
 }
 
+// A Back button on every page reached from another (9 Dec 2026, Stewart:
+// "I need a back button... to go back to the previous page you're on"). It
+// steps back through the same history the browser's own Back uses. Not on the
+// top pages (Today, More, an empty notes page) or where a page has its own.
+const pageBack = document.createElement('button');
+pageBack.type = 'button';
+pageBack.className = 'o-btn o-btn--quiet o-btn--sm page-back';
+pageBack.innerHTML = '<i class="ph ph-caret-left" aria-hidden="true"></i> Back';
+pageBack.addEventListener('click', () => {
+  // A note opened from Today goes back to Today, edited or not (9 Dec 2026).
+  if (noteReturn && (editingId === noteReturn.id || selectedIndex === noteReturn.id)) {
+    const r = noteReturn;
+    if (!confirmLeavingEdit()) return;
+    noteReturn = null; editingId = null;
+    r.go();
+    return;
+  }
+  history.back();
+});
+function placePageBack() {
+  const st = history.state && history.state.ob ? history.state : null;
+  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : b.getClientRects().length > 0);
+  const skip = !st || !st.depth || !main.firstElementChild || own
+    || main.querySelector('.empty-state, .today-screen, .more-screen:not(.section-screen) > .more-title');
+  if (skip) { if (pageBack.parentNode) pageBack.remove(); return; }
+  if (main.firstElementChild !== pageBack) main.prepend(pageBack);
+}
+new MutationObserver(placePageBack).observe(main, { childList: true });
+// Pages often record their history entry after drawing, so look again then.
+['pushState', 'replaceState'].forEach(k => {
+  const orig = history[k].bind(history);
+  history[k] = (...a) => { const r = orig(...a); queueMicrotask(placePageBack); return r; };
+});
+
 window.addEventListener('popstate', (e) => {
+  setTimeout(placePageBack, 0);
   const state = e.state;
   if (!state || !state.ob) return;
   if (!confirmLeavingEdit()) {
@@ -6450,7 +6497,7 @@ function selectThought(t, mark) {
         </div>
       </div>
       <div class="note-clean-bar">
-        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
+        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(noteReturn && noteReturn.id === t.id ? noteReturn.label : backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
@@ -6543,7 +6590,11 @@ function selectThought(t, mark) {
     noteCleanBtn.setAttribute('aria-label', on ? 'Show all' : 'Just the note');
   });
   // The strip over the clean note: back to the list, Edit, Show everything.
-  document.getElementById('noteCleanBack').addEventListener('click', returnToList);
+  document.getElementById('noteCleanBack').addEventListener('click', () => {
+    const r = noteReturn && noteReturn.id === t.id ? noteReturn : null;
+    noteReturn = null;
+    if (r) { if (confirmLeavingEdit()) r.go(); } else returnToList();
+  });
   // Edit from the clean note opens the writing view, already writing: it is
   // clean too, and it has Focus, Add photo, Transcribe and Record (Stewart,
   // 22 Nov 2026: "i no longer have the option to edit, and the focus option,
@@ -7545,7 +7596,7 @@ function noteArticleHtml(t) {
       <footer class="ex-foot">
         ${tags ? `<p>${tags}</p>` : ''}
         ${t.source_url ? `<p><a href="${escapeAttr(t.source_url)}">${escapeHtml(t.source_url)}</a></p>` : ''}
-        <p>From Stew's 2nd Brain · exported ${escapeHtml(formatDateInput(todayISO()))}</p>
+        <p>From Sea Glass · exported ${escapeHtml(formatDateInput(todayISO()))}</p>
       </footer>
     </article>`;
 }
@@ -7906,8 +7957,14 @@ function wireCleanButton(card, focusEl) {
 }
 const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
 
+let composeReturn = null;
+// A note opened from somewhere other than a list (a journal entry from Today,
+// 9 Dec 2026): its back button returns there instead of to the notes.
+let noteReturn = null;
+let taskOpenedElsewhere = false;
 function showComposer(prefill, parentId, opts) {
   opts = opts || {};
+  const returnTo = composeReturn; composeReturn = null;
   selectedIndex = null;
   editingId = null;
   closeReference();
@@ -8080,10 +8137,10 @@ function showComposer(prefill, parentId, opts) {
     if (startWays && draftKept) {
       if ((textEl.value.trim() || titleEl.value.trim()) && !confirm('Throw away this new note?')) return;
       clearDraft();
-      showEmptyState();
+      if (returnTo) returnTo(); else showEmptyState();
       return;
     }
-    if (leave()) showEmptyState();
+    if (leave()) { if (returnTo) returnTo(); else showEmptyState(); }
   });
 
   async function submit() {
@@ -12576,8 +12633,10 @@ function selectTask(t) {
 
   const back = document.createElement('button');
   back.className = 'back-btn';
-  back.textContent = '← Back to the list';
-  back.addEventListener('click', () => app.classList.remove('detail-open'));
+  // Opened from Today or a note, Back goes there (9 Dec 2026).
+  const fromElsewhere = taskOpenedElsewhere; taskOpenedElsewhere = false;
+  back.textContent = fromElsewhere ? '← Back' : '← Back to the list';
+  back.addEventListener('click', () => { if (fromElsewhere) history.back(); else app.classList.remove('detail-open'); });
   main.prepend(back);
   app.classList.add('detail-open');
 
@@ -13165,10 +13224,14 @@ async function journalWhenReady() {
 
 async function openTodaysJournal() {
   if (!confirmLeavingEdit()) return;
+  // Started from Today, Cancel goes back to Today (9 Dec 2026).
+  composeReturn = main.querySelector('.today-screen') ? showTodayScreen : null;
   if (!(await journalWhenReady())) return;
   const today = todayISO();
   const existing = allJournal.find(t => journalDate(t) === today);
   if (existing) {
+    noteReturn = composeReturn ? { id: existing.id, label: '← Back to Today', go: showTodayScreen } : null;
+    composeReturn = null;
     selectThought(existing);
     startEdit(existing, existing.content.length,
       morningWanted(existing.content) ? { fill: journalMorning(today) } : null);
@@ -13240,7 +13303,7 @@ function setViewMode(mode) {
   const lists = mode === 'lists';
 
   const head = document.querySelector('.drawer-title');
-  if (head) head.innerHTML = notes ? 'Stew\'s 2nd&nbsp;<em>Brain</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
+  if (head) head.innerHTML = notes ? 'Sea&nbsp;<em>Glass</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
   document.getElementById('modeLists').setAttribute('aria-pressed', String(lists));
   document.getElementById('listsRow').hidden = !lists;
   document.getElementById('modeNotes').setAttribute('aria-pressed', String(notes));
@@ -13743,8 +13806,9 @@ function moreStonesHtml(items) {
   return `<div class="o-stones">${items.map(([id, icon, label, sub, url]) => {
     const inner = `<i class="ph ${icon}" aria-hidden="true"></i>
           <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>`;
+    // Apps open inside this one, with Back to More (9 Dec 2026, Stewart).
     if (url) return `
-        <a class="o-stone" href="${escapeAttr(url)}" target="_blank" rel="noopener">${inner}<i class="ph ph-arrow-up-right more-out" aria-hidden="true"></i></a>`;
+        <button type="button" class="o-stone" data-app="${escapeAttr(id)}">${inner}<i class="ph ph-caret-right more-out" aria-hidden="true"></i></button>`;
     if (url === '') return `
         <div class="o-stone is-soon" aria-disabled="true">${inner}</div>`;
     return `
@@ -13784,12 +13848,35 @@ function showMoreScreen() {
   syncNav('more');
 }
 
+// One of the other apps, inside this one (9 Dec 2026). Each keeps its own
+// design and its own key on this device: they share thewishingstream.com, so
+// the browser gives the framed page the same storage it has in its own tab.
+function showAppScreen(key) {
+  const a = MORE_APPS.find(x => x[0] === key);
+  if (!a || !a[4]) { showMoreScreen(); return; }
+  if (!confirmLeavingEdit()) return;
+  recordScreen('app-' + key);
+  main.innerHTML = `
+    <div class="app-screen">
+      <div class="app-screen__bar">
+        <button type="button" class="o-btn o-btn--quiet o-btn--sm own-back" data-app-back><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+        <span class="app-screen__title">${escapeHtml(a[2])}</span>
+        <a class="o-btn o-btn--quiet o-btn--sm" href="${escapeAttr(a[4])}" target="_blank" rel="noopener" title="Open ${escapeAttr(a[2])} in its own tab">Own tab <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+      </div>
+      <iframe class="app-screen__frame" src="${escapeAttr(a[4])}" title="${escapeAttr(a[2])}" allow="clipboard-read; clipboard-write; camera; microphone; geolocation"></iframe>
+    </div>`;
+  main.querySelector('[data-app-back]').addEventListener('click', () => showMoreScreen());
+  main.scrollTop = 0;
+  app.classList.add('detail-open');
+  syncNav('more');
+}
+
 function showSettingsScreen() {
   if (!confirmLeavingEdit()) return;
   recordScreen('settings');
   main.innerHTML = `
     <div class="more-screen settings-screen">
-      <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+      <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
       <h1 class="more-title"><em>Settings</em></h1>
       ${moreStonesHtml(moreItemsShown(SETTINGS_ITEMS))}
       <p class="o-meta settings-version" id="settingsVersion"></p>
@@ -13810,6 +13897,7 @@ function showSettingsScreen() {
 }
 
 function wireMoreButtons() {
+  main.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => showAppScreen(b.dataset.app)));
   main.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.go;
     if (id === 'more') { showMoreScreen(); return; }
@@ -14220,7 +14308,10 @@ function openFromToday(id) {
   const was = viewMode;
   document.getElementById(id).click();
   if (was === viewMode) app.classList.remove('detail-open');
-  showEmptyState();
+  // Lists keep their own resting page: the new-list form on a computer
+  // (9 Dec 2026: the notes' empty page was showing there instead).
+  if (id === 'modeLists') { openListId = null; renderListRows(); showListsEmpty(); }
+  else showEmptyState();
   syncNav();
 }
 
@@ -14272,6 +14363,8 @@ function renderTodayTasks(tasks) {
     const t = byId.get(btn.closest('.o-task').dataset.id);
     if (!t) return;
     setViewMode('tasks');
+    navReplaceNext = true;   // one step: Back from the task returns to where it was opened
+    taskOpenedElsewhere = true;
     selectTask(t);
   }));
   list.querySelectorAll('.o-task').forEach(row => {
@@ -14704,6 +14797,8 @@ function renderStayActions(box, tasks, mail, problems) {
     const t = byId.get(btn.closest('.o-task').dataset.id);
     if (!t) return;
     setViewMode('tasks');
+    navReplaceNext = true;   // one step: Back from the task returns to where it was opened
+    taskOpenedElsewhere = true;
     selectTask(t);
   }));
   box.querySelectorAll('.o-task[data-id]').forEach(row => {
