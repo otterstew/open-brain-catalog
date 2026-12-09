@@ -650,6 +650,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
   /* The notes line and the folded filters (5 Nov 2026). */
   .drawer:not(.filters-open) .facet-bar, .drawer:not(.filters-open) .facet-panel { display: none; }
+  /* Phone: the Mac's Tags column replaces the Filter panel (9 Dec 2026). */
+  #railTags.on-phone { display: block; margin: var(--s2) 0 var(--s3); padding: var(--s2) var(--s2) var(--s3); background: var(--side); border-radius: var(--r-md); }
+  .drawer:not(.filters-open) #railTags.on-phone { display: none; }
+  @media (max-width: 760px) { .drawer .facet-bar, .drawer .facet-panel { display: none !important; } }
+  #railTags.on-phone .ob-railtag, #railTags.on-phone .ob-railhead__btn { min-height: 40px; }
   .notes-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); }
   .notes-head[hidden] { display: none; }
   .nh-count { font-size: var(--t-xs); color: var(--ink-2); margin-right: auto; white-space: nowrap; }
@@ -2874,6 +2879,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .section-stays > .today-sub { margin: 24px 0 8px; }
   .more-screen .more-group { margin: var(--s5, 20px) 0 var(--s2, 8px); }
   .more-screen .more-out { margin-left: auto; color: var(--ink-3); }
+  .settings-version { margin-top: var(--s4); }
   .more-screen .o-stone.is-soon { opacity: .6; cursor: default; }
   .section-stays > .today-sub:first-child { margin-top: 0; }
   .section-stays .o-task > .o-btn { flex: none; align-self: center; }
@@ -5209,10 +5215,27 @@ function railTagsOpenSet() {
 }
 function saveRailTagsOpen() { try { localStorage.setItem(RAIL_TAGS_OPEN, JSON.stringify([...railTagsOpenSet()])); } catch (_) {} }
 
+// On the phone the same Tags column sits at the top of the notes list, behind
+// the Tags button, in place of the Filter panel (9 Dec 2026, Stewart: "manage
+// them the same way as they are on the Mac"). One element, moved between the
+// rail and the drawer, so every button works the same in both places.
+let railTagsHome = null;
+function placeRailTags(host) {
+  if (!railTagsHome) railTagsHome = { parent: host.parentNode, next: host.nextSibling };
+  const panel = document.getElementById('facetPanel');
+  if (isPhone()) {
+    host.classList.add('on-phone');
+    if (panel && host.previousElementSibling !== panel) panel.after(host);
+  } else if (host.classList.contains('on-phone')) {
+    host.classList.remove('on-phone');
+    railTagsHome.parent.insertBefore(host, railTagsHome.next);
+  }
+}
 function renderRailTags() {
   tagCountsCache = null;
   const host = document.getElementById('railTags');
-  if (!host || isPhone()) return;
+  if (!host) return;
+  placeRailTags(host);
   const counts = topicCounts();
   if (!counts.size) { host.innerHTML = allThoughts.length || showShelved ? metaRailHtml() : ''; return; }
   const open = railTagsOpenSet();
@@ -5267,7 +5290,13 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
   if (e.target.closest('[data-system-notes]')) { toggleSystemNotes(); return; }
   const meta = e.target.closest('[data-meta]');
-  if (meta) { toggleMetaFilter(meta.dataset.meta, meta.dataset.metaVal); return; }
+  if (meta) {
+    const phone = isPhone();
+    if (phone) setFiltersOpen(false);
+    toggleMetaFilter(meta.dataset.meta, meta.dataset.metaVal);
+    if (phone) revealListOnPhone();
+    return;
+  }
   if (e.target.closest('[data-tags-unhide]')) { setPeekHidden(true); return; }
   if (e.target.closest('[data-tags-rehide]')) { setPeekHidden(false); return; }
   if (e.target.closest('[data-tags-kept]')) { setKeptOnly(!keptOnly); return; }
@@ -5305,7 +5334,10 @@ document.addEventListener('click', e => {
   const norm = tag && tag.dataset.tag;
   const already = norm && activeTopics.size === 1 && activeTopics.has(norm);
   activeTopics = new Set(clear || already ? [] : [norm]);
+  const phone = isPhone() && !clear;
+  if (phone) setFiltersOpen(false);
   applyFilters();
+  if (phone) revealListOnPhone();
 });
 
 // Every filter but the tags: kind, person, author, source.
@@ -5678,7 +5710,7 @@ function listHeadHtml(n) {
     '<button type="button" data-lh-view="list" aria-pressed="' + !cardView + '">List</button>' +
     '<button type="button" data-lh-view="cards" aria-pressed="' + cardView + '">Cards</button></span>' +
     // Opens the folded filters at the top of the drawer (5 Nov 2026).
-    '<button type="button" class="lh-top" data-lh-top aria-controls="facetBar">Filter</button></div>';
+    '<button type="button" class="lh-top" data-lh-top aria-controls="facetBar">' + (isPhone() ? 'Tags' : 'Filter') + '</button></div>';
 }
 
 listScroll.addEventListener('click', (e) => {
@@ -5719,7 +5751,7 @@ function renderNotesHead(n) {
   notesHeadBox.innerHTML =
     '<span class="nh-count o-num">' + n + ' note' + (n === 1 ? '' : 's') + '</span>' +
     '<button type="button" class="nh-filter" data-nh-filter aria-expanded="' + open + '" aria-controls="facetBar">' +
-      '<i class="ph ph-funnel-simple" aria-hidden="true"></i><span>Filter</span>' +
+      '<i class="ph ' + (isPhone() ? 'ph-hash' : 'ph-funnel-simple') + '" aria-hidden="true"></i><span>' + (isPhone() ? 'Tags' : 'Filter') + '</span>' +
       (inForce > 0 ? '<span class="nh-n o-num">' + inForce + '</span>' : '') + '</button>' +
     '<span class="nh-views" role="group" aria-label="Show notes as">' +
       '<button type="button" data-lh-view="list" aria-pressed="' + !cardView + '"><i class="ph ph-list" aria-hidden="true"></i>List</button>' +
@@ -5743,7 +5775,7 @@ function syncNotesLayout() {
   notesHeadBox.hidden = viewMode !== 'notes';
   if (viewMode !== 'notes' && drawerEl.classList.contains('filters-open')) setFiltersOpen(false);
 }
-window.matchMedia('(max-width: 760px)').addEventListener('change', () => { syncNotesLayout(); renderList(displayed, searchMode); });
+window.matchMedia('(max-width: 760px)').addEventListener('change', () => { syncNotesLayout(); renderList(displayed, searchMode); try { renderRailTags(); } catch (_) {} });
 
 // Back from a note on a phone lands where you were in the list. The drawer is
 // hidden while the note shows, and a hidden box forgets how far it had
@@ -13652,8 +13684,18 @@ function showSettingsScreen() {
       <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
       <h1 class="more-title"><em>Settings</em></h1>
       ${moreStonesHtml(moreItemsShown(SETTINGS_ITEMS))}
+      <p class="o-meta settings-version" id="settingsVersion"></p>
     </div>`;
   wireMoreButtons();
+  // Which version this device is running (9 Dec 2026): the service worker's
+  // cache is named after it, so a phone showing an old number needs a reload.
+  try {
+    caches.keys().then(keys => {
+      const v = keys.map(k => (/^open-brain-shell-v(\d+)$/.exec(k) || [])[1]).filter(Boolean).map(Number).sort((x, y) => y - x)[0];
+      const el = document.getElementById('settingsVersion');
+      if (el && v) el.textContent = 'Version ' + v + ' on this device. If that is older than the last change, close the app fully and open it again.';
+    }).catch(() => {});
+  } catch (_) {}
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('more');
