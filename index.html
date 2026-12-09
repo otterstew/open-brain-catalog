@@ -1847,6 +1847,16 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
      the page, so at an equal z-index it painted underneath — invisible, with
      "Save as new note" greyed out waiting on it. */
   #tagPanel { z-index: 76; }
+  /* Details inside the note, a page rather than a floating box (9 Dec 2026). */
+  #tagPanel.is-inline { position: static; inset: auto; z-index: auto; display: block; padding: 0; background: none; }
+  #tagPanel.is-inline[hidden] { display: none; }
+  #tagPanel.is-inline .import-panel { max-width: none; max-height: none; overflow: visible; padding: var(--s4) 28px var(--s5); background: transparent; border: 0; }
+  @media (max-width: 760px) { #tagPanel.is-inline .import-panel { padding: var(--s3) 16px var(--s4); } }
+  .index-card.is-details > :not(#tagPanel):not(.note-clean-bar):not(.index-card-head):not(.index-card-ribbon) { display: none !important; }
+  .tag-extras { display: grid; gap: var(--s2); }
+  .tag-extras[hidden] { display: none; }
+  #tagPanel .tag-extras .note-colour-row { display: flex !important; padding: var(--s2) 0; margin: 0; }
+  #tagPanel .tag-extras .note-relations { display: block !important; margin: 0; }
   .import-panel {
     width: 100%;
     max-width: 760px;
@@ -3764,6 +3774,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
         <div class="edit-field-row"><span class="edit-field-label">Source</span><input class="edit-field-input" id="tagSource" type="text" placeholder="the book and page, the site, the shop…" /></div>
         <div class="edit-field-row"><span class="edit-field-label">URL</span><input class="edit-field-input" id="tagUrl" type="text" /></div>
       </div>
+      <!-- Card colour and the note's links join Details when it opens in a note (9 Dec 2026). -->
+      <div class="tag-extras" id="tagExtras" hidden></div>
       <div class="import-status" id="tagStatus"></div>
       <div class="import-actions">
         <button class="import-btn" id="importTagSave" type="button">Save tags</button>
@@ -4982,11 +4994,13 @@ function renderAlphaStrip(counts) {
 // on them), so the data stays; what changes is that they are headings inside
 // the one Tags panel, after the real tags, instead of buttons of their own.
 // System notes (the machine's changelogs and work orders) are a heading too.
+// Night tide: gold is only ever a tag, so these are teal when picked, not
+// Otter's heather, moss and sea.
 const META_HEADINGS = [
-  { key: 'people',  label: 'People',     icon: 'ph-user',          counts: () => listCounts('people'),  set: () => activePeople,  colour: 'var(--heather)' },
-  { key: 'authors', label: 'Written by', icon: 'ph-pen-nib',       counts: () => valueCounts('author'), set: () => activeAuthors, colour: 'var(--ok)' },
-  { key: 'sources', label: 'Sources',    icon: 'ph-books',         counts: () => valueCounts('source'), set: () => activeSources, colour: 'var(--sea)' },
-  { key: 'kinds',   label: 'Kind',       icon: 'ph-shapes',        counts: () => { const m = new Map(); kindCounts().forEach((n, k) => m.set(k, { label: typeStyle(k === '__unfiled__' ? null : k).label, n })); return m; }, set: () => activeTypes, colour: 'var(--gold)' },
+  { key: 'people',  label: 'People',     icon: 'ph-user',          counts: () => listCounts('people'),  set: () => activePeople,  colour: 'var(--accent)' },
+  { key: 'authors', label: 'Written by', icon: 'ph-pen-nib',       counts: () => valueCounts('author'), set: () => activeAuthors, colour: 'var(--accent)' },
+  { key: 'sources', label: 'Sources',    icon: 'ph-books',         counts: () => valueCounts('source'), set: () => activeSources, colour: 'var(--accent)' },
+  { key: 'kinds',   label: 'Kind',       icon: 'ph-shapes',        counts: () => { const m = new Map(); kindCounts().forEach((n, k) => m.set(k, { label: typeStyle(k === '__unfiled__' ? null : k).label, n })); return m; }, set: () => activeTypes, colour: 'var(--accent)' },
 ];
 function metaSorted(h) { return [...h.counts().entries()].sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)); }
 function toggleMetaFilter(key, norm) {
@@ -6231,7 +6245,7 @@ function selectThought(t, mark) {
   const journalLinksHtml = isJournalEntry(t) ? renderJournalLinks(t) : '';
 
   main.innerHTML = `
-    <div class="index-card${clean ? ' is-clean' : ''}${clean && isPhone() ? ' is-full' : ''}" id="noteCard">
+    <div class="index-card${clean ? ' is-clean' : ''}${clean && isPhone() ? ' is-full' : ''}" id="noteCard" data-note-id="${escapeAttr(t.id)}">
       <div class="index-card-ribbon" style="background:${style.color}"></div>
       <div class="index-card-head">
         <span class="index-card-type" style="color:${style.color}">${style.label}</span>
@@ -9475,6 +9489,11 @@ async function confirmTags(id, opts) {
   // Colour, links, task and delete: the rest of the note, one tap from here.
   const card = document.getElementById('noteCard');
   document.getElementById('tagShowAll').hidden = !(showDetails && card && card.classList.contains('is-clean'));
+  // 9 Dec 2026 (Stewart: Details "probably should not be a floating page"):
+  // opened from a note, Details takes the note's place on the page: title,
+  // tags, the facts, the card colour and the note's links, with the words
+  // put away (they are edited in the full page). Closing it brings the note back.
+  placeTagPanel(showDetails && card && card.dataset.noteId === id ? card : null);
   tagDetailOriginal = null;
   if (showDetails) {
     tagDetailOriginal = {
@@ -9506,8 +9525,42 @@ async function confirmTags(id, opts) {
   return new Promise(resolve => { tagResolve = resolve; });
 }
 
+// Inside the note (inline) or over the page (the tag step after an import).
+const tagPanelHome = tagPanel.parentNode;
+function placeTagPanel(card) {
+  const extras = document.getElementById('tagExtras');
+  extras.innerHTML = '';
+  extras.hidden = true;
+  if (!card) {
+    tagPanel.classList.remove('is-inline');
+    if (tagPanel.parentNode !== tagPanelHome) tagPanelHome.appendChild(tagPanel);
+    return;
+  }
+  tagPanel.classList.add('is-inline');
+  const bar = card.querySelector('.note-clean-bar');
+  (bar || card.firstElementChild).after(tagPanel);
+  card.classList.add('is-details');
+  // The live colour pick and links move in, with their buttons still working;
+  // the note is drawn afresh when Details closes, which puts them back.
+  const colour = card.querySelector('.note-colour-row');
+  const rel = card.querySelector('#noteRelations');
+  if (colour) extras.appendChild(colour);
+  if (rel && rel.textContent.trim()) {
+    const h = document.createElement('div');
+    h.className = 'import-tags-head';
+    h.textContent = 'Links';
+    extras.appendChild(h);
+    extras.appendChild(rel);
+  }
+  extras.hidden = !extras.children.length;
+  window.scrollTo && main.scrollTo({ top: 0 });
+}
+
 function finishTags() {
   tagPanel.hidden = true;
+  const card = document.getElementById('noteCard');
+  if (card) card.classList.remove('is-details');
+  if (tagPanel.classList.contains('is-inline')) placeTagPanel(null);
   const done = tagResolve; tagResolve = null;
   if (done) done();
 }
