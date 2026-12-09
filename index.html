@@ -6462,8 +6462,19 @@ function selectThought(t, mark) {
     const extras = document.getElementById('noteExtras');
     ['noteTasks'].forEach(id => { const el = document.getElementById(id); if (el) extras.appendChild(el); });
     const jl = document.querySelector('#noteCard > .journal-links'); if (jl) extras.appendChild(jl);
-    const rel = document.getElementById('noteRelations'); if (rel) extras.appendChild(rel);
-    const colour = document.querySelector('#noteCard .note-colour-row'); if (colour) extras.appendChild(colour);
+    // 9 Dec 2026 (Stewart): links, people and card colour are changed in
+    // Details only, not at the foot of the note. They stay in the card,
+    // folded away, for Details to move in; the foot just says how many.
+    const rel = document.getElementById('noteRelations');
+    const n = rel ? rel.querySelectorAll('.linked-note-item, a[href]').length : 0;
+    if (n) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link-add-toggle note-links-in-details';
+      b.textContent = n + (n === 1 ? ' link' : ' links') + ' · open in Details';
+      b.addEventListener('click', () => document.getElementById('noteCleanShow')?.click());
+      extras.appendChild(b);
+    }
   }
 
   if (!sameNote) main.scrollTop = 0;
