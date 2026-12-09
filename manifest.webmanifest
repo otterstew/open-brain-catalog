@@ -1,7 +1,7 @@
 {
   "id": "/open-brain-catalog",
-  "name": "Stew's 2nd Brain",
-  "short_name": "Stew's 2nd Brain",
+  "name": "Sea Glass",
+  "short_name": "Sea Glass",
   "description": "Your captured thoughts, searchable by meaning.",
   "start_url": "/index.html",
   "scope": "/index.html",

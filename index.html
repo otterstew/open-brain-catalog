@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Stew's 2nd Brain</title>
+<title>Sea Glass</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#F5F7F7" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0F171B" media="(prefers-color-scheme: dark)" />
@@ -17,7 +17,7 @@
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Stew's 2nd Brain" />
+<meta name="apple-mobile-web-app-title" content="Sea Glass" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" href="icon-192.png" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2851,7 +2851,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-journal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
   .today-journal__head .today-h { display: block !important; margin: 0; }
   .today-journal__body .note-text { font-family: var(--read); font-size: 17px; line-height: 28px; max-width: 68ch; }
-  .today-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s7); align-items: start; }
+  /* 9 Dec 2026 (Stewart): one tab, one thing, on a computer too; To do and
+     Schedule no longer sit side by side under each other's tab. */
+  .today-grid { display: block; max-width: 760px; }
+  .today-grid[data-show="tasks"] .today-hours, .today-grid[data-show="hours"] .today-tasks { display: none; }
+  .today-screen .today-tasks > .today-h, .today-screen .today-hours > .today-h { display: none; }
   .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
   .today-add { background: var(--paper); margin-bottom: var(--s3); }
   .today-add input { min-height: 36px; }
@@ -3940,7 +3944,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
 <div class="unlock" id="unlock" hidden>
   <form class="unlock-panel" id="unlockForm">
-    <h2 class="unlock-title">Stew's 2nd <em>Brain</em></h2>
+    <h2 class="unlock-title">Sea <em>Glass</em></h2>
     <p class="unlock-copy" id="unlockCopy">
       Enter your archive access key. It is kept in this browser only, never in the page.
     </p>
@@ -3957,7 +3961,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
        for an existing control: it clicks that control, so behaviour and ids stay
        where they were. On a phone the rail hides and the tab bar takes over. -->
   <nav class="o-rail ob-rail" id="rail" aria-label="Sections">
-    <span class="o-wordmark ob-rail__mark">Stew's 2nd <em>Brain</em></span>
+    <span class="o-wordmark ob-rail__mark">Sea <em>Glass</em></span>
     <button type="button" class="o-rail__item ob-search-go" data-search-open title="Search by meaning"><i class="ph ph-magnifying-glass"></i><span class="ob-rail__label">Search</span></button>
     <!-- 7 Dec 2026 (Night tide v1.0): four front doors — Search, Notes, Today, More.
          Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
@@ -3974,7 +3978,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <div class="drawer">
     <div class="drawer-header">
       <div class="drawer-title-row">
-        <h1 class="drawer-title">Stew's 2nd&nbsp;<em>Brain</em></h1>
+        <h1 class="drawer-title">Sea&nbsp;<em>Glass</em></h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
         <div class="header-actions">
           <button class="refresh-btn" id="newBtn" title="New thought" aria-label="New thought">
@@ -6208,10 +6212,20 @@ const pageBack = document.createElement('button');
 pageBack.type = 'button';
 pageBack.className = 'o-btn o-btn--quiet o-btn--sm page-back';
 pageBack.innerHTML = '<i class="ph ph-caret-left" aria-hidden="true"></i> Back';
-pageBack.addEventListener('click', () => history.back());
+pageBack.addEventListener('click', () => {
+  // A note opened from Today goes back to Today, edited or not (9 Dec 2026).
+  if (noteReturn && (editingId === noteReturn.id || selectedIndex === noteReturn.id)) {
+    const r = noteReturn;
+    if (!confirmLeavingEdit()) return;
+    noteReturn = null; editingId = null;
+    r.go();
+    return;
+  }
+  history.back();
+});
 function placePageBack() {
   const st = history.state && history.state.ob ? history.state : null;
-  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.getClientRects().length);
+  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : b.getClientRects().length > 0);
   const skip = !st || !st.depth || !main.firstElementChild || own
     || main.querySelector('.empty-state, .today-screen, .more-screen:not(.section-screen) > .more-title');
   if (skip) { if (pageBack.parentNode) pageBack.remove(); return; }
@@ -6477,7 +6491,7 @@ function selectThought(t, mark) {
         </div>
       </div>
       <div class="note-clean-bar">
-        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(backToListLabel())}</button>
+        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(noteReturn && noteReturn.id === t.id ? noteReturn.label : backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
@@ -6570,7 +6584,11 @@ function selectThought(t, mark) {
     noteCleanBtn.setAttribute('aria-label', on ? 'Show all' : 'Just the note');
   });
   // The strip over the clean note: back to the list, Edit, Show everything.
-  document.getElementById('noteCleanBack').addEventListener('click', returnToList);
+  document.getElementById('noteCleanBack').addEventListener('click', () => {
+    const r = noteReturn && noteReturn.id === t.id ? noteReturn : null;
+    noteReturn = null;
+    if (r) { if (confirmLeavingEdit()) r.go(); } else returnToList();
+  });
   // Edit from the clean note opens the writing view, already writing: it is
   // clean too, and it has Focus, Add photo, Transcribe and Record (Stewart,
   // 22 Nov 2026: "i no longer have the option to edit, and the focus option,
@@ -7572,7 +7590,7 @@ function noteArticleHtml(t) {
       <footer class="ex-foot">
         ${tags ? `<p>${tags}</p>` : ''}
         ${t.source_url ? `<p><a href="${escapeAttr(t.source_url)}">${escapeHtml(t.source_url)}</a></p>` : ''}
-        <p>From Stew's 2nd Brain · exported ${escapeHtml(formatDateInput(todayISO()))}</p>
+        <p>From Sea Glass · exported ${escapeHtml(formatDateInput(todayISO()))}</p>
       </footer>
     </article>`;
 }
@@ -7934,6 +7952,9 @@ function wireCleanButton(card, focusEl) {
 const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
 
 let composeReturn = null;
+// A note opened from somewhere other than a list (a journal entry from Today,
+// 9 Dec 2026): its back button returns there instead of to the notes.
+let noteReturn = null;
 let taskOpenedElsewhere = false;
 function showComposer(prefill, parentId, opts) {
   opts = opts || {};
@@ -13203,6 +13224,8 @@ async function openTodaysJournal() {
   const today = todayISO();
   const existing = allJournal.find(t => journalDate(t) === today);
   if (existing) {
+    noteReturn = composeReturn ? { id: existing.id, label: '← Back to Today', go: showTodayScreen } : null;
+    composeReturn = null;
     selectThought(existing);
     startEdit(existing, existing.content.length,
       morningWanted(existing.content) ? { fill: journalMorning(today) } : null);
@@ -13274,7 +13297,7 @@ function setViewMode(mode) {
   const lists = mode === 'lists';
 
   const head = document.querySelector('.drawer-title');
-  if (head) head.innerHTML = notes ? 'Stew\'s 2nd&nbsp;<em>Brain</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
+  if (head) head.innerHTML = notes ? 'Sea&nbsp;<em>Glass</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
   document.getElementById('modeLists').setAttribute('aria-pressed', String(lists));
   document.getElementById('listsRow').hidden = !lists;
   document.getElementById('modeNotes').setAttribute('aria-pressed', String(notes));
