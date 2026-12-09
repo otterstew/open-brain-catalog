@@ -2861,6 +2861,10 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-add__date { background: var(--paper); border: 1px solid var(--stone); border-radius: var(--r-sm); color: var(--ink); padding: 4px 6px; font: inherit; font-size: var(--t-sm); min-height: 32px; }
   .today-journal__acts { display: inline-flex; align-items: center; gap: var(--s3); }
   .today-tabs { overflow-x: auto; scrollbar-width: none; }
+  /* 9 Dec 2026 (Stewart): spread out and a little bolder. */
+  .today-tabs { gap: var(--s7); }
+  .today-tabs .o-tab { font-size: var(--t-lg); font-weight: 600; padding: var(--s3) 0; }
+  @media (max-width: 760px) { .today-tabs { gap: var(--s6); } }
   .today-tasks .o-tasks { margin-bottom: var(--s3); }
   .today-tasks .o-task.is-done { opacity: .6; transition: opacity .6s; }
   .today-empty { padding: var(--s3) 0; list-style: none; }
