@@ -4125,6 +4125,15 @@ const HIDDEN_TAGS = 'ob.hiddenTags';
 let hiddenTopics = new Set();
 try { hiddenTopics = new Set(JSON.parse(localStorage.getItem(HIDDEN_TAGS) || '[]').map(x => String(x).trim().toLowerCase()).filter(Boolean)); } catch (_) { /* storage blocked */ }
 function saveHiddenTopics() { try { localStorage.setItem(HIDDEN_TAGS, JSON.stringify([...hiddenTopics])); } catch (_) {} }
+// The Journal tag is hidden once, the first time this version runs on a
+// device; showing it again with the eye is then remembered like any tag.
+try {
+  if (!localStorage.getItem('ob.journalHiddenOnce')) {
+    hiddenTopics.add('journal');
+    saveHiddenTopics();
+    localStorage.setItem('ob.journalHiddenOnce', '1');
+  }
+} catch (_) { hiddenTopics.add('journal'); }
 // 9 Dec 2026. Stewart: closing the "Hiding N tags" box must not throw away
 // his choices. Showing the hidden notes is now a look, for this visit only
 // (peekHidden); the hidden set itself changes only through the eye buttons.
@@ -4678,8 +4687,11 @@ function isJournalEntry(t) {
 function isPinned(t) {
   return (t.topics || []).some(x => x.trim().toLowerCase() === 'pinned');
 }
+// 9 Dec 2026: Journal days are notes under the Journal tag, so the tag list
+// and Ask can reach them; that tag starts hidden (below), so the notes list
+// looks as it did until he picks it or shows it.
 function inNotesView(t) {
-  return t.type !== 'task' && !isJournalEntry(t) && t.shelved === showShelved;
+  return t.type !== 'task' && t.shelved === showShelved;
 }
 function noteThoughts() {
   return allThoughts.filter(inNotesView);
