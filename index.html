@@ -4043,6 +4043,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
       <div class="journal-row" id="journalRow" hidden>
         <button class="task-btn" id="journalToday" type="button">Today’s entry</button>
+        <button class="task-btn ghost" type="button" data-plate title="Photograph a meal: the calories are estimated and added to today’s entry"><i class="ph ph-fork-knife" aria-hidden="true"></i> Plate</button>
         <button class="task-btn ghost" id="journalTemplateBtn" type="button"
                 title="The headings every new entry starts with">Template</button>
       </div>
@@ -14268,6 +14269,77 @@ async function addToTodaysJournal(text) {
   return m[1];
 }
 
+/* ---------- Plate: calories from a photo (10 Dec 2026) ----------
+   Stewart: "a lazy option for calorie counting — photograph the plate and the
+   app estimates." One tap opens the camera; the server's /plate route guesses
+   the food and its calories (food.ts), and one line goes into today's journal
+   with the photo, so the day's eating sits with the rest of the day. It is a
+   guess from a picture, so every line carries a range. */
+const PLATE_LINE_RE = /about ([\d,]+) kcal/g;
+function plateTotal(text) {
+  let sum = 0, m;
+  PLATE_LINE_RE.lastIndex = 0;
+  while ((m = PLATE_LINE_RE.exec(String(text || '')))) sum += parseInt(m[1].replace(/,/g, ''), 10) || 0;
+  return sum;
+}
+function plateLine(plate, photoPath, when) {
+  const d = when || new Date();
+  const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const h = d.getHours();
+  const meal = plate.meal || (h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner');
+  const k = x => Number(x).toLocaleString('en-GB');
+  const what = plate.items.map(i => i.name).join(', ');
+  let line = '**' + meal.charAt(0).toUpperCase() + meal.slice(1) + ' ' + hhmm + '** · about ' + k(plate.kcal) +
+    ' kcal (' + k(plate.low) + '–' + k(plate.high) + ')' + (what ? ' — ' + what : '');
+  if (plate.note) line += ' _(' + plate.note + ')_';
+  if (photoPath) line += '\n![Plate](photo:' + photoPath + ')';
+  return line;
+}
+let plateBusy = false;
+async function logPlate(file) {
+  if (!file || plateBusy) return;
+  plateBusy = true;
+  showToastStatus('Looking at the plate…');
+  try {
+    const image = await shrinkPhoto(file, 1280, 0.8);
+    const [plate, path] = await Promise.all([
+      photoRequest('/plate', { image }),
+      uploadNotePhoto(file).catch(() => null),   // the estimate still counts without the photo
+    ]);
+    if (!plate || plate.food === false) { showToastStatus('No food found in that photo — nothing added.'); return; }
+    // An open editor sends its words first, so the line is not written over.
+    confirmLeavingEdit();
+    const id = await addToTodaysJournal(plateLine(plate, path));
+    await loadAll();
+    const entry = findThought(id);
+    const total = entry ? plateTotal(entry.content) : plate.kcal;
+    // Tapped on Today: stay there, redrawn. Anywhere else: open the entry.
+    if (main.querySelector('.today-screen')) showTodayScreen();
+    else if (entry) selectThought(entry);
+    showToastStatus('Added: about ' + Number(plate.kcal).toLocaleString('en-GB') + ' kcal. Today so far: about ' +
+      Number(total).toLocaleString('en-GB') + ' kcal.');
+  } catch (err) {
+    showToastStatus('Could not estimate that plate — ' + err.message);
+  } finally {
+    plateBusy = false;
+  }
+}
+const plateInput = document.createElement('input');
+plateInput.type = 'file';
+plateInput.accept = 'image/*';
+plateInput.setAttribute('capture', 'environment');
+plateInput.hidden = true;
+document.body.appendChild(plateInput);
+plateInput.addEventListener('change', () => {
+  const f = plateInput.files && plateInput.files[0];
+  plateInput.value = '';
+  logPlate(f);
+});
+// The buttons are drawn and redrawn with their screens, so one listener for all.
+document.addEventListener('click', ev => {
+  if (ev.target.closest('[data-plate]')) { ev.preventDefault(); plateInput.click(); }
+});
+
 async function fileInboxItem(card, kind) {
   const item = inboxItems.find(x => x.id === card.dataset.id);
   if (!item || card.classList.contains('is-busy')) return;
@@ -14388,6 +14460,7 @@ function showTodayScreen() {
         <section class="today-journal" aria-label="Today's journal">
           <div class="today-journal__head"><h2 class="today-h today-h--journal">Journal</h2>
             <span class="today-journal__acts"><button type="button" class="o-btn o-btn--quiet o-btn--sm today-journal__all">All days</button>
+            <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-plate title="Photograph a meal: the calories are estimated and added to today’s entry"><i class="ph ph-fork-knife" aria-hidden="true"></i> Plate</button>
             <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></span></div>
           <div class="today-journal__body" id="todayJournal"><p class="o-meta">Reading today’s entry…</p></div>
         </section>

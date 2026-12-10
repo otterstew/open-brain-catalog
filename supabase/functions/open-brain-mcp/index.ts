@@ -14,6 +14,7 @@ import { fallbackSuggestion, FILED_AS, type InboxRow, normaliseSuggestion, SORTE
 import { checkTelegramText, sendTelegram, TELEGRAM_MAX } from "./telegram.ts";
 import { planHeadingChange, planTagMove, type SideRow, type TagRow } from "./tagplaces.ts";
 import { ASK_LIMITS, ASK_MODEL_DEFAULT, checkAsk, formatNote, formatNoteList, type ModelMessage, type NoteRegistry, type NoteRow, runAsk } from "./ask.ts";
+import { PLATE_PROMPT, parsePlate } from "./food.ts";
 import { AUDIO_BUCKET, audioFormat, cleanAudioPaths, cleanPaths, cleanTranscript, decodeAudio, decodeImage, isAudioPath, newAudioPath, newPhotoPath, PHOTO_BUCKET, PHOTO_SIGN_SECONDS, toBase64, TRANSCRIBE_MAX_BYTES, TRANSCRIBE_MODEL } from "./photos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -663,6 +664,34 @@ async function readPhoto(c: Context): Promise<Response> {
     .replace(/^```[a-z]*\n?|\n?```$/g, "")
     .trim();
   return json({ text });
+}
+
+// --- Calories from a photo of a plate (see food.ts) ---
+// JSON { image: <data URL> } → { food, items, kcal, low, high, meal, note }.
+// The photo is not kept here; the catalog stores its own copy with the note.
+async function estimatePlate(c: Context): Promise<Response> {
+  let image = "";
+  try { image = String((await c.req.json()).image || ""); } catch { return photoJson({ error: "Send JSON: { image: <data URL> }." }, 400); }
+  if (!/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(image)) return photoJson({ error: "That is not a JPEG, PNG or WebP image." }, 400);
+  if (image.length > PHOTO_MAX_CHARS) return photoJson({ error: "That photo is too large." }, 413);
+  const r = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: PHOTO_MODEL,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [{ role: "user", content: [
+        { type: "text", text: PLATE_PROMPT },
+        { type: "image_url", image_url: { url: image } },
+      ] }],
+    }),
+  });
+  if (!r.ok) return photoJson({ error: `The estimating service failed (HTTP ${r.status}): ${(await r.text()).slice(0, 200)}` }, 502);
+  const d = await r.json();
+  const plate = parsePlate(String(d?.choices?.[0]?.message?.content ?? ""));
+  if (!plate) return photoJson({ error: "The estimate came back unreadable. Try another photo." }, 502);
+  return photoJson(plate);
 }
 
 // --- MCP Server Setup ---
@@ -3403,6 +3432,9 @@ app.all("*", async (c) => {
   }
   if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/read-photo")) {
     return readPhoto(c);
+  }
+  if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/plate")) {
+    return estimatePlate(c);
   }
   if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/photos/upload")) {
     return uploadPhoto(c);
