@@ -3883,8 +3883,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
       <div class="tag-extras" id="tagExtras" hidden></div>
       <div class="import-status" id="tagStatus"></div>
       <div class="import-actions">
-        <button class="import-btn" id="importTagSave" type="button">Save tags</button>
-        <button class="import-btn ghost" id="importTagSkip" type="button">Leave as they are</button>
+        <button class="import-btn" id="importTagSave" type="button" hidden style="display:none">Save tags</button>
+        <button class="import-btn" id="importTagSkip" type="button">Done</button>
         <button class="import-btn ghost" id="tagShowAll" type="button" hidden style="display:none">Show all</button>
       </div>
     </div>
@@ -4267,12 +4267,69 @@ let lastSearchQuery = '';
 // switching to the task list to look something up used to destroy it silently.
 // `editorIsDirty` is installed by whichever editor is open and answers whether
 // it holds changes; every route out of an editor goes through
-// `confirmLeavingEdit` first. Deliberately a confirm and not an autosave: a
-// half-written note saved over the finished one is a worse failure than a
-// prompt, and update_thought's content is a full replacement.
+// `confirmLeavingEdit` first. Until 10 Dec 2026 this was deliberately a
+// confirm and not an autosave (a half-written note saved over the finished
+// one); the editors now save themselves, guarded as described below.
 let editorIsDirty = null;   // () => boolean, or null when no editor is open
 
+// ---------- autosave (10 Dec 2026) ----------
+// Stewart: notes, tasks, lists and the journal should save themselves, with
+// no Save button. The worry above (a half-written note saved over the
+// finished one) is met two ways: every change is also kept on this device
+// until the archive has it (`rescue*`), and a note is only sent after a pause
+// in typing, never mid-word. An editor that saves itself installs
+// `editorFlush`; leaving it sends what is left rather than asking.
+let editorFlush = null;     // () => void, or null
+
+// A save that waits for a pause, runs one at a time, and can be hurried.
+// `saveFn` decides for itself whether anything has changed.
+function makeAutosave(saveFn, delay) {
+  let timer = null, chain = Promise.resolve();
+  const run = () => {
+    clearTimeout(timer); timer = null;
+    chain = chain.catch(() => {}).then(() => saveFn());
+    return chain;
+  };
+  return {
+    kick() { clearTimeout(timer); timer = setTimeout(() => { run().catch(() => {}); }, delay || 1500); },
+    flush: run,
+    waiting: () => timer !== null,
+  };
+}
+
+// What has been typed but not yet confirmed saved, kept on this device so a
+// failed save, a closed tab or a dead battery loses nothing.
+const RESCUE_KEY = 'ob-autosave-rescue';
+function rescueAll() { try { return JSON.parse(localStorage.getItem(RESCUE_KEY) || '{}') || {}; } catch (_) { return {}; } }
+function rescueKeep(key, data) {
+  try { const all = rescueAll(); all[key] = Object.assign({ at: Date.now() }, data); localStorage.setItem(RESCUE_KEY, JSON.stringify(all)); } catch (_) { /* storage blocked */ }
+}
+function rescueDrop(key) {
+  try { const all = rescueAll(); if (key in all) { delete all[key]; localStorage.setItem(RESCUE_KEY, JSON.stringify(all)); } } catch (_) { /* storage blocked */ }
+}
+function rescuePeek(key) { return rescueAll()[key] || null; }
+
+// A save that failed after its editor had gone: say so once, plainly.
+function autosaveFailed(what, err) {
+  const msg = 'Not saved yet — ' + what + ' (' + (err && err.message || err) + '). Kept on this device; it comes back when you open it again.';
+  if (typeof showToastStatus === 'function') showToastStatus(msg); else alert(msg);
+}
+
+// Hurry any waiting save when the app goes to the background (a phone
+// switching apps may never come back to finish the pause).
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && editorFlush) editorFlush(true);
+});
+
 function confirmLeavingEdit() {
+  // Details, if open, sends whatever is waiting.
+  try { if (tagAuto && tagAuto.waiting()) tagAuto.flush().catch(() => {}); } catch (_) { /* not set up yet */ }
+  // An editor that saves itself is never "left with changes": send them.
+  if (editorFlush) {
+    const f = editorFlush; editorFlush = null; editorIsDirty = null;
+    f();
+    return true;
+  }
   if (!editorIsDirty || !editorIsDirty()) return true;
   const ok = confirm(
     'This note has changes you have not saved.\n\n' +
@@ -7371,8 +7428,7 @@ function startEdit(t, anchorOffset, opts) {
       </div>
       <div class="index-card-foot compose-actions edit-actions">
         <span class="compose-status edit-status"></span>
-        <button class="compose-cancel edit-cancel" type="button">Cancel</button>
-        <button class="compose-save edit-save" type="button">Save changes</button>
+        <button class="compose-cancel edit-cancel" type="button">Done</button>
       </div>
       <div class="index-card-body">
         <div class="edit-body-sticky">
@@ -7392,8 +7448,7 @@ function startEdit(t, anchorOffset, opts) {
            the reading ends rather than by scrolling back to the header. -->
       <div class="index-card-foot compose-actions edit-actions edit-actions-bottom">
         <span class="compose-status edit-status"></span>
-        <button class="compose-cancel edit-cancel" type="button">Cancel</button>
-        <button class="compose-save edit-save" type="button">Save changes</button>
+        <button class="compose-cancel edit-cancel" type="button">Done</button>
       </div>
     </div>
   `;
@@ -7435,26 +7490,24 @@ function startEdit(t, anchorOffset, opts) {
   const editSnapshot = () =>
     EDIT_FIELDS.map(id => (document.getElementById(id) || {}).value || '').join('\u0000');
   let editOriginal = editSnapshot();
-  editorIsDirty = () => {
-    // The editor may already have been replaced by whatever we were guarding
-    // against; there is nothing left to lose in that case.
-    if (!document.getElementById('editContent')) return false;
-    return editSnapshot() !== editOriginal;
-  };
+  // Saves itself (10 Dec 2026), so there is no unsaved-work question.
+  editorIsDirty = null;
 
-  // Two identical action bars, top and bottom; every handler drives both so
-  // they never disagree about whether a save is in flight.
   const cancelBtns = Array.from(main.querySelectorAll('.edit-cancel'));
-  const saveBtns = Array.from(main.querySelectorAll('.edit-save'));
   const statusEls = Array.from(main.querySelectorAll('.edit-status'));
   const bodyEl = document.getElementById('editContent');
+  // Held as elements, so a save still reads them after the editor has gone.
+  const els = {};
+  EDIT_FIELDS.forEach(id => { els[id] = document.getElementById(id); });
+  const valueNow = () => EDIT_FIELDS.map(id => els[id].value || '').join('\u0000');
+  const rescueKey = 'note:' + t.id;
+  const kept = rescuePeek(rescueKey);
+  if (kept && typeof kept.content === 'string' && kept.content.trim() && kept.content.trim() !== String(t.content).trim()) {
+    bodyEl.value = kept.content;
+  } else if (kept) rescueDrop(rescueKey);
 
   function setStatus(message, colour) {
     statusEls.forEach(el => { el.textContent = message; el.style.color = colour; });
-  }
-  function setBusy(busy) {
-    saveBtns.forEach(b => { b.disabled = busy; b.textContent = busy ? 'Saving…' : 'Save changes'; });
-    cancelBtns.forEach(b => { b.disabled = busy; });
   }
 
   function autoGrow() {
@@ -7478,7 +7531,7 @@ function startEdit(t, anchorOffset, opts) {
     if (!f || !bodyEl.isConnected) return;
     const untouched = editSnapshot() === editOriginal;
     fillTextarea(bodyEl, f);
-    if (untouched) editOriginal = editSnapshot();
+    if (untouched) { editOriginal = editSnapshot(); lastSeen = valueNow(); }
     if (f.note) setStatus(f.note, 'var(--ink-3)');
   }).catch(() => {});
   if (anchorOffset != null) {
@@ -7501,73 +7554,73 @@ function startEdit(t, anchorOffset, opts) {
     if (statusEls[0].textContent.startsWith('Date not recognised')) setStatus('', '');
   });
 
-  cancelBtns.forEach(b => b.addEventListener('click', () => {
-    if (!confirmLeavingEdit()) return;
-    const mark = readingMark(bodyEl);
-    editingId = null;
-    editorIsDirty = null;
-    selectThought(t, mark);
-  }));
-
-  saveBtns.forEach(b => b.addEventListener('click', save));
-
+  // What the archive holds, field by field; a save sends only what differs.
+  let saved = {
+    title: t.title || '', author: t.author || '', published: t.published_date || '',
+    source: t.source || '', url: t.source_url || '', content: t.content, tags: t.topics.slice(),
+  };
   async function save() {
-    const newContent = document.getElementById('editContent').value.trim();
-    if (!newContent) {
-      setStatus('Content cannot be empty.', 'var(--fail)');
-      return;
-    }
-    const newTitle = document.getElementById('editTitle').value.trim();
-    const newAuthor = document.getElementById('editAuthor').value.trim();
-    const newPublished = parseDateInput(document.getElementById('editPublished').value);
-    if (newPublished === null) {
-      setStatus('Date not recognised — try 01/08/1974, 1 Aug 1974 or 1974-08-01.', 'var(--fail)');
-      document.getElementById('editPublished').focus();
-      return;
-    }
-    const newSource = document.getElementById('editSource').value.trim();
-    const newTags = document.getElementById('editTags').value.split(',').map(s => s.trim()).filter(Boolean);
-    const newUrl = document.getElementById('editUrl').value.trim();
-
-    // Read the position before the save: the card is rebuilt afterwards.
-    const mark = readingMark(bodyEl);
-    setBusy(true);
-    setStatus('Saving changes…', 'var(--ink-3)');
-
-    const args = {
-      id: t.id,
-      title: newTitle || null,
-      author: newAuthor || null,
-      published_date: newPublished || null,
-      source_name: newSource || null,
-      source_url: newUrl || null,
-      topics: newTags,
+    const v = id => els[id].value.trim();
+    const now = {
+      title: v('editTitle'), author: v('editAuthor'), published: parseDateInput(els.editPublished.value),
+      source: v('editSource'), url: v('editUrl'), content: v('editContent'),
+      tags: els.editTags.value.split(',').map(x => x.trim()).filter(Boolean),
     };
-    if (newContent !== t.content) args.content = newContent;
-
-    // Stamp the note as revised, but only if this edit really changed
-    // something — opening the editor and saving out of habit is not a revision,
-    // and neither is a housekeeping script tidying tags.
-    const unchanged =
-      newTitle === (t.title || '') &&
-      newAuthor === (t.author || '') &&
-      newPublished === (t.published_date || '') &&
-      newSource === (t.source || '') &&
-      newUrl === (t.source_url || '') &&
-      newContent === t.content &&
-      newTags.join('\u0000') === t.topics.join('\u0000');
-    if (!unchanged) args.updated_date = todayISO();
-
+    if (!now.content) { setStatus('An empty note is not saved.', 'var(--fail)'); return; }
+    if (now.published === null) now.published = saved.published;   // the date waits until it reads
+    const args = { id: t.id };
+    if (now.title !== saved.title) args.title = now.title || null;
+    if (now.author !== saved.author) args.author = now.author || null;
+    if (now.published !== saved.published) args.published_date = now.published || null;
+    if (now.source !== saved.source) args.source_name = now.source || null;
+    if (now.url !== saved.url) args.source_url = now.url || null;
+    if (now.tags.join('\u0000') !== saved.tags.join('\u0000')) args.topics = now.tags;
+    if (now.content !== String(saved.content).trim()) args.content = now.content;
+    if (Object.keys(args).length === 1) return;
+    args.updated_date = todayISO();
+    if (bodyEl.isConnected) setStatus('Saving…', 'var(--ink-3)');
     try {
       await callTool('update_thought', args);
-      editingId = null;
-      editorIsDirty = null;
-      await refreshAndReselect(t.id, mark);
     } catch (err) {
-      setBusy(false);
-      setStatus('Could not save — ' + err.message, 'var(--fail)');
+      if (bodyEl.isConnected) setStatus('Not saved yet — ' + err.message + '. Kept on this device; trying again as you write.', 'var(--fail)');
+      throw err;
     }
+    saved = now;
+    const live = findThought(t.id);
+    [t, live].forEach(x => { if (!x) return;
+      Object.assign(x, { title: now.title || x.title, author: now.author || null, published_date: now.published || null,
+        source: now.source || null, source_url: now.url || null, content: now.content, topics: now.tags.slice() }); });
+    if (els.editContent.value.trim() === now.content) rescueDrop(rescueKey);
+    if (bodyEl.isConnected) setStatus('Saved', 'var(--ink-3)');
   }
+  const auto = makeAutosave(save, 1500);
+  const flushHere = () => auto.flush().catch(err => autosaveFailed('“' + (t.title || 'a note') + '”', err));
+  editorFlush = flushHere;
+  let lastSeen = editOriginal;
+  const onChange = () => {
+    const now = valueNow();
+    if (now === lastSeen) return;
+    lastSeen = now;
+    rescueKeep(rescueKey, { content: els.editContent.value });
+    auto.kick();
+  };
+  EDIT_FIELDS.forEach(id => els[id].addEventListener('input', onChange));
+  // Transcribe, Record and the link picker can type in without an input event.
+  const edTick = setInterval(() => {
+    if (!bodyEl.isConnected) { clearInterval(edTick); return; }
+    if (!auto.waiting()) onChange();
+  }, 3000);
+
+  // Done: send what is left, then show the note.
+  cancelBtns.forEach(b => b.addEventListener('click', () => {
+    const mark = readingMark(bodyEl);
+    if (editorFlush === flushHere) editorFlush = null;
+    editingId = null;
+    auto.flush().then(() => refreshAndReselect(t.id, mark), err => {
+      autosaveFailed('“' + (t.title || 'a note') + '”', err);
+      selectThought(t, mark);
+    });
+  }));
 }
 
 /* ---------- export a note (4 Nov 2026) ----------
@@ -7743,7 +7796,6 @@ function openWritingView(t, startWriting) {
       ${CAN_RECORD ? '<button type="button" class="rec-add" data-wv="rec" aria-pressed="false" aria-label="Record a sound" hidden><i class="ph ph-waveform" aria-hidden="true"></i><span class="btn-lbl"> Record</span></button>' : ''}
       <span class="o-bar__spacer"></span>
       <span class="wv-status o-meta" aria-live="polite"></span>
-      <button type="button" data-wv="save" hidden>Save</button>
     </div>
     <article class="o-note">
       <div class="o-dateline">${escapeHtml(dateline)}${t.type ? ' · ' + escapeHtml(typeStyle(t.type).label) : ''}</div>
@@ -7759,9 +7811,16 @@ function openWritingView(t, startWriting) {
 
   const $ = sel => view.querySelector(sel);
   const read = $('.wv-read'), edit = $('.wv-edit'), back = $('.wv-back'), ta = $('.wv-text');
-  const modeBtn = $('[data-wv="mode"]'), focusBtn = $('[data-wv="focus"]'), saveBtn = $('[data-wv="save"]');
+  const modeBtn = $('[data-wv="mode"]'), focusBtn = $('[data-wv="focus"]');
   const statusEl = $('.wv-status');
   ta.value = t.content;
+  // Words typed last time that never reached the archive come back (autosave).
+  const rescueKey = 'note:' + t.id;
+  const kept = rescuePeek(rescueKey);
+  if (kept && typeof kept.content === 'string' && kept.content.trim() && kept.content.trim() !== String(t.content).trim()) {
+    ta.value = kept.content;
+    startWriting = true;
+  } else if (kept) rescueDrop(rescueKey);
 
   const status = (msg, bad) => { statusEl.textContent = msg || ''; statusEl.style.color = bad ? 'var(--fail)' : ''; };
 
@@ -7769,7 +7828,7 @@ function openWritingView(t, startWriting) {
     read.innerHTML = renderBodyHtml(ta.value);
     read.querySelectorAll('.thought-link[data-id]').forEach(el => el.addEventListener('click', () => {
       const found = findThought(el.getAttribute('data-id'));
-      if (found && close()) selectThought(found);
+      if (found) close(false, () => selectThought(found));
     }));
   }
 
@@ -7799,17 +7858,15 @@ function openWritingView(t, startWriting) {
     read.hidden = writing;
     edit.hidden = !writing;
     focusBtn.hidden = !writing;
-    saveBtn.hidden = !writing;
     $('[data-wv="photo"]').hidden = !writing;
     if ($('[data-wv="mic"]')) { $('[data-wv="mic"]').hidden = !writing; if (!writing && activeMic) activeMic.rec.stop(); }
     if ($('[data-wv="rec"]')) $('[data-wv="rec"]').hidden = !writing;
     modeBtn.textContent = writing ? 'Read' : 'Write';
-    // On a touch screen the options stay up while writing, so Save is always
-    // in reach (Stewart, 26 Nov 2026: added to a journal entry on the phone
-    // and found no save option; the bar had slid away after 1.8s).
+    // On a touch screen the options stay up while writing, so the saving
+    // status is always in sight (Stewart, 26 Nov 2026).
     view.classList.toggle('is-writing', writing);
     if (writing) { paint(); ta.focus({ preventScroll: true }); }
-    else renderRead();
+    else { renderRead(); auto.flush().catch(() => {}); }
   }
 
   function setFocus(on) {
@@ -7819,42 +7876,57 @@ function openWritingView(t, startWriting) {
     if (writing) paint();
   }
 
-  const dirty = () => writing && ta.value !== original;
-  const previousGuard = editorIsDirty;
-  editorIsDirty = () => (document.body.contains(view) && dirty()) || (previousGuard ? previousGuard() : false);
-
+  // Saves itself (10 Dec 2026): a pause in typing sends the words, and so
+  // does leaving. `original` is what the archive is known to hold.
+  const dirty = () => ta.value.trim() !== String(original).trim();
+  let savedAny = false;
   async function save() {
     const v = ta.value.trim();
-    if (!v) { status('The note cannot be empty.', true); return; }
-    if (v === t.content) { original = ta.value; status('No changes to save.'); return; }
-    saveBtn.disabled = true;
+    if (!v || v === String(original).trim()) return;
     status('Saving…');
     try {
       await callTool('update_thought', { id: t.id, content: v, updated_date: todayISO() });
-      original = ta.value;
+      original = v;
+      savedAny = true;
+      t.content = v;
+      const live = findThought(t.id); if (live) live.content = v;
+      if (ta.value.trim() === v) rescueDrop(rescueKey);
       status('Saved');
-      await refreshAndReselect(t.id);
-      t = findThought(t.id) || t;
-      // Rebuilding the note behind us reset the guard; this view still has one.
-      editorIsDirty = () => (document.body.contains(view) && dirty());
     } catch (err) {
-      status('Could not save — ' + err.message, true);
-    } finally {
-      saveBtn.disabled = false;
+      status('Not saved yet — ' + err.message + '. Kept on this device; trying again as you write.', true);
+      throw err;
     }
   }
+  const auto = makeAutosave(save, 1500);
+  const previousFlush = editorFlush;
+  const flushHere = () => auto.flush().catch(err => autosaveFailed('a note', err));
+  editorFlush = flushHere;
 
-  // Close; `quiet` skips the unsaved-work question (used when a new view replaces this one).
-  function close(quiet) {
-    if (!quiet && dirty() && !confirm('This note has changes you have not saved.\n\nLeave without saving? The text cannot be recovered.')) return false;
-    view.remove();
-    document.documentElement.classList.remove('wv-on');
-    document.removeEventListener('keydown', onKey, true);
-    document.removeEventListener('selectionchange', onSelect);
-    window.removeEventListener('popstate', onPop);
-    editorIsDirty = previousGuard && document.getElementById('editContent') ? previousGuard : null;
-    wvOpen = null;
-    if (history.state && history.state.wv) { leavingByButton = true; history.back(); }
+  // Close; `quiet` skips nothing now (there is nothing to ask), but still
+  // means "a new view replaces this one". Whatever is unsaved is sent.
+  function close(quiet, then) {
+    const finish = () => {
+      view.remove();
+      document.documentElement.classList.remove('wv-on');
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('selectionchange', onSelect);
+      window.removeEventListener('popstate', onPop);
+      if (editorFlush === flushHere) editorFlush = previousFlush && document.getElementById('editContent') ? previousFlush : null;
+      wvOpen = null;
+      if (history.state && history.state.wv) { leavingByButton = true; history.back(); }
+    };
+    const needs = dirty() && ta.value.trim();
+    finish();
+    const after = () => {
+      // The note behind was drawn before these words; draw it again.
+      // Only when that note is still what is showing, so leaving for
+      // somewhere else is not pulled back to it.
+      const card = document.getElementById('noteCard');
+      if (savedAny && !then && card && card.dataset.noteId === t.id) refreshAndReselect(t.id).catch(() => {});
+      if (then) then();
+    };
+    if (needs || auto.waiting()) auto.flush().then(after, err => { autosaveFailed('a note', err); if (then) then(); });
+    else after();
     return true;
   }
 
@@ -7865,30 +7937,33 @@ function openWritingView(t, startWriting) {
   // unsaved work: it clears editorIsDirty on "leave", keeps it on "stay".
   function onPop() {
     if (leavingByButton) return;
-    if (editorIsDirty && dirty()) {
-      history.pushState(Object.assign({}, history.state, { wv: true }), '');
-      return;
-    }
     close(true);
   }
   window.addEventListener('popstate', onPop);
 
   function onKey(ev) {
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); }
-    else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 's' && writing) { ev.preventDefault(); save(); }
+    else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 's' && writing) { ev.preventDefault(); auto.flush().catch(() => {}); }
   }
   function onSelect() { if (writing && focusOn && document.activeElement === ta) paint(); }
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('selectionchange', onSelect);
 
-  ta.addEventListener('input', () => { paint(); status(''); });
+  ta.addEventListener('input', () => {
+    paint();
+    if (dirty()) { rescueKeep(rescueKey, { content: ta.value }); status(''); auto.kick(); }
+  });
   window.addEventListener('resize', () => { if (writing) grow(); }, { passive: true });
 
   $('[data-wv="close"]').addEventListener('click', () => close());
   modeBtn.addEventListener('click', () => setMode(!writing));
   focusBtn.addEventListener('click', () => setFocus(!focusOn));
-  saveBtn.addEventListener('click', save);
   wirePhotoButtons(view, ta);
+  // Transcribe and Record type in without an input event on some phones.
+  const wvTick = setInterval(() => {
+    if (!document.body.contains(view)) { clearInterval(wvTick); return; }
+    if (dirty() && ta.value.trim() && !auto.waiting()) { rescueKeep(rescueKey, { content: ta.value }); auto.kick(); }
+  }, 3000);
 
   // A tap shows or hides the options on a touch screen. While writing, the
   // text takes taps for the cursor, so there the strip along the top does it.
@@ -8012,8 +8087,8 @@ function showComposer(prefill, parentId, opts) {
       </div>
       <div class="index-card-foot compose-actions">
         <span class="compose-status" id="composeStatus"></span>
-        <button class="compose-cancel" id="composeCancel" type="button">${startWays ? 'Discard' : 'Cancel'}</button>
-        <button class="compose-save" id="composeSave" type="button">Save to archive</button>
+        <button class="compose-cancel" id="composeCancel" type="button">Discard</button>
+        <button class="compose-save" id="composeSave" type="button">Done</button>
       </div>
     </div>
   `;
@@ -8067,7 +8142,16 @@ function showComposer(prefill, parentId, opts) {
                           'composeTags', 'composeUrl', 'composeText'];
   const snapshot = () => COMPOSE_FIELDS.map(id => (field(id) || {}).value || '').join('\u0000');
   let original = snapshot();
-  editorIsDirty = (startWays && draftKept) ? null : () => Boolean(field('composeText')) && snapshot() !== original;
+  // Saves itself (10 Dec 2026): nothing to ask about on the way out.
+  editorIsDirty = null;
+  // A journal entry or linked note has no draft of its own; it is kept here
+  // instead until the archive has it.
+  const rescueKey = 'compose:' + (opts.title || (parentId ? 'linked:' + parentId : 'new'));
+  if (!startWays && !restored) {
+    const kept = rescuePeek(rescueKey);
+    if (kept && kept.text && kept.text.trim()) { textEl.value = kept.text; restored = true; }
+  }
+  if (!startWays) textEl.addEventListener('input', () => { if (snapshot() !== original) rescueKeep(rescueKey, { text: textEl.value }); });
   function leave() {
     if (!confirmLeavingEdit()) return false;
     editorIsDirty = null;
@@ -8127,98 +8211,102 @@ function showComposer(prefill, parentId, opts) {
     if (f.note) setStatus(f.note, 'var(--ink-3)');
   }).catch(() => {});
 
-  cancelBtn.addEventListener('click', () => {
-    if (startWays && draftKept) {
-      if ((textEl.value.trim() || titleEl.value.trim()) && !confirm('Throw away this new note?')) return;
-      clearDraft();
-      if (returnTo) returnTo(); else showEmptyState();
-      return;
-    }
-    if (leave()) { if (returnTo) returnTo(); else showEmptyState(); }
-  });
-
-  async function submit() {
+  // Saves itself (10 Dec 2026). Until the note is first filed nothing goes to
+  // the archive while it is written, so the extractor reads the whole note,
+  // not the first few words: it is filed on the way out (Back, another note,
+  // the app going to the background) or by Done. After that, every pause in
+  // typing sends the words, as in any note.
+  let savedId = null, lastFiled = '';
+  async function file() {
     const content = textEl.value.trim();
-    if (!content) {
-      setStatus('Write something first.', 'var(--fail)');
-      textEl.focus();
+    if (savedId) {
+      if (!content || content === lastFiled) return;
+      if (textEl.isConnected) setStatus('Saving…', 'var(--ink-3)');
+      await callTool('update_thought', { id: savedId, content, updated_date: todayISO() });
+      lastFiled = content;
+      if (textEl.value.trim() === content) { rescueDrop(rescueKey); clearDraft(); }
+      if (textEl.isConnected) setStatus('Saved', 'var(--ink-3)');
       return;
     }
-    const published = parseDateInput(publishedEl.value);
-    if (published === null) {
-      setStatus(DATE_HINT, 'var(--fail)');
-      publishedEl.focus();
-      return;
-    }
-    const title = field('composeTitle').value.trim();
-    const author = field('composeAuthor').value.trim();
-    const source = field('composeSource').value.trim();
-    const url = field('composeUrl').value.trim();
-    const tags = field('composeTags').value.split(',').map(x => x.trim()).filter(Boolean);
-
-    saveBtn.disabled = true;
-    cancelBtn.disabled = true;
-    saveBtn.textContent = 'Saving…';
-    setStatus(parentId ? 'Sending to the archive and linking back…' : 'Sending to the archive…', 'var(--ink-3)');
-
+    if (!content || snapshot() === original) return;   // empty, or the template untouched
+    const publishedRaw = parseDateInput(publishedEl.value);
+    const published = publishedRaw === null ? '' : publishedRaw;
+    const title = field('composeTitle') ? titleEl.value.trim() : '';
+    const author = (field('composeAuthor') || {}).value || SELF_AUTHOR;
+    const source = ((field('composeSource') || {}).value || '').trim();
+    const url = ((field('composeUrl') || {}).value || '').trim();
+    const tags = ((field('composeTags') || {}).value || '').split(',').map(x => x.trim()).filter(Boolean);
+    if (textEl.isConnected) setStatus(parentId ? 'Saving and linking back…' : 'Saving…', 'var(--ink-3)');
     // What was typed is a fact and is stated; what was left blank goes to the
     // extractor to infer from the prose.
     const args = { content };
-    if (author) args.author = author;
+    if (author.trim()) args.author = author.trim();
     if (published) args.published_date = published;
     if (source) args.source_name = source;
     if (parentId) args.parent_thought_id = parentId;
-
-    let res;
-    try {
-      res = await callTool('capture_thought', args);
-    } catch (err) {
-      saveBtn.disabled = false;
-      cancelBtn.disabled = false;
-      saveBtn.textContent = 'Save to archive';
-      setStatus('Could not save — ' + err.message, 'var(--fail)');
-      return;
-    }
-    // The note exists from here on: never re-enable Save, or a retry files it twice.
-    editorIsDirty = null;
-    if (startWays) clearDraft();
-    const saved = /id: ([0-9a-f-]{36})/.exec(res);
-    const savedId = saved && saved[1];
-
-    // capture_thought takes no title, tags or URL, so those follow as an edit
-    // of the note just made, replacing whatever the extractor guessed.
+    const res = await callTool('capture_thought', args);
+    const m = /id: ([0-9a-f-]{36})/.exec(res);
+    if (!m) throw new Error('the new note’s id did not come back');
+    savedId = m[1];
+    lastFiled = content;
+    if (textEl.value.trim() === content) { rescueDrop(rescueKey); clearDraft(); }
+    // capture_thought takes no title, tags or URL, so those follow as an edit.
     const extra = {};
     if (title) extra.title = title;
     if (url) extra.source_url = url;
     if (tags.length) extra.topics = tags;
-    let extraFailed = null;
     if (Object.keys(extra).length) {
-      try {
-        if (!savedId) throw new Error('the new note’s id did not come back');
-        await callTool('update_thought', Object.assign({ id: savedId }, extra));
-      } catch (err) {
-        extraFailed = err;
-      }
+      try { await callTool('update_thought', Object.assign({ id: savedId }, extra)); }
+      catch (err) { if (textEl.isConnected) setStatus('Saved, but the title or tags did not stick — ' + err.message, 'var(--fail)'); }
     }
+    if (textEl.isConnected) setStatus('Saved', 'var(--ink-3)');
+    loadAll().catch(() => {});
+  }
+  const auto = makeAutosave(file, 1500);
+  const flushHere = () => auto.flush().catch(err => autosaveFailed(opts.label ? opts.label.toLowerCase() : 'a new note', err));
+  editorFlush = flushHere;
+  textEl.addEventListener('input', () => { if (savedId) auto.kick(); });
+  const coTick = setInterval(() => {
+    if (!textEl.isConnected) { clearInterval(coTick); return; }
+    if (savedId && !auto.waiting() && textEl.value.trim() !== lastFiled) auto.kick();
+  }, 3000);
+  setStatus(opts.intro || (restored ? 'Your unsaved note is back.' : 'Saves itself when you leave or tap Done.'), 'var(--ink-3)');
 
-    if (extraFailed) {
-      setStatus('Saved, but the title, tags or URL did not stick — ' + extraFailed.message +
-                '. Opening the note so you can add them.', 'var(--fail)');
-    } else {
-      setStatus('Saved.', 'var(--ok)');
+  // Discard: nothing goes to the archive (and once something has, it stays).
+  cancelBtn.addEventListener('click', () => {
+    if (savedId) {
+      if (editorFlush === flushHere) editorFlush = null;
+      auto.flush().catch(err => autosaveFailed('a note', err));
+      if (returnTo) returnTo(); else showEmptyState();
+      return;
     }
+    if (snapshot() !== original && textEl.value.trim() && !confirm('Throw away this new note?')) return;
+    if (editorFlush === flushHere) editorFlush = null;
+    clearDraft();
+    rescueDrop(rescueKey);
+    if (returnTo) returnTo(); else showEmptyState();
+  });
+
+  // Done: file it (if not already), then open the note.
+  async function submit() {
+    if (!textEl.value.trim()) { setStatus('Write something first.', 'var(--fail)'); textEl.focus(); return; }
+    saveBtn.disabled = true; cancelBtn.disabled = true;
+    try {
+      // An untouched template still becomes an entry when Done is asked for.
+      if (!savedId && snapshot() === original) original = '\u0001';
+      await auto.flush();
+    } catch (err) {
+      saveBtn.disabled = false; cancelBtn.disabled = false;
+      setStatus('Not saved yet — ' + err.message + '. Kept on this device.', 'var(--fail)');
+      return;
+    }
+    if (editorFlush === flushHere) editorFlush = null;
     setTimeout(async () => {
       showEmptyState();
       await loadAll();
-      // The note just saved opens, so its Details button is to hand (v187); a
-      // linked note goes back to the one it was added to.
-      const open = findThought(extraFailed || opts.openAfter || !parentId ? savedId : parentId);
+      const open = findThought(opts.openAfter || !parentId ? savedId : parentId);
       if (open) selectThought(open);
-      // Since v187 the tags and details are not asked for after saving: the
-      // note's Details button opens the same step whenever it is wanted
-      // (Stewart, 19 Nov 2026: "all the metadata additions can be a separate
-      // option or even a button"). The extractor's guessed tags stand until then.
-    }, extraFailed ? 2500 : 500);
+    }, 300);
   }
 
   saveBtn.addEventListener('click', submit);
@@ -9630,6 +9718,7 @@ let tagDraft = [];        // what the note will end up with
 let tagOriginal = [];     // what the extractor proposed, to spot new ones
 let tagResolve = null;    // resolves when the step is finished either way
 let tagNoteId = null;     // the note being confirmed
+let tagAuto = null;       // Details saving itself (10 Dec 2026)
 
 function renderTagDraft() {
   if (!tagDraft.length) {
@@ -9643,6 +9732,8 @@ function renderTagDraft() {
     }).join('');
   }
   document.getElementById('importTagSave').disabled = !tagDraft.length;
+  // Saves itself (10 Dec 2026): a tag added or taken off is sent after a moment.
+  if (tagAuto && !tagPanel.hidden && tagNoteId) tagAuto.kick();
 }
 
 function addTag(raw) {
@@ -9716,8 +9807,7 @@ async function confirmTags(id, opts) {
   const showDetails = !!(opts && opts.details);
   details.hidden = !showDetails;
   document.getElementById('tagTitleRow').hidden = !showDetails;
-  document.getElementById('importTagSave').textContent = showDetails ? 'Save' : 'Save tags';
-  document.getElementById('importTagSkip').textContent = showDetails ? 'Close' : 'Leave as they are';
+  document.getElementById('importTagSkip').textContent = 'Done';
   // Colour, links, task and delete: the rest of the note, one tap from here.
   const card = document.getElementById('noteCard');
   document.getElementById('tagShowAll').hidden = !(showDetails && card && card.classList.contains('is-clean'));
@@ -9802,49 +9892,65 @@ function setTagStatus(msg, isError) {
   tagStatus.classList.toggle('error', Boolean(isError));
 }
 
-document.getElementById('importTagSkip').addEventListener('click', finishTags);
+// Details saves itself (10 Dec 2026): what differs from the archive is sent
+// after a pause, and Done (or Escape) sends the rest and closes.
+let tagSavedSomething = false;
+async function tagSave() {
+  if (!tagNoteId) return;
+  const id = tagNoteId;
+  const same = tagDraft.length === tagOriginal.length &&
+               tagDraft.every((t, i) => t === tagOriginal[i]);
+  const extra = {}, after = {};
+  if (tagDetailOriginal) {
+    const v = x => document.getElementById(x).value.trim();
+    const pubRaw = v('tagPublished');
+    const pub = pubRaw ? parseDateInput(pubRaw) : '';
+    if (pub === null) setTagStatus('Date not recognised — try 01/08/1974, 1 Aug 1974 or 1974-08-01.', true);
+    if (v('tagTitle') && v('tagTitle') !== tagDetailOriginal.title) { extra.title = v('tagTitle'); after.title = extra.title; }
+    if (v('tagAuthor') !== tagDetailOriginal.author) { extra.author = v('tagAuthor') || null; after.author = v('tagAuthor'); }
+    if (pub !== null && (pub || '') !== tagDetailOriginal.published_date) { extra.published_date = pub || null; after.published_date = pub || ''; }
+    if (v('tagSource') !== tagDetailOriginal.source_name) { extra.source_name = v('tagSource') || null; after.source_name = v('tagSource'); }
+    if (v('tagUrl') !== tagDetailOriginal.source_url) { extra.source_url = v('tagUrl') || null; after.source_url = v('tagUrl'); }
+  }
+  if (same && !Object.keys(extra).length) return;
+  const topics = tagDraft.slice();
+  setTagStatus('Saving…');
+  const args = Object.assign({ id }, extra);
+  if (!same) args.topics = topics;
+  try {
+    await callTool('update_thought', args);
+  } catch (err) {
+    setTagStatus('Not saved yet — ' + err.message, true);
+    throw err;
+  }
+  tagSavedSomething = true;
+  if (tagNoteId === id) {
+    if (!same) tagOriginal = topics;
+    if (tagDetailOriginal) Object.assign(tagDetailOriginal, after);
+  }
+  setTagStatus('Saved');
+}
+tagAuto = makeAutosave(tagSave, 1200);
+['tagTitle', 'tagAuthor', 'tagPublished', 'tagSource', 'tagUrl'].forEach(x => {
+  const el = document.getElementById(x);
+  if (el) el.addEventListener('input', () => { if (!tagPanel.hidden) tagAuto.kick(); });
+});
+async function doneWithTags() {
+  try { await tagAuto.flush(); }
+  catch (_) { return; }   // left open, so nothing typed is lost; the status says why
+  if (tagSavedSomething) { tagSavedSomething = false; await loadAll(); }
+  finishTags();
+}
+document.getElementById('importTagSkip').addEventListener('click', doneWithTags);
 document.getElementById('tagShowAll').addEventListener('click', () => {
   finishTags();
   const b = document.getElementById('noteCleanBtn');
   if (b) b.click();
 });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && !tagPanel.hidden) { ev.preventDefault(); finishTags(); }
+  if (ev.key === 'Escape' && !tagPanel.hidden) { ev.preventDefault(); doneWithTags(); }
 });
-document.getElementById('importTagSave').addEventListener('click', async ev => {
-  const btn = ev.currentTarget;
-  const same = tagDraft.length === tagOriginal.length &&
-               tagDraft.every((t, i) => t === tagOriginal[i]);
-  // The details, when the step shows them: only what was changed is sent.
-  const extra = {};
-  if (tagDetailOriginal) {
-    const v = id => document.getElementById(id).value.trim();
-    const pubRaw = v('tagPublished');
-    const pub = pubRaw ? parseDateInput(pubRaw) : '';
-    if (pub === null) { setTagStatus('Date not recognised — try 01/08/1974, 1 Aug 1974 or 1974-08-01.', true); return; }
-    if (v('tagTitle') && v('tagTitle') !== tagDetailOriginal.title) extra.title = v('tagTitle');
-    if (v('tagAuthor') !== tagDetailOriginal.author) extra.author = v('tagAuthor') || null;
-    if ((pub || '') !== tagDetailOriginal.published_date) extra.published_date = pub || null;
-    if (v('tagSource') !== tagDetailOriginal.source_name) extra.source_name = v('tagSource') || null;
-    if (v('tagUrl') !== tagDetailOriginal.source_url) extra.source_url = v('tagUrl') || null;
-  }
-  if (same && !Object.keys(extra).length) { finishTags(); return; }
-  btn.disabled = true;
-  setTagStatus('Saving…');
-  try {
-    const args = Object.assign({ id: tagNoteId }, extra);
-    if (!same) args.topics = tagDraft;
-    await callTool('update_thought', args);
-    await loadAll();
-    setTagStatus('');
-    btn.disabled = false;
-    finishTags();
-  } catch (err) {
-    // Leave the panel open on failure, so the tags typed are not lost.
-    setTagStatus('Tags not saved — ' + err.message, true);
-    btn.disabled = false;
-  }
-});
+document.getElementById('importTagSave').addEventListener('click', doneWithTags);
 
 importSaveNew.addEventListener('click', async () => {
   const content = importText.value.trim();
@@ -12614,7 +12720,7 @@ function selectTask(t) {
       </div>` : ''}
 
       <div class="task-actions">
-        <button class="task-btn" id="tdSave" type="button">Save</button>
+        <button class="task-btn" id="tdSave" type="button" hidden style="display:none">Save</button>
         ${t.status !== 'done' && t.status !== 'dropped'
           ? '<button class="task-btn ghost" id="tdDone" type="button">Mark done</button>' +
             '<button class="task-btn ghost" id="tdDrop" type="button" title="Not doing it — kept, so the decision is on record">Drop</button>'
@@ -12648,55 +12754,70 @@ function wireTaskDetail(t) {
     msg.className = 'task-detail-status' + (tone ? ' ' + tone : '');
   };
 
-  const saveBtn = document.getElementById('tdSave');
-
-  saveBtn.addEventListener('click', async () => {
-    const title = document.getElementById('tdTitle').value.trim();
+  // Saves itself (10 Dec 2026): a pause after any change sends the task.
+  // Held as elements, so a save still reads them after the panel has gone.
+  const TD = ['tdTitle', 'tdNotes', 'tdStatus', 'tdProject', 'tdDue', 'tdDefer', 'tdRecur', 'tdRecurFrom', 'tdOwner'];
+  const tel = {};
+  TD.forEach(id => { tel[id] = document.getElementById(id); });
+  const tdNow = () => TD.map(id => tel[id] ? tel[id].value : '').join('\u0000');
+  let tdSeen = tdNow(), tdSent = tdSeen, tdStopped = false;
+  // Done, Drop, Reopen and Delete settle the task themselves: what is waiting
+  // goes first, and nothing is sent after them.
+  const settle = async () => { try { await auto.flush(); } catch (_) { /* their own call still runs */ } tdStopped = true; };
+  async function save() {
+    if (tdStopped || tdNow() === tdSent) return;
+    const title = tel.tdTitle.value.trim();
     if (!title) { say('A task needs a title.', 'bad'); return; }
-
-    // Dates are read the way people write them, and a date that cannot be read
-    // stops the save rather than being quietly dropped.
-    const dueRaw = document.getElementById('tdDue').value.trim();
-    const deferRaw = document.getElementById('tdDefer').value.trim();
+    // Dates are read the way people write them; one that cannot be read
+    // waits (and says so) rather than being quietly dropped.
+    const dueRaw = tel.tdDue.value.trim();
+    const deferRaw = tel.tdDefer.value.trim();
     const due = dueRaw ? parseWhen(dueRaw, todayISO()) : '';
     const defer = deferRaw ? parseWhen(deferRaw, todayISO()) : '';
     if (dueRaw && !due) { say('Due date not recognised — try friday, 1 Sep or 2026-09-01.', 'bad'); return; }
     if (deferRaw && !defer) { say('Hide-until date not recognised.', 'bad'); return; }
-
-    const recur = document.getElementById('tdRecur').value.trim();
-
+    const recur = tel.tdRecur.value.trim();
+    const sending = tdNow();
     const args = {
       id: t.id,
       title: title,
-      notes: document.getElementById('tdNotes').value.trim() || null,
-      status: document.getElementById('tdStatus').value,
-      project: document.getElementById('tdProject').value.trim() || null,
+      notes: tel.tdNotes.value.trim() || null,
+      status: tel.tdStatus.value,
+      project: tel.tdProject.value.trim() || null,
       due_date: due || null,
       defer_until: defer || null,
       recur: recur || null,
-      recur_from: document.getElementById('tdRecurFrom').value,
-      owner: document.getElementById('tdOwner').value,
+      recur_from: tel.tdRecurFrom.value,
+      owner: tel.tdOwner.value,
     };
-
-    saveBtn.disabled = true;
-    say('Saving…');
+    if (tel.tdTitle.isConnected) say('Saving…');
     try {
       await callTool('update_task', args);
-      await loadTasks(true);
-      // Saving is the end of editing a task, so close the panel rather than
-      // re-opening it on the saved copy — the same exit "Mark done" takes. The
-      // toast is what confirms it worked, now the status line has gone with it.
-      showTaskEmptyState();
-      showToastStatus('Saved — ' + title);
     } catch (err) {
-      saveBtn.disabled = false;
-      say(String(err.message || err), 'bad');
+      if (tel.tdTitle.isConnected) say('Not saved yet — ' + String(err.message || err), 'bad');
+      throw err;
     }
-  });
+    tdSent = sending;
+    const live = allTasks.find(x => x.id === t.id);
+    if (live) Object.assign(live, { title, notes: args.notes || '', status: args.status, project: args.project || '',
+      due_date: args.due_date, defer_until: args.defer_until, recur: args.recur, recur_from: args.recur_from, owner: args.owner });
+    if (tel.tdTitle.isConnected) { say('Saved'); renderTaskList(); renderTaskCount(); }
+  }
+  const auto = makeAutosave(save, 1200);
+  const onChange = () => { const v = tdNow(); if (v === tdSeen) return; tdSeen = v; auto.kick(); };
+  TD.forEach(id => { if (tel[id]) { tel[id].addEventListener('input', onChange); tel[id].addEventListener('change', onChange); } });
+  // The due chips and date picker fill the boxes without an input event.
+  const tdTick = setInterval(() => {
+    if (!tel.tdTitle.isConnected) { clearInterval(tdTick); if (tdNow() !== tdSent) auto.flush().catch(err => autosaveFailed('a task', err)); return; }
+    onChange();
+  }, 1000);
+  const flushHere = () => auto.flush().catch(err => autosaveFailed('a task', err));
+  editorFlush = flushHere;
 
   const doneBtn = document.getElementById('tdDone');
   if (doneBtn) doneBtn.addEventListener('click', async () => {
     doneBtn.disabled = true;
+    await settle();
     say('Finishing…');
     try {
       const out = await callTool('complete_task', { id: t.id });
@@ -12716,6 +12837,7 @@ function wireTaskDetail(t) {
   const dropBtn = document.getElementById('tdDrop');
   if (dropBtn) dropBtn.addEventListener('click', async () => {
     dropBtn.disabled = true;
+    await settle();
     say('Dropping…');
     try {
       await callTool('update_task', { id: t.id, status: 'dropped' });
@@ -12731,6 +12853,7 @@ function wireTaskDetail(t) {
   const reopenBtn = document.getElementById('tdReopen');
   if (reopenBtn) reopenBtn.addEventListener('click', async () => {
     reopenBtn.disabled = true;
+    await settle();
     try {
       await callTool('update_task', { id: t.id, status: 'next' });
       await loadTasks(true);
@@ -12750,6 +12873,7 @@ function wireTaskDetail(t) {
       say('Deleting is permanent. To keep the record, use Drop instead.');
       return;
     }
+    await settle();
     try {
       await callTool('delete_task', { id: t.id });
       await loadTasks(false);
@@ -13455,8 +13579,8 @@ function showListForm(editId, resting) {
           <span><span class="lst-kindpick__l">${escapeHtml(label)}</span><span class="lst-kindpick__s">${escapeHtml(sub)}</span></span></button>`).join('')}
       </div>
       <div class="lst-tools">
-        <button type="submit" class="o-btn o-btn--primary">${l ? 'Save list' : 'Make list'}</button>
-        ${resting ? '' : '<button type="button" class="o-btn o-btn--quiet lst-cancel">Cancel</button>'}
+        <button type="submit" class="o-btn o-btn--primary">${l ? 'Done' : 'Make list'}</button>
+        ${resting || l ? '' : '<button type="button" class="o-btn o-btn--quiet lst-cancel">Cancel</button>'}
       </div>
       <p class="o-meta lst-status" role="status"></p>
     </form></div>`;
@@ -13470,6 +13594,33 @@ function showListForm(editId, resting) {
     form.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
   form.querySelector('.lst-cancel')?.addEventListener('click', () => { if (l) drawList(l.id); else { app.classList.remove('detail-open'); showListsEmpty(); } });
+  // An existing list saves itself (10 Dec 2026): a new name or kind is sent
+  // after a moment, and Done just goes back to the list.
+  if (l) {
+    let sent = { name: l.name, kind: l.kind };
+    const lstAuto = makeAutosave(async () => {
+      const name = form.querySelector('#lstName').value.trim();
+      if (!name || (name === sent.name && kind === sent.kind)) return;
+      status.textContent = 'Saving…';
+      try {
+        const saved = await listCall('save_list', { id: l.id, name, kind });
+        Object.assign(l, { name: saved.name, kind: saved.kind });
+        sent = { name: saved.name, kind: saved.kind };
+        status.textContent = 'Saved';
+      } catch (err) { status.textContent = 'Not saved yet — ' + err.message; throw err; }
+    }, 1000);
+    form.querySelector('#lstName').addEventListener('input', () => lstAuto.kick());
+    form.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => lstAuto.kick()));
+    editorFlush = () => lstAuto.flush().catch(err => autosaveFailed('a list', err));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      try { await lstAuto.flush(); } catch (_) { return; }
+      editorFlush = null;
+      drawList(l.id);
+    });
+    if (!resting) setTimeout(() => form.querySelector('#lstName').focus(), 0);
+    return;
+  }
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const name = form.querySelector('#lstName').value.trim();
