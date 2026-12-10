@@ -6,7 +6,8 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-import { addCalendarEvent, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
+import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
+import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
 import { checkPlan, isDay, type PlanBlockIn } from "./plan.ts";
 import { checkItemText, checkList, isId, LIST_KINDS, type ListItemRow, type ListRow, listsAsText } from "./lists.ts";
@@ -2726,11 +2727,23 @@ function buildServer(): McpServer {
   );
 
   // --- The Calendar page: several days, and adding an event (5 Nov 2026) ---
+  // The Money app's bills on their due dates (9 Dec 2026; see bills.ts). Reads
+  // only the view money_bill_calendar. Until Money's bills migration is
+  // applied the view is missing, and the calendar simply has no bills.
+  async function calendarBills(start: string, days: number): Promise<BillDay[]> {
+    const { data, error } = await supabase.from("money_bill_calendar").select("id,name,amount,currency,first_due,repeat,ended,seen,marks");
+    if (error) {
+      if (/PGRST205|42P01/.test(error.code ?? "") || /does not exist|schema cache/i.test(error.message)) return [];
+      throw new Error(error.message);
+    }
+    return billDays((data ?? []) as BillRow[], start, addDays(start, days - 1), londonToday());
+  }
+
   server.registerTool(
     "calendar_range",
     {
       title: "Calendar Range",
-      description: "Stewart's calendar for several days (up to 42) from a start date, shaped like calendar_day: personal events in full, work meetings by title only. Used by the catalog's Calendar page.",
+      description: "Stewart's calendar for several days (up to 42) from a start date, shaped like calendar_day: personal events in full, work meetings by title only, plus the Money app's bills on their due dates (name, amount, paid or not). Used by the catalog's Calendar page.",
       annotations: { readOnlyHint: true, openWorldHint: true },
       inputSchema: {
         start: z.string().describe("YYYY-MM-DD, the first day"),
@@ -2741,11 +2754,14 @@ function buildServer(): McpServer {
     async ({ start, days, format }) => {
       const first = isDay(start) ? start : londonToday();
       try {
-        const out = await calendarRange(first, days);
+        const range = await calendarRange(first, days);
+        const bills = await calendarBills(first, range.days).catch((e) => { range.problems.push("Bills from Money: " + (e as Error).message); return [] as BillDay[]; });
+        const out = { ...range, bills };
         if (format === "json") return { content: [{ type: "text" as const, text: JSON.stringify(out) }] };
         const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
         const lines = out.events.map((e) => e.all_day ? `- ${e.start} all day: ${e.title}` : `- ${time(e.start)} ${e.title}${e.where ? ` (${e.where})` : ""}`);
-        return { content: [{ type: "text" as const, text: `${out.days} days from ${first}:\n${lines.join("\n") || "nothing in the calendar."}${out.problems.length ? "\n\nProblems: " + out.problems.join("; ") : ""}` }] };
+        const billLines = bills.map((b) => `- ${b.date}: ${billLabel(b)}`);
+        return { content: [{ type: "text" as const, text: `${out.days} days from ${first}:\n${lines.join("\n") || "nothing in the calendar."}${billLines.length ? "\n\nBills:\n" + billLines.join("\n") : ""}${out.problems.length ? "\n\nProblems: " + out.problems.join("; ") : ""}` }] };
       } catch (err) {
         return { content: [{ type: "text" as const, text: `Could not read the calendar: ${(err as Error).message}` }], isError: true };
       }

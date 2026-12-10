@@ -2924,6 +2924,12 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .cal-ev__time { font-size: var(--t-xs); color: var(--ink-3); }
   .cal-ev__title { min-width: 0; overflow-wrap: anywhere; }
   .cal-ev__where { flex-basis: 100%; font-size: var(--t-xs); color: var(--ink-3); }
+  /* Bills from Money (9 Dec 2026): a coin, the amount, and paid or not in words. */
+  .cal-ev.is-allday.is-bill, .cal-cell__ev.is-bill.is-bill { background: var(--stone); color: var(--ink); }
+  .cal-ev.is-bill a { color: inherit; text-decoration: none; }
+  .cal-ev.is-bill a:hover { text-decoration: underline; }
+  .cal-ev.is-bill[data-bill-state="paid"] .cal-ev__where { color: var(--ok-text, var(--ink-2)); }
+  .cal-ev.is-bill[data-bill-state="overdue"] .cal-ev__where { color: var(--warn-text, var(--ink-2)); }
   .cal-empty { color: var(--ink-3); font-size: var(--t-sm); padding: 4px 2px; }
   .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); }
   .cal-day { min-width: 0; }
@@ -15952,10 +15958,17 @@ async function drawCalendar(force) {
     body.classList.remove('is-loading');
   }
   const by = calByDay(data.events);
+  // Money's bills on their due dates (9 Dec 2026), above the day's events.
+  (data.bills || []).forEach(b => { if (!by.has(b.date)) by.set(b.date, []); by.get(b.date).unshift({ calendar: 'bill', all_day: true, start: b.date, title: b.name, bill: b }); });
   note.textContent = (data.problems || []).length ? 'Some of the calendar could not be read: ' + data.problems.join('; ') : '';
   const today = todayISO();
   const evKey = e => meetKey(new Date(e.start).toLocaleDateString('en-CA'), hhmm(e.start), e.title);
-  const evHtml = e => `<li class="cal-ev${e.calendar === 'work' ? ' is-work' : ''}${e.all_day ? ' is-allday' : ''}"${e.all_day ? '' : ` data-meet-ev="${escapeAttr(e.id || evKey(e))}" role="button" tabindex="0" title="Open as a meeting: prep, notes and actions"`}>
+  const billMoney = b => b.amount ? ({ GBP: '£', EUR: '€' }[b.currency] || b.currency + ' ') + (b.amount / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+  const billState = b => b.status === 'paid' ? 'Paid' + (b.paid_on && b.paid_on !== b.date ? ' ' + calDayName(b.paid_on, { day: 'numeric', month: 'short' }) : '') : b.status === 'overdue' ? 'Not seen paid' : 'Due';
+  const billHtml = e => `<li class="cal-ev is-allday is-bill" data-bill-state="${escapeAttr(e.bill.status)}">
+      <a class="cal-ev__title" href="https://money.thewishingstream.com/#bills" target="_blank" rel="noopener" title="Open Bills in Money"><i class="ph ph-coins" aria-hidden="true"></i> ${escapeHtml(e.title)}</a>${billMoney(e.bill) ? `<span class="cal-ev__time o-num">${escapeHtml(billMoney(e.bill))}</span>` : ''}
+      <span class="cal-ev__where">${escapeHtml(billState(e.bill))}</span></li>`;
+  const evHtml = e => e.calendar === 'bill' ? billHtml(e) : `<li class="cal-ev${e.calendar === 'work' ? ' is-work' : ''}${e.all_day ? ' is-allday' : ''}"${e.all_day ? '' : ` data-meet-ev="${escapeAttr(e.id || evKey(e))}" role="button" tabindex="0" title="Open as a meeting: prep, notes and actions"`}>
       ${e.all_day ? '' : `<span class="cal-ev__time o-num">${escapeHtml(clockOf(e.start))}</span>`}
       <span class="cal-ev__title">${escapeHtml(e.title)}</span>${e.where ? `<span class="cal-ev__where">${escapeHtml(e.where)}</span>` : ''}</li>`;
   if (calView === 'week') {
@@ -15979,7 +15992,7 @@ async function drawCalendar(force) {
       const out = d.slice(0, 7) !== month;
       html += `<button type="button" class="cal-cell${out ? ' is-out' : ''}${d === today ? ' is-today' : ''}${d === calPicked ? ' is-picked' : ''}" data-open-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ', ' + list.length + ' event' + (list.length > 1 ? 's' : '') : ''))}">
         <span class="cal-cell__num o-num">${escapeHtml(calDayName(d, { day: 'numeric' }))}</span>
-        <span class="cal-cell__evs">${list.slice(0, 3).map(e => `<span class="cal-cell__ev${e.calendar === 'work' ? ' is-work' : ''}">${escapeHtml(e.title)}</span>`).join('')}${list.length > 3 ? `<span class="cal-cell__more">+${list.length - 3}</span>` : ''}</span>
+        <span class="cal-cell__evs">${list.slice(0, 3).map(e => `<span class="cal-cell__ev${e.calendar === 'work' ? ' is-work' : e.calendar === 'bill' ? ' is-bill' : ''}">${e.calendar === 'bill' ? '<i class="ph ph-coins" aria-hidden="true"></i> ' : ''}${escapeHtml(e.title)}</span>`).join('')}${list.length > 3 ? `<span class="cal-cell__more">+${list.length - 3}</span>` : ''}</span>
         ${list.length ? `<span class="cal-cell__dots" aria-hidden="true">${'<i></i>'.repeat(Math.min(list.length, 4))}</span>` : ''}
       </button>`;
     }

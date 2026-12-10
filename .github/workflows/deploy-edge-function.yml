@@ -64,6 +64,9 @@ jobs:
       - name: Test the Telegram message checks
         run: deno run --no-config supabase/functions/open-brain-mcp/tests/telegram_test.ts
 
+      - name: Test Money's bills on the Calendar
+        run: deno run --no-config supabase/functions/open-brain-mcp/tests/bills_test.ts
+
       - uses: supabase/setup-cli@v1
         with:
           # Pinned on 16 Nov 2026: "latest" asks GitHub's API which release that
