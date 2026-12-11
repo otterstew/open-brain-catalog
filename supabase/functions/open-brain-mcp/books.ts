@@ -7,6 +7,12 @@
 // metadata beside author and title:
 //   finished_date  YYYY-MM-DD, the day he finished it (what the year view uses)
 //   rating         1 to 5 whole stars
+//   reads          (from 11 Dec 2026, evening) every time he read it, oldest
+//                  first: "YYYY-MM-DD" (the day finished), "YYYY" (about that
+//                  year: "I'll just have to take a guess") or "before" (read
+//                  before, no date). A reread adds one. finished_date stays as
+//                  the latest exact day, so older readers still work; a note
+//                  with no reads reads its finished_date as its only read.
 // The archive already held book notes before this (tagged "Book", author set
 // to the book's author, first line "Title — Author (year)"); they become books
 // read as soon as a finished date is set, and nothing about them is rewritten.
@@ -26,6 +32,7 @@ export type Book = {
   rating: number | null;
   want_to_read: boolean;
   links: number;
+  reads?: string[];
 };
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -95,7 +102,57 @@ export function bookFrom(note: BookNote, owner = "Stewart Morpurgo"): Book {
     rating: "rating" in rating ? rating.rating : null,
     want_to_read: topics.some((t) => String(t).toLowerCase() === WANT_TAG.toLowerCase()),
     links: Array.isArray(m.linked_thought_ids) ? (m.linked_thought_ids as unknown[]).length : 0,
+    reads: readsOf(m),
   };
+}
+
+// ---------- reads: when, roughly when, or just "before" ----------
+
+/** One read, as typed or said: a day, a year, or "before"; null if neither. */
+export function checkRead(r: unknown): string | null {
+  const s = typeof r === "number" ? String(r) : typeof r === "string" ? r.trim().toLowerCase() : "";
+  if (s === "before") return "before";
+  if (/^\d{4}$/.test(s)) { const y = +s; return y >= 1900 && y <= 2100 ? s : null; }
+  return checkDay(s);
+}
+const readKey = (r: string) => (r === "before" ? "0000" : r.length === 4 ? r + "-00-00" : r);
+/** Oldest first; "before" first of all, a rough year before that year's days. */
+export function sortReads(reads: string[]): string[] {
+  return [...reads].sort((a, b) => (readKey(a) < readKey(b) ? -1 : readKey(a) > readKey(b) ? 1 : 0));
+}
+/** A note's reads: its reads list, else its finished_date as the one read. */
+export function readsOf(meta: Record<string, unknown>): string[] {
+  if (Array.isArray(meta.reads)) {
+    const ok = (meta.reads as unknown[]).map(checkRead).filter((r): r is string => !!r);
+    return sortReads(ok.filter((r, i) => r !== "before" || ok.indexOf(r) === i));
+  }
+  const day = checkDay(meta.finished_date);
+  return day ? [day] : [];
+}
+/** Metadata with these reads written, and finished_date kept as the latest
+ *  exact day (or removed when there is none). */
+export function withReads(meta: Record<string, unknown>, reads: string[]): Record<string, unknown> {
+  const out = { ...meta };
+  const list = sortReads(reads.map(checkRead).filter((r): r is string => !!r));
+  const clean = list.filter((r, i) => r !== "before" || list.indexOf(r) === i);
+  if (clean.length) out.reads = clean; else delete out.reads;
+  const days = clean.filter((r) => r.length === 10);
+  if (days.length) out.finished_date = days[days.length - 1]; else delete out.finished_date;
+  return out;
+}
+/** A read added (a reread, or the first). "before" is only added to a book
+ *  with no reads at all, and an identical read is not added twice. */
+export function addRead(reads: string[], r: string): string[] {
+  if (r === "before" && reads.length) return reads;
+  if (reads.includes(r)) return reads;
+  return sortReads([...reads, r]);
+}
+/** A read as words: "20/11/2026", "about 2019", "read before, no date". */
+export function readWords(r: string): string {
+  if (r === "before") return "read before, no date";
+  if (r.length === 4) return `about ${r}`;
+  const [y, m, d] = r.split("-");
+  return `${d}/${m}/${y}`;
 }
 
 /** The book note a spoken or typed title means, if there is one. Exact (after
@@ -133,25 +190,39 @@ export function appendNotes(content: string, notes: string, day: string): string
   return `${String(content || "").replace(/\s+$/, "")}\n\n**${d}/${mo}/${y}:** ${notes.trim()}`;
 }
 
-/** Books read, newest year first; within a year the latest finished first.
- *  Books with no finished date (and not on the want-to-read list) come back
- *  apart, so the page can ask when they were finished. */
-export function booksByYear(books: Book[]): { years: { year: string; books: Book[] }[]; undated: Book[]; want: Book[] } {
-  const read = books.filter((b) => !b.want_to_read && b.finished_date);
-  const byYear = new Map<string, Book[]>();
-  for (const b of read) {
-    const y = b.finished_date!.slice(0, 4);
-    if (!byYear.has(y)) byYear.set(y, []);
-    byYear.get(y)!.push(b);
+/** Books read, newest year first. A book shows in every year he read it (a
+ *  reread is another row); within a year, the latest day first, then those
+ *  dated only "about" the year. Books read before with no date at all come back
+ *  apart, as do book notes with no reads yet, so the page can ask. */
+export type ReadRow = { book: Book; read: string; nth: number; times: number };
+export function booksByYear(books: Book[]): { years: { year: string; books: Book[]; rows: ReadRow[] }[]; before: Book[]; undated: Book[]; want: Book[] } {
+  const readsFor = (b: Book) => b.reads ?? (b.finished_date ? [b.finished_date] : []);
+  const byYear = new Map<string, ReadRow[]>();
+  const before: Book[] = [];
+  const undated: Book[] = [];
+  for (const b of books) {
+    if (b.want_to_read) continue;
+    const reads = readsFor(b);
+    const dated = reads.filter((r) => r !== "before");
+    if (!reads.length) { undated.push(b); continue; }
+    if (!dated.length) { before.push(b); continue; }
+    reads.forEach((r, i) => {
+      if (r === "before") return;
+      const y = r.slice(0, 4);
+      if (!byYear.has(y)) byYear.set(y, []);
+      byYear.get(y)!.push({ book: b, read: r, nth: i + 1, times: reads.length });
+    });
   }
-  const years = [...byYear.keys()].sort().reverse().map((year) => ({
-    year,
-    books: byYear.get(year)!.sort((a, b) => (b.finished_date! < a.finished_date! ? -1 : b.finished_date! > a.finished_date! ? 1 : a.title.localeCompare(b.title))),
-  }));
+  const years = [...byYear.keys()].sort().reverse().map((year) => {
+    const rows = byYear.get(year)!.sort((a, b) => (readKey(b.read) < readKey(a.read) ? -1 : readKey(b.read) > readKey(a.read) ? 1 : a.book.title.localeCompare(b.book.title)));
+    return { year, rows, books: rows.map((r) => r.book) };
+  });
+  const byTitle = (a: Book, b: Book) => a.title.localeCompare(b.title);
   return {
     years,
-    undated: books.filter((b) => !b.want_to_read && !b.finished_date).sort((a, b) => a.title.localeCompare(b.title)),
-    want: books.filter((b) => b.want_to_read).sort((a, b) => a.title.localeCompare(b.title)),
+    before: before.sort(byTitle),
+    undated: undated.sort(byTitle),
+    want: books.filter((b) => b.want_to_read).sort(byTitle),
   };
 }
 
@@ -159,20 +230,30 @@ function stars(n: number | null): string {
   return n ? "★".repeat(n) + "☆".repeat(5 - n) : "no rating";
 }
 
-/** Plain text for an AI client or Marvin: one line a book. */
+/** Plain text for an AI client or Marvin: one line a read. */
 export function booksAsText(books: Book[], year?: string): string {
   const g = booksByYear(books);
   const years = year ? g.years.filter((y) => y.year === year) : g.years;
-  if (!years.length) return year ? `No books finished in ${year} yet.` : "No books logged as finished yet.";
+  const beforeLine = !year && g.before.length
+    ? `\n\nRead before, no date: ${g.before.length} book${g.before.length === 1 ? "" : "s"}\n` + g.before.map((b) => `- ${b.title}${b.author ? ` by ${b.author}` : ""}, ${stars(b.rating)} (id: ${b.id})`).join("\n")
+    : "";
+  if (!years.length) return (year ? `No books finished in ${year} yet.` : "No books logged as finished yet.") + beforeLine;
   return years.map((y) => {
     const rated = y.books.filter((b) => b.rating);
     const avg = rated.length ? ` · average ${(rated.reduce((s, b) => s + b.rating!, 0) / rated.length).toFixed(1)} stars` : "";
-    const lines = y.books.map((b) => {
-      const [yy, mm, dd] = b.finished_date!.split("-");
-      return `- ${b.title}${b.author ? ` by ${b.author}` : ""} — finished ${dd}/${mm}/${yy}, ${stars(b.rating)} (id: ${b.id})`;
+    const lines = y.rows.map((r) => {
+      const b = r.book;
+      const when = r.read.length === 4 ? `finished about ${r.read}` : `finished ${readWords(r.read)}`;
+      const again = r.nth > 1 ? `, read again (${ordinal(r.nth)} time)` : "";
+      return `- ${b.title}${b.author ? ` by ${b.author}` : ""} — ${when}${again}, ${stars(b.rating)} (id: ${b.id})`;
     });
-    return `${y.year}: ${y.books.length} book${y.books.length === 1 ? "" : "s"}${avg}\n${lines.join("\n")}`;
-  }).join("\n\n");
+    return `${y.year}: ${y.rows.length} book${y.rows.length === 1 ? "" : "s"}${avg}\n${lines.join("\n")}`;
+  }).join("\n\n") + beforeLine;
+}
+
+export function ordinal(n: number): string {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
+  return n + s;
 }
 
 // ---------- the barcode on the back (11 Dec 2026) ----------
@@ -297,8 +378,18 @@ export function mergeCovers(a: CoverChoice[], b: CoverChoice[], max = 8): CoverC
 export type Wanted = {
   id: string; title: string; author: string | null; year: number | null; why: string | null;
   section: string | null; cover: string | null; isbn: string | null; position: number; added: string;
-  status: "want" | "read" | "dropped"; done_at: string | null; note_id: string | null;
+  status: "want" | "reading" | "read" | "dropped"; done_at: string | null; note_id: string | null;
+  started?: string | null;
 };
+
+/** Reading now (11 Dec 2026, evening, Stewart: "a reading now section, so I can
+ *  just have something very similar where I've just taken a picture of whatever
+ *  it is I'm reading now"). A books_wanted line with status "reading"; a reread
+ *  carries the book note's id. Latest started first. */
+export function readingNow(rows: Wanted[]): Wanted[] {
+  return rows.filter((r) => r.status === "reading")
+    .sort((a, b) => ((a.started || a.added) < (b.started || b.added) ? 1 : (a.started || a.added) > (b.started || b.added) ? -1 : a.title.localeCompare(b.title)));
+}
 export const RECENT_SECTION = "Added lately";
 
 /** A new line from what was typed or said, or the problem with it. */
@@ -327,10 +418,14 @@ export function wantedSections(rows: Wanted[]): { name: string; books: Wanted[] 
 }
 
 export function wantedAsText(rows: Wanted[]): string {
+  const now = readingNow(rows);
+  const nowText = now.length
+    ? "Reading now: " + now.map((b) => `${b.title}${b.author ? ` by ${b.author}` : ""}${b.note_id ? " (reading it again)" : ""}${b.started ? `, since ${readWords(b.started)}` : ""}`).join("; ") + ".\n\n"
+    : "Reading nothing at the moment.\n\n";
   const secs = wantedSections(rows);
-  if (!secs.length) return "The want-to-read list is empty.";
+  if (!secs.length) return nowText + "The want-to-read list is empty.";
   const n = secs.reduce((t, s) => t + s.books.length, 0);
-  return `${n} book${n === 1 ? "" : "s"} to read.\n\n` + secs.map((s) => `${s.name}\n` + s.books.map((b) =>
+  return nowText + `${n} book${n === 1 ? "" : "s"} to read.\n\n` + secs.map((s) => `${s.name}\n` + s.books.map((b) =>
     `- ${b.title}${b.author ? ` by ${b.author}` : ""}${b.year ? ` (${b.year})` : ""}${b.why ? `. ${b.why}` : ""} (id: ${b.id})`).join("\n")).join("\n\n");
 }
 
