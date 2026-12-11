@@ -6,7 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-import { appendNotes, BOOK_TAG, bookFrom, booksAsText, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
+import { normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -1884,7 +1884,8 @@ function buildServer(): McpServer {
         isbn: z.string().optional().describe("The book's ISBN, kept in the note's metadata."),
       },
     },
-    async ({ title, author, finished_date, rating, notes, link_to, cover, isbn }) => {
+    async ({ title, author, finished_date, rating, notes, link_to, cover: coverIn, isbn }) => {
+      let cover = coverIn;
       try {
         const name = (title || "").trim();
         if (!name) return { content: [{ type: "text" as const, text: "Which book? The title is needed." }], isError: true };
@@ -1905,6 +1906,10 @@ function buildServer(): McpServer {
         };
         const rows = await bookRows();
         const hit = findBook(rows.map((r) => ({ ...bookFrom(r), row: r })), name);
+        // On the want-to-read list? Its reason and cover come with it.
+        const { data: wantRows } = await supabase.from("books_wanted").select("*").eq("status", "want");
+        const wanted = findBook((wantRows || []) as Wanted[], name);
+        if (!cover && wanted?.cover && !hit) cover = wanted.cover;
 
         let id: string;
         let said: string;
@@ -1930,13 +1935,13 @@ function buildServer(): McpServer {
           id = hit.id;
           said = `Logged "${hit.title}" (your note already there)`;
         } else {
-          const content = putCover(newBookContent(name, author || null, words));
+          const content = putCover(newBookContent(name, author || wanted?.author || null, wanted ? wantedNotes(wanted.why, words) : words));
           const [embedding, extracted] = await Promise.all([getEmbedding(content), extractMetadata(content)]);
           const payload: Record<string, unknown> = {
             ...extracted,
             type: "reference",
             title: name,
-            author: author && author.trim() ? author.trim() : null,
+            author: author && author.trim() ? author.trim() : (wanted?.author || null),
             published_date: today,
             topics: bookTopics(extracted.topics, true),
             finished_date: day,
@@ -1955,6 +1960,10 @@ function buildServer(): McpServer {
           said = `Logged "${name}" as a new book note`;
         }
 
+        if (wanted) {
+          await supabase.from("books_wanted").update({ status: "read", done_at: day, note_id: id }).eq("id", wanted.id);
+          said += " (off the want-to-read list)";
+        }
         const problems: string[] = [];
         for (const other of link_to || []) {
           const p = await linkTwo(id, other);
@@ -2070,9 +2079,10 @@ function buildServer(): McpServer {
       inputSchema: {
         url: z.string().describe("The cover's url, from suggest_book_covers"),
         id: z.string().optional().describe("The book note to put it on"),
+        wanted_id: z.string().optional().describe("Or a line on the want-to-read list to put it on"),
       },
     },
-    async ({ url, id }) => {
+    async ({ url, id, wanted_id }) => {
       const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
       if (!coverHostOk(url)) return fail("Covers are only taken from Open Library and Google Books.");
       try {
@@ -2094,10 +2104,88 @@ function buildServer(): McpServer {
           if (updErr) return fail(`Kept the cover (${path}) but could not add it to the note: ${updErr.message}`);
           await refreshChunks(id, content, embedding);
         }
+        if (wanted_id) {
+          const { error: wErr } = await supabase.from("books_wanted").update({ cover: path }).eq("id", wanted_id);
+          if (wErr) return fail(`Kept the cover (${path}) but could not add it to the list: ${wErr.message}`);
+        }
         return { content: [{ type: "text" as const, text: JSON.stringify({ path, id: id || null }) }] };
       } catch (err: unknown) {
         return fail(`Error: ${(err as Error).message}`);
       }
+    }
+  );
+
+  server.registerTool(
+    "want_to_read",
+    {
+      title: "Want to Read",
+      description:
+        "Stewart's want-to-read list (the Books page's Want to read tab): books he means to read, each with why, author, year, and a heading. Not notes: a book becomes a note when log_book logs it as read, which also takes it off this list. Use for \"what's on my reading list\", \"what should I read next\".",
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        format: z.enum(["text", "json"]).optional().describe("\"text\" (default), or \"json\": {sections: [{name, books}]}"),
+      },
+    },
+    async ({ format }) => {
+      const { data, error } = await supabase.from("books_wanted").select("*").eq("status", "want");
+      if (error) return { content: [{ type: "text" as const, text: `Could not read the list: ${error.message}` }], isError: true };
+      const rows = (data || []) as Wanted[];
+      return { content: [{ type: "text" as const, text: format === "json" ? JSON.stringify({ sections: wantedSections(rows) }) : wantedAsText(rows) }] };
+    }
+  );
+
+  server.registerTool(
+    "add_want_to_read",
+    {
+      title: "Add to Want to Read",
+      description:
+        "Put a book on Stewart's want-to-read list (\"add Piranesi to my reading list\"). A book already on it is not added twice. Returns JSON {id, added, title}. Makes no note.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        title: z.string().describe("The book's title"),
+        author: z.string().optional().describe("The author, if known"),
+        year: z.number().int().optional().describe("Year first published, if known"),
+        why: z.string().optional().describe("Why he wants to read it, or who recommended it, in his words"),
+        cover: z.string().optional().describe("A photo path from keep_book_cover or find_book_by_isbn"),
+        isbn: z.string().optional().describe("The ISBN, if scanned"),
+      },
+    },
+    async (args) => {
+      const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
+      const c = checkWanted(args);
+      if ("problem" in c) return fail(c.problem);
+      if (args.cover !== undefined && !isPhotoPath(args.cover)) return fail("That cover is not a photo path from this archive.");
+      const { data: open, error: rErr } = await supabase.from("books_wanted").select("*").eq("status", "want");
+      if (rErr) return fail(`Could not read the list: ${rErr.message}`);
+      const same = ((open || []) as Wanted[]).find((w) => normTitle(w.title) === normTitle(c.row.title));
+      if (same) return { content: [{ type: "text" as const, text: JSON.stringify({ id: same.id, added: false, title: same.title }) }] };
+      const code = args.isbn ? isbn13(args.isbn) : null;
+      const { data, error } = await supabase.from("books_wanted")
+        .insert({ ...c.row, cover: args.cover || null, isbn: code, added: londonToday() })
+        .select("id, title").single();
+      if (error) return fail(`Could not add it: ${error.message}`);
+      return { content: [{ type: "text" as const, text: JSON.stringify({ id: data.id, added: true, title: data.title }) }] };
+    }
+  );
+
+  server.registerTool(
+    "drop_want_to_read",
+    {
+      title: "Take Off Want to Read",
+      description: "Take a book off the want-to-read list without reading it (only when Stewart says so). The line is kept, marked dropped, so it can be put back.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        id: z.string().describe("The line's id, from want_to_read"),
+        undo: z.boolean().optional().describe("Put a dropped book back on the list"),
+      },
+    },
+    async ({ id, undo }) => {
+      const { data, error } = await supabase.from("books_wanted")
+        .update(undo ? { status: "want", done_at: null } : { status: "dropped", done_at: londonToday() })
+        .eq("id", id).eq("status", undo ? "dropped" : "want").select("title");
+      if (error) return { content: [{ type: "text" as const, text: `Could not change the list: ${error.message}` }], isError: true };
+      if (!data || !data.length) return { content: [{ type: "text" as const, text: "That book is not on the list." }], isError: true };
+      return { content: [{ type: "text" as const, text: `${undo ? "Put back" : "Took off"} "${data[0].title}".` }] };
     }
   );
 
