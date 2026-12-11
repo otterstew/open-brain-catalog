@@ -3042,6 +3042,20 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .book-scanbox__cam { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--side); aspect-ratio: 16 / 9; max-height: 260px; }
   .book-scanbox__cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .book-isbn { flex: 1 1 14rem; }
+  .book-covers[hidden], .book-coverall__list[hidden], .book-coverall__go[hidden] { display: none; }
+  .book-strip__covers { flex-basis: 100%; }
+  .book-pick { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .book-pick__one { display: flex; flex-direction: column; align-items: center; gap: var(--s1); width: 92px; padding: var(--s1); border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); cursor: pointer; font: inherit; }
+  .book-pick__one img { width: 80px; height: 120px; object-fit: cover; border-radius: var(--r-xs); background: var(--stone); display: block; }
+  .book-pick__one:hover, .book-pick__one[aria-pressed="true"] { background: var(--stone); }
+  .book-pick__one[aria-pressed="true"] img { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .book-pick__one:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
+  .book-pick__label { font-size: var(--t-xs); text-align: center; line-height: 1.3; color: var(--ink-3); }
+  .book-pick__say { margin: var(--s2) 0 0; }
+  .book-coverall { margin: 0 0 var(--s5); }
+  .book-coverall__one { background: var(--paper); border-radius: var(--r-md); padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
+  .book-coverall__one.is-done { opacity: .7; }
+  .book-coverall__name { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin: 0 0 var(--s2); }
   @media (max-width: 600px) { .book-row__facts { padding-left: calc(40px + var(--s3)); } }
   .book-tools { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0 0 var(--s5); }
   .book-tools__group { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
@@ -15040,6 +15054,7 @@ function drawBooks(said) {
   const want = g.want.length ? `<details class="book-want"><summary class="o-meta">Want to read · ${g.want.length}</summary>
       <ul class="book-list">${g.want.map(b => `<li class="book-row"><button type="button" class="book-row__open" data-book-open="${escapeAttr(b.id)}"><span class="book-row__title">${escapeHtml(b.title)}</span><span class="book-row__by">${b.author ? escapeHtml(b.author) : ''}</span></button></li>`).join('')}</ul></details>` : '';
   const titles = allThoughts.filter(isBookNote).map(bookOf).filter(b => !b.want);
+  const coverless = titles.filter(b => !b.cover);
   screen.innerHTML = `
     <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
     <div class="meet-head">
@@ -15050,10 +15065,12 @@ function drawBooks(said) {
     <form class="meet-newform note-make book-log" ${booksLogOpen ? '' : 'hidden'}>
       <div class="book-log__ways">
         <button type="button" class="o-btn o-btn--sm book-scan"><i class="ph ph-barcode" aria-hidden="true"></i> Scan the barcode</button>
+        <button type="button" class="o-btn o-btn--sm book-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>
         <button type="button" class="o-btn o-btn--sm book-coverbtn"><i class="ph ph-camera" aria-hidden="true"></i> <span>Photo of the cover</span></button>
         <input type="file" accept="image/*" hidden class="book-cover-in">
         <span class="book-log__cover" hidden></span>
       </div>
+      <div class="book-covers book-log__covers" hidden></div>
       <div class="book-scanbox" hidden>
         <div class="book-scanbox__cam"><video playsinline muted></video></div>
         <p class="o-meta book-scanbox__say" aria-live="polite">Starting the camera…</p>
@@ -15081,6 +15098,10 @@ function drawBooks(said) {
       </div>
     </form>
     ${said && !booksLogOpen ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
+    ${coverless.length ? `<div class="book-coverall">
+      <button type="button" class="o-btn o-btn--sm book-coverall__go"><i class="ph ph-image" aria-hidden="true"></i> Find covers for ${coverless.length} book${coverless.length === 1 ? '' : 's'}</button>
+      <div class="book-coverall__list" hidden></div>
+    </div>` : ''}
     ${tools}
     ${none}
     ${years || (read || g.undated.length ? '' : '<p class="o-meta">Nothing logged yet.</p>')}
@@ -15088,6 +15109,30 @@ function drawBooks(said) {
     ${want}`;
 
   screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
+  const allGo = screen.querySelector('.book-coverall__go');
+  if (allGo) allGo.addEventListener('click', () => {
+    const list = screen.querySelector('.book-coverall__list');
+    allGo.hidden = true;
+    list.hidden = false;
+    list.innerHTML = '<p class="section-lead">Pick the cover that matches your copy, or skip a book. Each one you pick is kept in its note.</p>' + coverless.map(b =>
+      `<section class="book-coverall__one" data-cover-book="${escapeAttr(b.id)}"><h3 class="book-coverall__name">${escapeHtml(b.title)}${b.author ? ` <span class="o-meta">${escapeHtml(b.author)}</span>` : ''}</h3><div class="book-covers"></div></section>`).join('') +
+      '<button type="button" class="o-btn o-btn--quiet o-btn--sm book-coverall__done">Done</button>';
+    list.querySelector('.book-coverall__done').addEventListener('click', () => drawBooks());
+    // One at a time, so the two book lists are not asked fifteen things at once.
+    (async () => {
+      for (const b of coverless) {
+        const sec = list.querySelector(`[data-cover-book="${CSS.escape(b.id)}"]`);
+        if (!sec || !sec.isConnected) return;
+        await bookCoverPicker(sec.querySelector('.book-covers'), b, path => {
+            const t = findThought(b.id);
+            if (t) t.content = withBookCover(t.content, path);
+            sec.classList.add('is-done');
+            const row = screen.querySelector(`.book-row[data-book="${CSS.escape(b.id)}"] .book-cover`);
+            if (row) row.outerHTML = bookCoverHtml({ cover: path });
+          });
+      }
+    })();
+  });
   screen.querySelectorAll('[data-book-order]').forEach(b => b.addEventListener('click', () => {
     booksOrder = b.dataset.bookOrder;
     try { localStorage.setItem('ob.booksOrder', booksOrder); } catch (_) {}
@@ -15174,6 +15219,11 @@ function drawBooks(said) {
       form.querySelector('#bookNotes').focus();
     } catch (err) { scanSay.textContent = 'Could not look it up — ' + err.message; }
   };
+  form.querySelector('.book-findcover').addEventListener('click', () => {
+    const box = form.querySelector('.book-log__covers');
+    if (!titleEl.value.trim()) { say.textContent = 'Type the title first, and the author if you know it.'; titleEl.focus(); return; }
+    bookCoverPicker(box, { title: titleEl.value.trim(), author: authorEl.value.trim() || null }, path => { showCover(path); box.hidden = true; say.textContent = 'Cover kept.'; });
+  });
   form.querySelector('.book-scan').addEventListener('click', () => { scanBox.hidden = false; bookScanStart(scanBox, scanSay, lookUp); });
   form.querySelector('.book-scan-stop').addEventListener('click', () => { bookScanStop(); scanBox.hidden = true; });
   form.querySelector('.book-isbn-go').addEventListener('click', () => lookUp(form.querySelector('.book-isbn').value));
@@ -15207,6 +15257,47 @@ function drawBooks(said) {
       status.textContent = 'Not logged — ' + err.message;
     }
   });
+}
+
+// Covers suggested by title and author (11 Dec 2026, Stewart: "Are you able to
+// suggest book covers?"). The server searches Open Library and Google Books
+// (suggest_book_covers); a tap keeps one in the archive's own photos
+// (keep_book_cover), so the note never points at another site. The choices
+// load straight from those two sites while he looks.
+function bookCoverPicker(box, book, onKept) {
+  box.hidden = false;
+  box.innerHTML = '<p class="o-meta">Looking for covers of ' + escapeHtml(book.title) + '…</p>';
+  return callTool('suggest_book_covers', Object.assign({ title: book.title }, book.author ? { author: book.author } : {}))
+    .then(text => {
+      let r; try { r = JSON.parse(text); } catch (_) { throw new Error(String(text).slice(0, 160)); }
+      const covers = r.covers || [];
+      if (!covers.length) {
+        box.innerHTML = '<p class="o-meta">' + escapeHtml(r.problem || 'No covers found for ' + book.title + (book.author ? '' : '. Adding the author helps') + '.') + '</p>';
+        return;
+      }
+      box.innerHTML = '<div class="book-pick" role="group" aria-label="Covers for ' + escapeAttr(book.title) + '">' + covers.map((c, i) =>
+        '<button type="button" class="book-pick__one" data-cover="' + i + '" title="' + escapeAttr(c.label + ' · ' + c.source) + '">' +
+        '<img src="' + escapeAttr(c.thumb) + '" alt="Cover: ' + escapeAttr(c.label) + '" loading="lazy" referrerpolicy="no-referrer">' +
+        '<span class="book-pick__label o-meta">' + escapeHtml(c.label) + '</span></button>').join('') +
+        '</div><p class="o-meta book-pick__say" aria-live="polite">Tap the one that matches your copy.</p>';
+      // A picture that will not load is not offered.
+      box.querySelectorAll('.book-pick__one img').forEach(img => img.addEventListener('error', () => { const b = img.closest('.book-pick__one'); if (b) b.remove(); }));
+      box.querySelectorAll('.book-pick__one').forEach(btn => btn.addEventListener('click', async () => {
+        const c = covers[Number(btn.dataset.cover)];
+        const say = box.querySelector('.book-pick__say');
+        box.querySelectorAll('.book-pick__one').forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', String(b === btn)); });
+        say.textContent = 'Keeping that cover…';
+        try {
+          const kept = JSON.parse(await callTool('keep_book_cover', Object.assign({ url: c.url }, book.id ? { id: book.id } : {})));
+          say.textContent = 'Kept.';
+          onKept(kept.path);
+        } catch (err) {
+          box.querySelectorAll('.book-pick__one').forEach(b => { b.disabled = false; b.removeAttribute('aria-pressed'); });
+          say.textContent = 'Not kept — ' + err.message;
+        }
+      }));
+    })
+    .catch(err => { box.innerHTML = '<p class="o-meta">Could not look for covers — ' + escapeHtml(err.message) + '</p>'; });
 }
 
 // An ISBN-13 from what was read or typed (an ISBN-10 is converted), or null.
@@ -15266,10 +15357,12 @@ function bookStripHtml(t) {
   return `<div class="book-strip">
     ${bookStarsHtml(t.id, b.rating, 'Your rating')}
     <label class="book-strip__when"><span class="o-meta">Finished</span><input type="date" id="bookStripDay" value="${escapeAttr(b.finished || '')}" max="${todayISO()}"></label>
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripFind"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> ${b.cover ? 'Another cover' : 'Find a cover'}</button>
     <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripCover"><i class="ph ph-camera" aria-hidden="true"></i> ${b.cover ? 'New cover photo' : 'Photo of the cover'}</button>
     <input type="file" accept="image/*" hidden id="bookStripCoverIn">
     <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripLink"><i class="ph ph-link-simple" aria-hidden="true"></i> Link to a book or idea</button>
     <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripAll"><i class="ph ph-books" aria-hidden="true"></i> Books</button>
+    <div class="book-covers book-strip__covers" hidden></div>
   </div>`;
 }
 function wireBookStrip(t) {
@@ -15290,6 +15383,9 @@ function wireBookStrip(t) {
     toggle?.scrollIntoView({ block: 'center' });
   });
   strip.querySelector('#bookStripAll').addEventListener('click', () => showBooksScreen());
+  strip.querySelector('#bookStripFind').addEventListener('click', () => {
+    bookCoverPicker(strip.querySelector('.book-strip__covers'), bookOf(findThought(t.id) || t), () => refreshAndReselect(t.id));
+  });
   const cBtn = strip.querySelector('#bookStripCover'), cIn = strip.querySelector('#bookStripCoverIn'), cCam = photoCameraInput();
   cIn.after(cCam);
   cBtn.addEventListener('click', () => pickPhotoSource(cIn, cCam));

@@ -6,7 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-import { appendNotes, BOOK_TAG, bookFrom, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
+import { appendNotes, BOOK_TAG, bookFrom, booksAsText, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -2023,6 +2023,81 @@ function buildServer(): McpServer {
         if (hit) note = { id: hit.id, title: hit.title };
       } catch { /* matching is a nicety */ }
       return out({ found: true, isbn: code, title: book.title, author: book.author, year: book.year, cover, source: book.source, note });
+    }
+  );
+
+  server.registerTool(
+    "suggest_book_covers",
+    {
+      title: "Suggest Book Covers",
+      description:
+        "Covers for a book, found by title and author in Open Library and Google Books: up to 8 editions, each {url, thumb, label (year, publisher), source}. Nothing is saved; pass the one Stewart picks to keep_book_cover. Used by the catalog's Find a cover.",
+      annotations: { readOnlyHint: true, openWorldHint: true, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        title: z.string().describe("The book's title"),
+        author: z.string().optional().describe("The author, if known: it narrows the search a lot"),
+      },
+    },
+    async ({ title, author }) => {
+      const name = (title || "").trim();
+      const by = (author || "").trim();
+      if (!name) return { content: [{ type: "text" as const, text: JSON.stringify({ covers: [], problem: "Which book? The title is needed." }) }] };
+      const get = async (url: string) => {
+        const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      };
+      const ol = new URLSearchParams({ title: name, fields: "key,title,cover_i,first_publish_year,publisher", limit: "8" });
+      if (by) ol.set("author", by);
+      const gq = `intitle:${name}` + (by ? ` inauthor:${by}` : "");
+      const [a, b] = await Promise.allSettled([
+        get(`https://openlibrary.org/search.json?${ol}`).then(coversFromOpenLibrary),
+        get(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: gq, maxResults: "8", printType: "books" })}`).then(coversFromGoogle),
+      ]);
+      const covers = mergeCovers(a.status === "fulfilled" ? a.value : [], b.status === "fulfilled" ? b.value : []);
+      const unreachable = a.status === "rejected" && b.status === "rejected";
+      return { content: [{ type: "text" as const, text: JSON.stringify({ covers, ...(unreachable ? { problem: "The book lists did not answer just now." } : {}) }) }] };
+    }
+  );
+
+  server.registerTool(
+    "keep_book_cover",
+    {
+      title: "Keep a Book Cover",
+      description:
+        "Keep a cover Stewart picked from suggest_book_covers: it is copied into the archive's photos and, when id is given, put at the top of that book's note (replacing a cover it had; any other photo stays). Returns JSON {path, id}. Without id, pass the path on to log_book's cover.",
+      annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
+      inputSchema: {
+        url: z.string().describe("The cover's url, from suggest_book_covers"),
+        id: z.string().optional().describe("The book note to put it on"),
+      },
+    },
+    async ({ url, id }) => {
+      const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
+      if (!coverHostOk(url)) return fail("Covers are only taken from Open Library and Google Books.");
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0" }, signal: AbortSignal.timeout(10000) });
+        const mime = (r.headers.get("content-type") || "").split(";")[0].trim();
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(mime) || bytes.length < 2000 || bytes.length > 5_000_000) return fail("That cover could not be fetched.");
+        const path = newPhotoPath(mime);
+        const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
+        if (upErr) return fail("Could not keep the cover: " + upErr.message);
+        if (id) {
+          const { data: row, error } = await supabase.from("thoughts").select("id, content, metadata").eq("id", id).maybeSingle();
+          if (error || !row) return fail(`Kept the cover (${path}) but could not find the note ${id}.`);
+          const had = /!\[Cover\]\(photo:[^)]+\)/;
+          const content = had.test(row.content) ? row.content.replace(had, `![Cover](photo:${path})`) : withCover(row.content, path);
+          const embedding = await getEmbedding(content);
+          const meta = { ...((row.metadata || {}) as Record<string, unknown>), extracted_links: extractLinksFromContent(content), updated_date: londonToday() };
+          const { error: updErr } = await supabase.from("thoughts").update({ content, embedding, metadata: canonicalizeMetadata(meta) }).eq("id", id);
+          if (updErr) return fail(`Kept the cover (${path}) but could not add it to the note: ${updErr.message}`);
+          await refreshChunks(id, content, embedding);
+        }
+        return { content: [{ type: "text" as const, text: JSON.stringify({ path, id: id || null }) }] };
+      } catch (err: unknown) {
+        return fail(`Error: ${(err as Error).message}`);
+      }
     }
   );
 
