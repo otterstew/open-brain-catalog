@@ -6,6 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
+import { appendNotes, BOOK_TAG, bookFrom, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -15,7 +16,7 @@ import { fallbackSuggestion, FILED_AS, type InboxRow, normaliseSuggestion, SORTE
 import { checkTelegramText, sendTelegram, TELEGRAM_MAX } from "./telegram.ts";
 import { planHeadingChange, planTagMove, type SideRow, type TagRow } from "./tagplaces.ts";
 import { ASK_LIMITS, ASK_MODEL_DEFAULT, checkAsk, formatNote, formatNoteList, type ModelMessage, type NoteRegistry, type NoteRow, runAsk } from "./ask.ts";
-import { AUDIO_BUCKET, audioFormat, cleanAudioPaths, cleanPaths, cleanTranscript, decodeAudio, decodeImage, isAudioPath, newAudioPath, newPhotoPath, PHOTO_BUCKET, PHOTO_SIGN_SECONDS, toBase64, TRANSCRIBE_MAX_BYTES, TRANSCRIBE_MODEL } from "./photos.ts";
+import { AUDIO_BUCKET, isPhotoPath, audioFormat, cleanAudioPaths, cleanPaths, cleanTranscript, decodeAudio, decodeImage, isAudioPath, newAudioPath, newPhotoPath, PHOTO_BUCKET, PHOTO_SIGN_SECONDS, toBase64, TRANSCRIBE_MAX_BYTES, TRANSCRIBE_MODEL } from "./photos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -1743,7 +1744,7 @@ function buildServer(): McpServer {
     {
       title: "Update Thought",
       description:
-        "Edit an existing thought's content and/or metadata fields (type, title, author, published_date, updated_date, source_name, source_url, topics, people, color). Only the fields you provide are changed — everything else is left as-is. If content is provided, its extracted_links are recomputed (deterministically, via regex — this does NOT re-run AI extraction, so it won't silently rewrite your topics/type/author).",
+        "Edit an existing thought's content and/or metadata fields (type, title, author, published_date, updated_date, source_name, source_url, topics, people, color, and for a book note finished_date and rating). Only the fields you provide are changed — everything else is left as-is. If content is provided, its extracted_links are recomputed (deterministically, via regex — this does NOT re-run AI extraction, so it won't silently rewrite your topics/type/author).",
       annotations: {
         readOnlyHint: false,
         openWorldHint: false,
@@ -1767,9 +1768,11 @@ function buildServer(): McpServer {
         color: z.enum(["heather", "sea", "teal", "moss", "ochre", "blossom"])
           .nullable().optional()
           .describe("The note's card colour in the catalog's card view (pass null to clear). Display only; it means nothing else."),
+        finished_date: z.string().nullable().optional().describe("For a book note (tagged Book): the day Stewart finished reading it, YYYY-MM-DD (pass null to clear). The Books page groups books read by this year."),
+        rating: z.number().int().min(1).max(5).nullable().optional().describe("For a book note: Stewart's rating, 1 to 5 whole stars (pass null to clear)."),
       },
     },
-    async ({ id, content, type, title, author, published_date, updated_date, source_name, source_url, topics, people, color }) => {
+    async ({ id, content, type, title, author, published_date, updated_date, source_name, source_url, topics, people, color, finished_date, rating }) => {
       try {
         const { data: existing, error: fetchError } = await supabase
           .from("thoughts")
@@ -1795,6 +1798,15 @@ function buildServer(): McpServer {
         if (topics !== undefined) meta.topics = topics;
         if (people !== undefined) meta.people = people;
         if (color !== undefined) { if (color === null) delete meta.color; else meta.color = color; }
+        if (finished_date !== undefined) {
+          if (finished_date === null) delete meta.finished_date;
+          else {
+            const day = checkDay(finished_date);
+            if (!day) return { content: [{ type: "text" as const, text: `"${finished_date}" is not a day: write it YYYY-MM-DD.` }], isError: true };
+            meta.finished_date = day;
+          }
+        }
+        if (rating !== undefined) { if (rating === null) delete meta.rating; else meta.rating = rating; }
 
         const update: Record<string, unknown> = { metadata: canonicalizeMetadata(meta) };
         const newContent = content !== undefined ? content : existing.content;
@@ -1823,6 +1835,220 @@ function buildServer(): McpServer {
           content: [{ type: "text" as const, text: `Error: ${(err as Error).message}` }],
           isError: true,
         };
+      }
+    }
+  );
+
+  // Books read (11 Dec 2026). A book is a note tagged "Book" with
+  // finished_date and rating in its metadata; see books.ts.
+  async function bookRows() {
+    const { data, error } = await supabase
+      .from("thoughts")
+      .select("id, content, created_at, metadata")
+      .contains("metadata", { topics: [BOOK_TAG] })
+      .limit(5000);
+    if (error) throw new Error(error.message);
+    return (data || []) as { id: string; content: string; created_at: string; metadata: Record<string, unknown> }[];
+  }
+
+  async function linkTwo(a: string, b: string): Promise<string | null> {
+    if (a === b) return null;
+    const { data: rows, error } = await supabase.from("thoughts").select("id, metadata").in("id", [a, b]);
+    if (error || !rows || rows.length !== 2) return `could not link ${b} — ${error?.message || "no such note"}`;
+    for (const row of rows) {
+      const other = row.id === a ? b : a;
+      const meta = (row.metadata || {}) as Record<string, unknown>;
+      const ids = Array.isArray(meta.linked_thought_ids) ? (meta.linked_thought_ids as string[]) : [];
+      if (ids.includes(other)) continue;
+      const { error: e } = await supabase.from("thoughts").update({ metadata: { ...meta, linked_thought_ids: [...ids, other] } }).eq("id", row.id);
+      if (e) return `could not link ${b} — ${e.message}`;
+    }
+    return null;
+  }
+
+  server.registerTool(
+    "log_book",
+    {
+      title: "Log a Book Read",
+      description:
+        "Log a book Stewart has finished (\"I've finished Dune\", \"log Determined, four stars\"). If a note tagged Book already has that title it is updated: finished date and rating set, \"Want to Read\" dropped, any notes added at the end with the day's date, and nothing else he wrote is touched. Otherwise a new book note is made: first line \"Title — Author\", then his notes. Shows on the catalog's Books page under the year it was finished. Say back what was logged, and ask for a rating if he gave none.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        title: z.string().describe("The book's title, as said. Matched to an existing book note, ignoring case, a leading The/A and any subtitle."),
+        author: z.string().optional().describe("The book's author, if known. Only used for a new note, or one with no author yet."),
+        finished_date: z.string().optional().describe("YYYY-MM-DD, the day he finished it. Defaults to today (Jersey)."),
+        rating: z.number().int().min(1).max(5).optional().describe("1 to 5 whole stars."),
+        notes: z.string().optional().describe("What he thought of it, in his words. Added to the note, never replacing it."),
+        link_to: z.array(z.string()).optional().describe("Ids of other notes (books, ideas) to link this book to, both ways."),
+        cover: z.string().optional().describe("A photo path (YYYY/MM/<uuid>.jpg) from find_book_by_isbn or the photo upload: the cover, put under the note's first line. Replaces a cover the note already has."),
+        isbn: z.string().optional().describe("The book's ISBN, kept in the note's metadata."),
+      },
+    },
+    async ({ title, author, finished_date, rating, notes, link_to, cover, isbn }) => {
+      try {
+        const name = (title || "").trim();
+        if (!name) return { content: [{ type: "text" as const, text: "Which book? The title is needed." }], isError: true };
+        const today = londonToday();
+        const day = finished_date === undefined ? today : checkDay(finished_date);
+        if (!day) return { content: [{ type: "text" as const, text: `"${finished_date}" is not a day: write it YYYY-MM-DD.` }], isError: true };
+        if (rating !== undefined) {
+          const r = checkRating(rating);
+          if ("problem" in r) return { content: [{ type: "text" as const, text: r.problem }], isError: true };
+        }
+        const words = (notes || "").trim();
+        if (cover !== undefined && !isPhotoPath(cover)) return { content: [{ type: "text" as const, text: "That cover is not a photo path from this archive." }], isError: true };
+        const code = isbn ? isbn13(isbn) : null;
+        const putCover = (text: string) => {
+          if (!cover) return text;
+          const had = /!\[Cover\]\(photo:[^)]+\)/;
+          return had.test(text) ? text.replace(had, `![Cover](photo:${cover})`) : withCover(text, cover);
+        };
+        const rows = await bookRows();
+        const hit = findBook(rows.map((r) => ({ ...bookFrom(r), row: r })), name);
+
+        let id: string;
+        let said: string;
+        if (hit) {
+          const meta = { ...hit.row.metadata };
+          meta.topics = bookTopics(meta.topics, true);
+          meta.finished_date = day;
+          if (rating !== undefined) meta.rating = rating;
+          if (author && author.trim() && !meta.author) meta.author = author.trim();
+          meta.updated_date = today;
+          if (code) meta.isbn = code;
+          const update: Record<string, unknown> = {};
+          if (words || cover) {
+            const content = putCover(words ? appendNotes(hit.row.content, words, today) : hit.row.content);
+            meta.extracted_links = extractLinksFromContent(content);
+            update.content = content;
+            update.embedding = await getEmbedding(content);
+          }
+          update.metadata = canonicalizeMetadata(meta);
+          const { error } = await supabase.from("thoughts").update(update).eq("id", hit.id);
+          if (error) return { content: [{ type: "text" as const, text: `Failed to log: ${error.message}` }], isError: true };
+          if (update.content) await refreshChunks(hit.id, update.content as string, update.embedding as number[]);
+          id = hit.id;
+          said = `Logged "${hit.title}" (your note already there)`;
+        } else {
+          const content = putCover(newBookContent(name, author || null, words));
+          const [embedding, extracted] = await Promise.all([getEmbedding(content), extractMetadata(content)]);
+          const payload: Record<string, unknown> = {
+            ...extracted,
+            type: "reference",
+            title: name,
+            author: author && author.trim() ? author.trim() : null,
+            published_date: today,
+            topics: bookTopics(extracted.topics, true),
+            finished_date: day,
+            source: "mcp",
+            extracted_links: extractLinksFromContent(content),
+            linked_thought_ids: [],
+          };
+          if (rating !== undefined) payload.rating = rating;
+          if (code) payload.isbn = code;
+          delete payload.action_items;
+          const { data: up, error } = await supabase.rpc("upsert_thought", { p_content: content, p_payload: canonicalizeMetadata(payload) });
+          if (error || !up?.id) return { content: [{ type: "text" as const, text: `Failed to log: ${error?.message || "no id came back"}` }], isError: true };
+          id = up.id;
+          await supabase.from("thoughts").update({ embedding }).eq("id", id);
+          await refreshChunks(id, content, embedding);
+          said = `Logged "${name}" as a new book note`;
+        }
+
+        const problems: string[] = [];
+        for (const other of link_to || []) {
+          const p = await linkTwo(id, other);
+          if (p) problems.push(p);
+        }
+        const [y, m, d] = day.split("-");
+        said += `, finished ${d}/${m}/${y}`;
+        if (rating !== undefined) said += `, ${rating} star${rating === 1 ? "" : "s"}`;
+        else said += ", no rating yet";
+        if (words) said += ", notes added";
+        if (cover) said += ", cover kept";
+        if (link_to && link_to.length) said += `, linked to ${link_to.length - problems.length} note${link_to.length - problems.length === 1 ? "" : "s"}`;
+        if (problems.length) said += ` (${problems.join("; ")})`;
+        return { content: [{ type: "text" as const, text: `${said}. id: ${id}` }] };
+      } catch (err: unknown) {
+        return { content: [{ type: "text" as const, text: `Error: ${(err as Error).message}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    "find_book_by_isbn",
+    {
+      title: "Find a Book by its Barcode",
+      description:
+        "Look up a book by the ISBN on its barcode (Open Library, then Google Books) and keep its cover as a photo in the archive. Returns JSON: {found, isbn, title, author, year, cover (photo path or null), source, note: {id, title} if a book note with that title already exists}. Pass cover and isbn on to log_book. Used by the catalog's Scan the barcode.",
+      annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
+      inputSchema: {
+        isbn: z.string().describe("The ISBN-13 under the barcode (978… or 979…), or an ISBN-10."),
+        keep_cover: z.boolean().optional().describe("Save the cover into the archive's photos (default true)."),
+      },
+    },
+    async ({ isbn, keep_cover }) => {
+      const code = isbn13(isbn);
+      const out = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o) }] });
+      if (!code) return out({ found: false, problem: "That is not a book's barcode: an ISBN starts 978 or 979 and its last digit checks the rest." });
+      const get = async (url: string) => {
+        const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      };
+      let book: FoundBook | null = null;
+      let unreachable = 0;
+      try { book = fromOpenLibrary(await get(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`), code); } catch { unreachable++; }
+      if (!book) {
+        try { book = fromGoogleBooks(await get(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}`), code); } catch { unreachable++; }
+      }
+      if (!book) return out({ found: unreachable === 2 ? "unreachable" : false, isbn: code });
+      let cover: string | null = null;
+      if (keep_cover !== false && book.cover_url && /^https:\/\//.test(book.cover_url)) {
+        try {
+          const r = await fetch(book.cover_url, { headers: { "User-Agent": "OpenBrainCatalog/1.0" }, signal: AbortSignal.timeout(8000) });
+          const mime = (r.headers.get("content-type") || "").split(";")[0].trim();
+          const bytes = new Uint8Array(await r.arrayBuffer());
+          // Open Library answers a missing cover with a 1x1 gif; anything that small is not a cover.
+          if (r.ok && /^image\/(jpeg|png|webp)$/.test(mime) && bytes.length > 2000 && bytes.length < 5_000_000) {
+            const path = newPhotoPath(mime);
+            const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
+            if (!error) cover = path;
+          }
+        } catch { /* no cover; he can photograph it */ }
+      }
+      let note: { id: string; title: string } | null = null;
+      try {
+        const hit = findBook((await bookRows()).map((r) => bookFrom(r)), book.title);
+        if (hit) note = { id: hit.id, title: hit.title };
+      } catch { /* matching is a nicety */ }
+      return out({ found: true, isbn: code, title: book.title, author: book.author, year: book.year, cover, source: book.source, note });
+    }
+  );
+
+  server.registerTool(
+    "list_books",
+    {
+      title: "List Books Read",
+      description:
+        "The books Stewart has finished, year by year: title, author, the day finished and his star rating, newest first. Use for \"what did I read this year\", \"how many books in 2026\" or \"what did I give Determined\". Book notes with no finished date and the want-to-read list are left out of the text (they are in the json).",
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        year: z.string().regex(/^\d{4}$/).optional().describe("Only this year, e.g. \"2026\"."),
+        format: z.enum(["text", "json"]).optional().describe("\"text\" (default), or \"json\": {years, undated, want}."),
+      },
+    },
+    async ({ year, format }) => {
+      try {
+        const books = (await bookRows()).map((r) => bookFrom(r));
+        if (format === "json") {
+          const g = booksByYear(books);
+          if (year) g.years = g.years.filter((x) => x.year === year);
+          return { content: [{ type: "text" as const, text: JSON.stringify(g) }] };
+        }
+        return { content: [{ type: "text" as const, text: booksAsText(books, year) }] };
+      } catch (err: unknown) {
+        return { content: [{ type: "text" as const, text: `Error: ${(err as Error).message}` }], isError: true };
       }
     }
   );

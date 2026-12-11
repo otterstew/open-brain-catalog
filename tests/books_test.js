@@ -1,0 +1,201 @@
+// Books (Stewart, 11 Dec 2026: "log every book I read ... review all the books
+// on a year by year basis ... write notes about each ... rate them ... link
+// them to other books and ideas"). Drives the page against a stand-in server.
+//
+//   node tests/books_test.js
+//   SHOTS=/some/folder node tests/books_test.js   (also saves screenshots)
+
+const { chromium } = require('playwright');
+const path = require('path');
+const PAGE = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const MCP = 'https://uftlxeahciewiitclkbu.supabase.co/functions/v1/open-brain-mcp';
+
+const id = i => '00000000-0000-4000-8000-' + String(i + 1).padStart(12, '0');
+const note = (i, title, meta, content) => ({ id: id(i), content: content || title, created_at: new Date(Date.UTC(2026, 8, 1 + i)).toISOString(),
+  metadata: Object.assign({ type: 'reference', title, topics: ['Book'] }, meta) });
+let thoughts;
+function fresh() {
+  thoughts = [
+    note(0, 'Determined', { author: 'Robert Sapolsky', finished_date: '2026-11-20', rating: 4, linked_thought_ids: [id(1)] }, 'Determined — Robert Sapolsky (2023)\n\n![Photo](photo:2026/11/d16b6f95-8115-467a-8ec9-68680f46e4e4.jpg)\n\nTHE BOOK'),
+    note(1, 'Other Minds', { author: 'Peter Godfrey-Smith', finished_date: '2026-06-02', rating: 5, linked_thought_ids: [id(0)] }),
+    note(2, 'The Uninhabitable Earth', { author: 'Stewart Morpurgo', finished_date: '2025-08-14' }, '# The Uninhabitable Earth — David Wallace-Wells (2019)\n\nMy notes.'),
+    note(3, 'The Master and His Emissary', { author: 'Iain McGilchrist' }, 'The Master and His Emissary — Iain McGilchrist (2009)\n\nTHE BOOK'),
+    note(4, 'Books I want to read', { author: 'Claude', topics: ['Book', 'Want to Read'] }),
+    note(5, 'Free will is an illusion', { type: 'idea', topics: ['Philosophy'] }),
+  ];
+}
+fresh();
+const calls = [];
+// A plain cover, drawn, so the screenshots show where covers sit.
+const COVER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect width="80" height="120" fill="#c8743a"/><rect x="8" y="30" width="64" height="6" fill="#f3e3c3"/><rect x="8" y="42" width="40" height="4" fill="#f3e3c3"/></svg>');
+
+function handle(body) {
+  const { method, params, id: rid } = body;
+  const reply = text => ({ jsonrpc: '2.0', id: rid, result: { content: [{ type: 'text', text }] } });
+  if (method !== 'tools/call') return { jsonrpc: '2.0', id: rid, result: {} };
+  const a = params.arguments || {};
+  calls.push({ name: params.name, args: a });
+  if (params.name === 'list_thoughts') return reply(JSON.stringify(a.topic ? [] : thoughts));
+  if (params.name === 'update_thought') {
+    const t = thoughts.find(x => x.id === a.id);
+    if (a.content) t.content = a.content;
+    ['finished_date', 'rating'].forEach(k => { if (k in a) { if (a[k] === null) delete t.metadata[k]; else t.metadata[k] = a[k]; } });
+    return reply('Updated thought ' + a.id);
+  }
+  if (params.name === 'log_book') {
+    const t = note(thoughts.length, a.title, { author: a.author, finished_date: a.finished_date, rating: a.rating }, a.title + ' — ' + a.author + '\n\n' + (a.notes || ''));
+    thoughts.push(t);
+    return reply(`Logged "${a.title}" as a new book note, finished 11/12/2026, ${a.rating} stars, notes added. id: ${t.id}`);
+  }
+  if (params.name === 'link_thoughts') {
+    const [x, y] = [a.id_a, a.id_b].map(k => thoughts.find(t => t.id === k));
+    (x.metadata.linked_thought_ids = x.metadata.linked_thought_ids || []).push(y.id);
+    (y.metadata.linked_thought_ids = y.metadata.linked_thought_ids || []).push(x.id);
+    return reply('Linked');
+  }
+  if (params.name === 'find_book_by_isbn') return reply(JSON.stringify(a.isbn === '9780441013593'
+    ? { found: true, isbn: a.isbn, title: 'Dune', author: 'Frank Herbert', year: '2005', cover: '2026/12/11111111-1111-4111-8111-111111111111.jpg', source: 'Open Library', note: null }
+    : { found: false, isbn: a.isbn }));
+  if (params.name === 'topic_vocabulary') return reply(JSON.stringify({ headings: {}, sides: {}, parents: {}, personal: {} }));
+  return reply('[]');
+}
+
+async function setup(browser, viewport, opts = {}) {
+  const ctx = await browser.newContext(Object.assign({ viewport }, opts));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route(u => u.href.startsWith(MCP), async route => {
+    const body = JSON.parse(route.request().postData() || '{}');
+    const url = route.request().url();
+    if (url.endsWith('/photos/sign')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ urls: Object.fromEntries((body.paths || []).map(p => [p, COVER])) }) });
+    if (url.endsWith('/photos/upload')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ path: '2026/12/22222222-2222-4222-8222-222222222222.jpg' }) });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(handle(body)) });
+  });
+  await page.route(/fonts\.(googleapis|gstatic)|jsdelivr/, r => r.abort());
+  await ctx.addInitScript(() => localStorage.setItem('openbrain.accessKey', 'test-key'));
+  await page.goto(PAGE);
+  await page.waitForTimeout(1000);
+  return { ctx, page, errors };
+}
+
+(async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const results = [];
+  const check = (label, ok, extra) => results.push({ label, ok, extra });
+  const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: false }); };
+
+  for (const scheme of ['dark', 'light']) {
+    fresh(); calls.length = 0;
+    const { ctx, page, errors } = await setup(browser, { width: 1360, height: 900 }, { colorScheme: scheme });
+    await page.evaluate(() => showMoreScreen());
+    check(`${scheme}: Books is in More`, !!(await page.$('[data-go="books"]')));
+    await page.click('[data-go="books"]');
+    await page.waitForTimeout(200);
+    const years = await page.$$eval('.book-year__name > span:first-child', e => e.map(x => x.textContent));
+    check(`${scheme}: years newest first, then undated`, JSON.stringify(years) === JSON.stringify(['2026', '2025', 'No finished date yet']), years);
+    const y26 = await page.$$eval('.book-year:first-of-type .book-row__title', e => e.map(x => x.textContent));
+    check(`${scheme}: latest finished first`, JSON.stringify(y26) === JSON.stringify(['Determined', 'Other Minds']), y26);
+    check(`${scheme}: year sums`, /2 books · 4\.5 stars on average/.test(await page.$eval('.book-year__sum', e => e.textContent)));
+    const by = await page.$$eval('.book-row__by', e => e.map(x => x.textContent));
+    check(`${scheme}: his own write-up names the book's author`, by.includes('David Wallace-Wells') && !by.includes('Stewart Morpurgo'), by);
+    check(`${scheme}: want to read kept apart`, /Want to read · 1/.test(await page.$eval('.book-want summary', e => e.textContent)));
+    check(`${scheme}: links counted`, (await page.$$('.book-row__links')).length === 2);
+    await shot(page, `books-${scheme}`);
+
+    // the full list, best first, and by stars
+    await page.click('[data-book-order="rating"]');
+    await page.waitForTimeout(100);
+    const bestT = await page.$$eval('.book-year .book-row__title', e => e.map(x => x.textContent));
+    check(`${scheme}: Best first puts five stars on top`, bestT[0] === 'Other Minds' && bestT[1] === 'Determined', bestT);
+    await page.click('[data-book-stars-filter="5"]');
+    await page.waitForTimeout(100);
+    check(`${scheme}: 5 stars shows only those`, JSON.stringify(await page.$$eval('.book-year:first-of-type .book-row__title', e => e.map(x => x.textContent))) === '["Other Minds"]');
+    await shot(page, `books-best-${scheme}`);
+    await page.click('[data-book-stars-filter="all"]');
+    await page.click('[data-book-order="year"]');
+    await page.waitForTimeout(100);
+
+    // rate from the list
+    await page.click('[data-book-stars="' + thoughts[2].id + '"] [data-star="3"]');
+    await page.waitForTimeout(150);
+    check(`${scheme}: a star rates the book`, calls.some(c => c.name === 'update_thought' && c.args.rating === 3 && c.args.id === thoughts[2].id));
+    check(`${scheme}: three stars lit`, (await page.$$('[data-book-stars="' + thoughts[2].id + '"] .book-star.is-on')).length === 3);
+
+    // date an old note
+    await page.fill('[data-book-date="' + thoughts[3].id + '"]', '2024-05-01');
+    await page.waitForTimeout(250);
+    check(`${scheme}: setting a day moves it into its year`, (await page.$$eval('.book-year__name > span:first-child', e => e.map(x => x.textContent))).includes('2024'));
+
+    check(`${scheme}: an old note's photo is its cover`, (await page.$$('.book-cover img[data-photo]')).length >= 1);
+    // log a new one, by its barcode
+    await page.click('.book-new');
+    await page.click('.book-scan');
+    await page.fill('.book-isbn', '978-0441013594');
+    await page.click('.book-isbn-go');
+    await page.waitForTimeout(150);
+    check(`${scheme}: a misread ISBN is caught`, /not an ISBN/.test(await page.$eval('.book-scanbox__say', e => e.textContent)));
+    await page.fill('.book-isbn', '978-0441013593');
+    await page.click('.book-isbn-go');
+    await page.waitForTimeout(300);
+    check(`${scheme}: the barcode fills title and author`, await page.$eval('#bookTitle', e => e.value) === 'Dune' && await page.$eval('#bookAuthor', e => e.value) === 'Frank Herbert');
+    check(`${scheme}: and shows the cover`, !!(await page.$('.book-log__cover:not([hidden]) img[data-photo]')));
+    await page.click('.book-log [data-star="5"]');
+    await page.fill('#bookNotes', 'The desert, and power.');
+    await shot(page, `books-log-${scheme}`);
+    await page.click('.book-log [type=submit]');
+    await page.waitForTimeout(400);
+    const log = calls.find(c => c.name === 'log_book');
+    check(`${scheme}: with its cover and ISBN`, log && log.args.cover === '2026/12/11111111-1111-4111-8111-111111111111.jpg' && log.args.isbn === '9780441013593', log && log.args);
+    check(`${scheme}: Log it sends the book`, log && log.args.title === 'Dune' && log.args.rating === 5 && log.args.author === 'Frank Herbert' && /desert/.test(log.args.notes) && /^\d{4}-\d{2}-\d{2}$/.test(log.args.finished_date), log);
+    check(`${scheme}: it says what was logged`, /Logged "Dune"/.test(await page.$eval('.book-said', e => e.textContent).catch(() => '')));
+
+    // open a book: stars, finished day, link
+    await page.click('[data-book-open="' + thoughts[0].id + '"]');
+    await page.waitForTimeout(300);
+    check(`${scheme}: the note shows its stars`, (await page.$$('.book-strip .book-star.is-on')).length === 4);
+    check(`${scheme}: and its finished day`, await page.$eval('#bookStripDay', e => e.value) === '2026-11-20');
+    await shot(page, `book-note-${scheme}`);
+    // a new cover from the note
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#bookStripCover')]);
+    await chooser.setFiles({ name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+    await page.waitForTimeout(600);
+    const upd = calls.filter(c => c.name === 'update_thought' && c.args.content).pop();
+    check(`${scheme}: a cover photo goes under the first line`, upd && /^Determined — Robert Sapolsky \(2023\)\n\n!\[Cover\]\(photo:2026\/12\/2222/.test(upd.args.content) && upd.args.content.includes('![Photo](photo:2026/11/d16b'), upd && upd.args.content);
+    await page.click('#bookStripLink');
+    await page.waitForTimeout(300);
+    const pickerShown = await page.$eval('#linkPicker', e => getComputedStyle(e).display !== 'none').catch(() => false);
+    check(`${scheme}: Link to a book or idea opens the picker`, pickerShown);
+    if (pickerShown) {
+      await page.fill('#linkPickerInput', 'Free will');
+      await page.waitForTimeout(100);
+      await page.click('.link-picker-item');
+      await page.waitForTimeout(400);
+      check(`${scheme}: linked to an idea`, calls.some(c => c.name === 'link_thoughts'));
+      await shot(page, `book-linked-${scheme}`);
+    }
+    await page.evaluate(() => showBooksScreen());
+    await page.waitForTimeout(150);
+    check(`${scheme}: no page errors`, errors.length === 0, errors);
+    await ctx.close();
+  }
+
+  // the phone
+  fresh(); calls.length = 0;
+  const { ctx, page, errors } = await setup(browser, { width: 390, height: 844 }, { colorScheme: 'dark', isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await page.evaluate(() => showBooksScreen());
+  await page.waitForTimeout(200);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check('phone: nothing runs off the side', !overflow);
+  const starSize = await page.$eval('.book-list .book-star', e => e.getBoundingClientRect().width);
+  check('phone: stars are big enough to tap', starSize >= 32, starSize);
+  await shot(page, 'books-phone');
+  check('phone: no page errors', errors.length === 0, errors);
+  await ctx.close();
+
+  await browser.close();
+  let bad = 0;
+  results.forEach(r => { if (!r.ok) bad++; console.log((r.ok ? 'ok   ' : 'FAIL ') + r.label + (r.ok || r.extra === undefined ? '' : '  ' + JSON.stringify(r.extra))); });
+  console.log(`${results.length - bad} passed, ${bad} failed`);
+  process.exit(bad ? 1 : 0);
+})();
