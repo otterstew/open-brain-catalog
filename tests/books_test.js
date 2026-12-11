@@ -56,6 +56,12 @@ function handle(body) {
   if (params.name === 'find_book_by_isbn') return reply(JSON.stringify(a.isbn === '9780441013593'
     ? { found: true, isbn: a.isbn, title: 'Dune', author: 'Frank Herbert', year: '2005', cover: '2026/12/11111111-1111-4111-8111-111111111111.jpg', source: 'Open Library', note: null }
     : { found: false, isbn: a.isbn }));
+  if (params.name === 'suggest_book_covers') return reply(JSON.stringify({ covers: [1, 2, 3].map(n => ({ url: 'https://covers.openlibrary.org/b/id/' + n + '-L.jpg', thumb: COVER, label: (2000 + n) + ', Publisher ' + n, source: 'Open Library' })) }));
+  if (params.name === 'keep_book_cover') {
+    const path = '2026/12/33333333-3333-4333-8333-33333333333' + (calls.filter(c => c.name === 'keep_book_cover').length % 10) + '.jpg';
+    if (a.id) { const t = thoughts.find(x => x.id === a.id); t.content = t.content.replace('\n', '\n\n![Cover](photo:' + path + ')\n'); }
+    return reply(JSON.stringify({ path, id: a.id || null }));
+  }
   if (params.name === 'topic_vocabulary') return reply(JSON.stringify({ headings: {}, sides: {}, parents: {}, personal: {} }));
   return reply('[]');
 }
@@ -116,6 +122,20 @@ async function setup(browser, viewport, opts = {}) {
     await page.click('[data-book-order="year"]');
     await page.waitForTimeout(100);
 
+    // covers for the books with none
+    check(`${scheme}: offers covers for the books without one`, /Find covers for 3 books/.test(await page.$eval('.book-coverall__go', e => e.textContent)));
+    await page.click('.book-coverall__go');
+    await page.waitForTimeout(800);
+    check(`${scheme}: a picker for each, one after another`, (await page.$$('.book-coverall__one .book-pick')).length === 3);
+    await shot(page, `books-covers-${scheme}`);
+    await page.click(`[data-cover-book="${thoughts[1].id}"] .book-pick__one[data-cover="1"]`);
+    await page.waitForTimeout(300);
+    const kept = calls.find(c => c.name === 'keep_book_cover');
+    check(`${scheme}: the picked cover is kept on that book`, kept && kept.args.id === thoughts[1].id && kept.args.url.endsWith('/2-L.jpg'), kept && kept.args);
+    check(`${scheme}: and marked done`, !!(await page.$(`[data-cover-book="${thoughts[1].id}"].is-done`)));
+    await page.click('.book-coverall__done');
+    await page.waitForTimeout(150);
+
     // rate from the list
     await page.click('[data-book-stars="' + thoughts[2].id + '"] [data-star="3"]');
     await page.waitForTimeout(150);
@@ -156,6 +176,14 @@ async function setup(browser, viewport, opts = {}) {
     check(`${scheme}: the note shows its stars`, (await page.$$('.book-strip .book-star.is-on')).length === 4);
     check(`${scheme}: and its finished day`, await page.$eval('#bookStripDay', e => e.value) === '2026-11-20');
     await shot(page, `book-note-${scheme}`);
+    // a cover found from the note
+    await page.click('#bookStripFind');
+    await page.waitForTimeout(300);
+    check(`${scheme}: Find a cover on the note shows editions`, (await page.$$('.book-strip__covers .book-pick__one')).length === 3);
+    await shot(page, `book-note-covers-${scheme}`);
+    await page.click('.book-strip__covers .book-pick__one[data-cover="0"]');
+    await page.waitForTimeout(400);
+    check(`${scheme}: kept on the open book`, calls.filter(c => c.name === 'keep_book_cover').pop().args.id === thoughts[0].id);
     // a new cover from the note
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#bookStripCover')]);
     await chooser.setFiles({ name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
@@ -190,6 +218,20 @@ async function setup(browser, viewport, opts = {}) {
   const starSize = await page.$eval('.book-list .book-star', e => e.getBoundingClientRect().width);
   check('phone: stars are big enough to tap', starSize >= 32, starSize);
   await shot(page, 'books-phone');
+  await page.click('.book-new');
+  await page.fill('#bookTitle', 'Piranesi');
+  await page.fill('#bookAuthor', 'Susanna Clarke');
+  await page.click('.book-findcover');
+  await page.waitForTimeout(300);
+  await shot(page, 'books-log-covers-phone');
+  await page.click('.book-log__covers .book-pick__one[data-cover="2"]');
+  await page.waitForTimeout(300);
+  const k = calls.filter(c => c.name === 'keep_book_cover').pop();
+  check('phone: a cover found for a new book is kept without a note', k && !k.args.id && k.args.url.endsWith('/3-L.jpg'), k && k.args);
+  check('phone: and shown in the form', !!(await page.$('.book-log__cover:not([hidden]) img[data-photo]')));
+  await page.click('.book-log [type=submit]');
+  await page.waitForTimeout(300);
+  check('phone: Log it sends that cover', /^2026\/12\/3333/.test((calls.filter(c => c.name === 'log_book').pop() || { args: {} }).args.cover || ''));
   check('phone: no page errors', errors.length === 0, errors);
   await ctx.close();
 

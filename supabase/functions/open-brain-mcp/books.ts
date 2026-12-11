@@ -235,3 +235,57 @@ export function withCover(content: string, path: string): string {
   const line = `![Cover](photo:${path})`;
   return [...lines.slice(0, at), "", line, ...lines.slice(at)].join("\n").replace(/\n{3,}/g, "\n\n").replace(/\s+$/, "");
 }
+
+// ---------- covers by title (11 Dec 2026) ----------
+// Stewart: "Are you able to suggest book covers?" Search by title and author
+// in Open Library and Google Books, show a few editions, keep the one he picks.
+// Only these hosts are ever fetched for a cover, whatever a caller passes.
+export const COVER_HOSTS = ["covers.openlibrary.org", "books.google.com", "books.googleusercontent.com"];
+export type CoverChoice = { url: string; thumb: string; label: string; source: string };
+
+export function coverHostOk(url: unknown): boolean {
+  try {
+    const u = new URL(String(url));
+    return u.protocol === "https:" && COVER_HOSTS.includes(u.hostname);
+  } catch { return false; }
+}
+
+/** Open Library search.json docs with a cover: one per work. */
+export function coversFromOpenLibrary(json: unknown): CoverChoice[] {
+  const docs = Array.isArray((json as any)?.docs) ? (json as any).docs : [];
+  return docs.filter((d: any) => Number.isInteger(d?.cover_i) && d.cover_i > 0).map((d: any) => ({
+    url: `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`,
+    thumb: `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`,
+    label: [d.first_publish_year, Array.isArray(d.publisher) ? d.publisher[0] : null].filter(Boolean).join(", ") || "Open Library",
+    source: "Open Library",
+  }));
+}
+
+/** Google Books volumes with a picture: one per edition. */
+export function coversFromGoogle(json: unknown): CoverChoice[] {
+  const items = Array.isArray((json as any)?.items) ? (json as any).items : [];
+  return items.map((it: any) => it?.volumeInfo).filter((v: any) => v?.imageLinks?.thumbnail || v?.imageLinks?.smallThumbnail).map((v: any) => {
+    const raw = String(v.imageLinks.thumbnail || v.imageLinks.smallThumbnail).replace(/^http:/, "https:").replace(/&edge=curl/, "");
+    return {
+      url: raw,
+      thumb: raw,
+      label: [/(\d{4})/.exec(String(v.publishedDate || ""))?.[1], v.publisher].filter(Boolean).join(", ") || "Google Books",
+      source: "Google Books",
+    };
+  });
+}
+
+/** Both lists, alternating so the first few show different sources, no
+ *  repeats, only allowed hosts, at most `max`. */
+export function mergeCovers(a: CoverChoice[], b: CoverChoice[], max = 8): CoverChoice[] {
+  const out: CoverChoice[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; out.length < max && (i < a.length || i < b.length); i++) {
+    for (const c of [a[i], b[i]]) {
+      if (!c || seen.has(c.url) || !coverHostOk(c.url) || !coverHostOk(c.thumb) || out.length >= max) continue;
+      seen.add(c.url);
+      out.push(c);
+    }
+  }
+  return out;
+}

@@ -1,7 +1,7 @@
 // Tests for books read: facts from a note, matching a spoken title, the year view.
 //   deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
-import { appendNotes, bookFrom, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
+import { appendNotes, bookFrom, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
 
 let pass = 0, fail = 0;
 function eq(label: string, got: unknown, want: unknown) {
@@ -80,6 +80,14 @@ eq("google read", fromGoogleBooks(gb, "9780441013593")?.cover_url, "https://book
 eq("google nothing", fromGoogleBooks({ totalItems: 0 }, "9780441013593"), null);
 eq("cover under the first line", withCover("Dune — Frank Herbert\n\nMy notes.", "2026/12/a.jpg"), "Dune — Frank Herbert\n\n![Cover](photo:2026/12/a.jpg)\n\nMy notes.");
 eq("cover on a bare note", withCover("Dune", "2026/12/a.jpg"), "Dune\n\n![Cover](photo:2026/12/a.jpg)");
+
+eq("cover host ok", [coverHostOk("https://covers.openlibrary.org/b/id/1-L.jpg"), coverHostOk("https://books.google.com/books/content?id=x"), coverHostOk("http://covers.openlibrary.org/x"), coverHostOk("https://evil.example/x.jpg"), coverHostOk("https://covers.openlibrary.org.evil.example/x"), coverHostOk("nonsense")], [true, true, false, false, false, false]);
+const olc = coversFromOpenLibrary({ docs: [{ cover_i: 12, first_publish_year: 1965, publisher: ["Chilton"] }, { title: "no cover" }, { cover_i: 13 }] });
+eq("open library covers", olc.map((c) => [c.url, c.label]), [["https://covers.openlibrary.org/b/id/12-L.jpg", "1965, Chilton"], ["https://covers.openlibrary.org/b/id/13-L.jpg", "Open Library"]]);
+const gbc = coversFromGoogle({ items: [{ volumeInfo: { publishedDate: "2005-08-02", publisher: "Ace", imageLinks: { thumbnail: "http://books.google.com/books/content?id=a&zoom=1&edge=curl" } } }, { volumeInfo: {} }] });
+eq("google covers", gbc.map((c) => [c.url, c.label]), [["https://books.google.com/books/content?id=a&zoom=1", "2005, Ace"]]);
+eq("merged alternate, capped", mergeCovers(olc, gbc, 2).map((c) => c.source), ["Open Library", "Google Books"]);
+eq("merge drops bad hosts and repeats", mergeCovers([olc[0], olc[0], { url: "https://evil.example/a.jpg", thumb: "https://evil.example/a.jpg", label: "", source: "x" }], []).length, 1);
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) Deno.exit(1);
