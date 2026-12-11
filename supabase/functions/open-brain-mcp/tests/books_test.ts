@@ -1,7 +1,7 @@
 // Tests for books read: facts from a note, matching a spoken title, the year view.
 //   deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
-import { appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
+import { addRead, checkRead, ordinal, readingNow, readsOf, readWords, sortReads, withReads, appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
 
 let pass = 0, fail = 0;
 function eq(label: string, got: unknown, want: unknown) {
@@ -95,10 +95,42 @@ eq("wanted bad year", "problem" in checkWanted({ title: "x", year: "soon" }), tr
 const w = (id: string, section: string | null, position: number, added: string, status = "want") => ({ id, title: id, author: null, year: null, why: null, section, cover: null, isbn: null, position, added, status, done_at: null, note_id: null }) as never;
 const ws = wantedSections([w("a", "Zen", 2, "2026-09-20"), w("b", "Mind", 3, "2026-09-20"), w("c", "Zen", 1, "2026-09-20"), w("d", null, 0, "2026-12-01"), w("e", null, 0, "2026-12-11"), w("f", "Zen", 0, "2026-09-20", "read")]);
 eq("recent first, newest first, then sections in order", ws.map((s) => [s.name, s.books.map((b) => b.id)]), [[RECENT_SECTION, ["e", "d"]], ["Zen", ["c", "a"]], ["Mind", ["b"]]]);
-eq("wanted text", wantedAsText([w("a", "Zen", 1, "2026-09-20")]).split("\n").slice(0, 3), ["1 book to read.", "", "Zen"]);
-eq("empty list", wantedAsText([]), "The want-to-read list is empty.");
+eq("wanted text", wantedAsText([w("a", "Zen", 1, "2026-09-20")]).split("\n").slice(0, 5), ["Reading nothing at the moment.", "", "1 book to read.", "", "Zen"]);
+eq("empty list", wantedAsText([]), "Reading nothing at the moment.\n\nThe want-to-read list is empty.");
 eq("notes keep the reason", wantedNotes("Pairs with X.", "Loved it."), "Loved it.\n\nWhy I wanted to read it: Pairs with X.");
 eq("reason alone", wantedNotes("Pairs with X.", null), "Why I wanted to read it: Pairs with X.");
+
+// reads: rereads, rough years, read before
+eq("read: a day", checkRead("2026-12-11"), "2026-12-11");
+eq("read: a year", checkRead("2019"), "2019");
+eq("read: a year as a number", checkRead(2019), "2019");
+eq("read: before", checkRead("Before"), "before");
+eq("read: nonsense", checkRead("ages ago"), null);
+eq("read: no year 1066", checkRead("1066"), null);
+eq("reads sorted", sortReads(["2026-01-02", "before", "2019", "2019-05-01"]), ["before", "2019", "2019-05-01", "2026-01-02"]);
+eq("reads from finished_date", readsOf({ finished_date: "2025-07-07" }), ["2025-07-07"]);
+eq("reads list wins", readsOf({ finished_date: "2025-07-07", reads: ["2025-07-07", "2016", "junk"] }), ["2016", "2025-07-07"]);
+eq("withReads keeps finished_date the latest day", withReads({ a: 1 }, ["2016", "2020-02-02", "2018-01-01"]), { a: 1, reads: ["2016", "2018-01-01", "2020-02-02"], finished_date: "2020-02-02" });
+eq("withReads, year only: no finished_date", withReads({ finished_date: "2020-01-01" }, ["2016"]), { reads: ["2016"] });
+eq("withReads, none", withReads({ finished_date: "2020-01-01", reads: ["2020-01-01"] }, []), {});
+eq("a reread is added", addRead(["2016"], "2026-12-11"), ["2016", "2026-12-11"]);
+eq("the same read once", addRead(["2016"], "2016"), ["2016"]);
+eq("before only when nothing else", addRead(["2016"], "before"), ["2016"]);
+eq("before on its own", addRead([], "before"), ["before"]);
+eq("read words", [readWords("2026-11-20"), readWords("2019"), readWords("before")], ["20/11/2026", "about 2019", "read before, no date"]);
+eq("ordinals", [1, 2, 3, 4, 11, 12, 22].map(ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "22nd"]);
+const bk = (id: string, title: string, reads: string[]) => ({ id, title, author: null, finished_date: null, rating: null, want_to_read: false, links: 0, reads });
+const rb = booksByYear([bk("t", "Children of Time", ["2016", "2026-12-01"]), bk("b", "Bee Speaker", ["2026-12-10"]), bk("o", "Old one", ["before"]), bk("n", "Note only", []), bk("r", "Ruin", ["2026"])]);
+eq("a reread shows in each year", rb.years.map((y) => [y.year, y.rows.map((r) => r.book.id + r.nth)]), [["2026", ["b1", "t2", "r1"]], ["2016", ["t1"]]]);
+eq("read before apart", rb.before.map((b) => b.id), ["o"]);
+eq("no reads apart", rb.undated.map((b) => b.id), ["n"]);
+const rt = booksAsText([bk("t", "Children of Time", ["2016", "2026-12-01"]), bk("o", "Old one", ["before"])]);
+eq("text: reread line", rt.split("\n")[1], "- Children of Time — finished 01/12/2026, read again (2nd time), no rating (id: t)");
+eq("text: about a year", rt.split("\n\n")[1].split("\n")[1], "- Children of Time — finished about 2016, no rating (id: t)");
+eq("text: read before", rt.split("\n\n")[2].split("\n")[0], "Read before, no date: 1 book");
+const rd = (id: string, title: string, started: string, note_id: string | null = null) => ({ ...(w(id, null, 0, "2026-09-20") as object), title, status: "reading" as const, started, note_id }) as never;
+eq("reading now, latest first", readingNow([rd("a", "Ruin", "2026-11-01"), rd("b", "Bee Speaker", "2026-12-01"), w("c", "Zen", 1, "2026-09-20")]).map((r) => r.id), ["b", "a"]);
+eq("text: reading now", wantedAsText([rd("b", "Bee Speaker", "2026-12-01", "n1")]).split("\n")[0], "Reading now: Bee Speaker (reading it again), since 01/12/2026.");
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) Deno.exit(1);

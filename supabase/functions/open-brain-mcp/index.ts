@@ -6,7 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-import { normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
+import { addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -1744,7 +1744,7 @@ function buildServer(): McpServer {
     {
       title: "Update Thought",
       description:
-        "Edit an existing thought's content and/or metadata fields (type, title, author, published_date, updated_date, source_name, source_url, topics, people, color, and for a book note finished_date and rating). Only the fields you provide are changed — everything else is left as-is. If content is provided, its extracted_links are recomputed (deterministically, via regex — this does NOT re-run AI extraction, so it won't silently rewrite your topics/type/author).",
+        "Edit an existing thought's content and/or metadata fields (type, title, author, published_date, updated_date, source_name, source_url, topics, people, color, and for a book note finished_date, reads and rating). Only the fields you provide are changed — everything else is left as-is. If content is provided, its extracted_links are recomputed (deterministically, via regex — this does NOT re-run AI extraction, so it won't silently rewrite your topics/type/author).",
       annotations: {
         readOnlyHint: false,
         openWorldHint: false,
@@ -1770,9 +1770,10 @@ function buildServer(): McpServer {
           .describe("The note's card colour in the catalog's card view (pass null to clear). Display only; it means nothing else."),
         finished_date: z.string().nullable().optional().describe("For a book note (tagged Book): the day Stewart finished reading it, YYYY-MM-DD (pass null to clear). The Books page groups books read by this year."),
         rating: z.number().int().min(1).max(5).nullable().optional().describe("For a book note: Stewart's rating, 1 to 5 whole stars (pass null to clear)."),
+        reads: z.array(z.string()).optional().describe("For a book note: every time he read it, replacing the list: each \"YYYY-MM-DD\" (the day finished), \"YYYY\" (about that year) or \"before\" (read before, no date). [] clears. finished_date follows (the latest exact day)."),
       },
     },
-    async ({ id, content, type, title, author, published_date, updated_date, source_name, source_url, topics, people, color, finished_date, rating }) => {
+    async ({ id, content, type, title, author, published_date, updated_date, source_name, source_url, topics, people, color, finished_date, rating, reads }) => {
       try {
         const { data: existing, error: fetchError } = await supabase
           .from("thoughts")
@@ -1798,13 +1799,26 @@ function buildServer(): McpServer {
         if (topics !== undefined) meta.topics = topics;
         if (people !== undefined) meta.people = people;
         if (color !== undefined) { if (color === null) delete meta.color; else meta.color = color; }
+        // finished_date is the latest read: setting it changes that read (or
+        // makes the first); null takes it away. reads replaces the whole list.
         if (finished_date !== undefined) {
-          if (finished_date === null) delete meta.finished_date;
-          else {
+          const now = readsOf(meta);
+          let list = now.slice(0, -1);
+          if (finished_date !== null) {
             const day = checkDay(finished_date);
             if (!day) return { content: [{ type: "text" as const, text: `"${finished_date}" is not a day: write it YYYY-MM-DD.` }], isError: true };
-            meta.finished_date = day;
+            list = [...list, day];
           }
+          const next = withReads(meta, list);
+          delete meta.reads; delete meta.finished_date;
+          Object.assign(meta, next);
+        }
+        if (reads !== undefined) {
+          const bad = reads.filter((r) => !checkRead(r));
+          if (bad.length) return { content: [{ type: "text" as const, text: `"${bad[0]}" is not a read: write YYYY-MM-DD, a year like 2019, or before.` }], isError: true };
+          const next = withReads(meta, reads);
+          delete meta.reads; delete meta.finished_date;
+          Object.assign(meta, next);
         }
         if (rating !== undefined) { if (rating === null) delete meta.rating; else meta.rating = rating; }
 
@@ -1871,12 +1885,14 @@ function buildServer(): McpServer {
     {
       title: "Log a Book Read",
       description:
-        "Log a book Stewart has finished (\"I've finished Dune\", \"log Determined, four stars\"). If a note tagged Book already has that title it is updated: finished date and rating set, \"Want to Read\" dropped, any notes added at the end with the day's date, and nothing else he wrote is touched. Otherwise a new book note is made: first line \"Title — Author\", then his notes. Shows on the catalog's Books page under the year it was finished. Say back what was logged, and ask for a rating if he gave none.",
+        "Log a book Stewart has finished (\"I've finished Dune\", \"log Determined, four stars\"), or one he read long ago (\"I read Children of Time about 2016\", \"I read Dune years ago\"). If a note tagged Book already has that title it is updated: a read is added (so finishing a book he has read before counts as a reread and shows in both years), rating set, \"Want to Read\" dropped, any notes added at the end with the day's date, and nothing else he wrote is touched. Otherwise a new book note is made: first line \"Title — Author\", then his notes. Shows on the catalog's Books page under the year it was finished. Say back what was logged, and ask for a rating if he gave none.",
       annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         title: z.string().describe("The book's title, as said. Matched to an existing book note, ignoring case, a leading The/A and any subtitle."),
         author: z.string().optional().describe("The book's author, if known. Only used for a new note, or one with no author yet."),
-        finished_date: z.string().optional().describe("YYYY-MM-DD, the day he finished it. Defaults to today (Jersey)."),
+        finished_date: z.string().optional().describe("YYYY-MM-DD, the day he finished it. Defaults to today (Jersey), unless finished_year or read_before is given."),
+        finished_year: z.union([z.number().int(), z.string()]).optional().describe("A guessed year, when he doesn't know the day (\"about 2016\")."),
+        read_before: z.boolean().optional().describe("He read it some time ago and has no idea when."),
         rating: z.number().int().min(1).max(5).optional().describe("1 to 5 whole stars."),
         notes: z.string().optional().describe("What he thought of it, in his words. Added to the note, never replacing it."),
         link_to: z.array(z.string()).optional().describe("Ids of other notes (books, ideas) to link this book to, both ways."),
@@ -1884,14 +1900,17 @@ function buildServer(): McpServer {
         isbn: z.string().optional().describe("The book's ISBN, kept in the note's metadata."),
       },
     },
-    async ({ title, author, finished_date, rating, notes, link_to, cover: coverIn, isbn }) => {
+    async ({ title, author, finished_date, finished_year, read_before, rating, notes, link_to, cover: coverIn, isbn }) => {
       let cover = coverIn;
       try {
         const name = (title || "").trim();
         if (!name) return { content: [{ type: "text" as const, text: "Which book? The title is needed." }], isError: true };
         const today = londonToday();
-        const day = finished_date === undefined ? today : checkDay(finished_date);
-        if (!day) return { content: [{ type: "text" as const, text: `"${finished_date}" is not a day: write it YYYY-MM-DD.` }], isError: true };
+        const read = finished_date !== undefined ? checkDay(finished_date)
+          : finished_year !== undefined ? (/^\d{4}$/.test(String(finished_year).trim()) ? checkRead(String(finished_year).trim()) : null)
+          : read_before ? "before" : today;
+        if (!read) return { content: [{ type: "text" as const, text: finished_date !== undefined ? `"${finished_date}" is not a day: write it YYYY-MM-DD.` : `"${finished_year}" is not a year.` }], isError: true };
+        const day = read.length === 10 ? read : null;
         if (rating !== undefined) {
           const r = checkRating(rating);
           if ("problem" in r) return { content: [{ type: "text" as const, text: r.problem }], isError: true };
@@ -1907,16 +1926,25 @@ function buildServer(): McpServer {
         const rows = await bookRows();
         const hit = findBook(rows.map((r) => ({ ...bookFrom(r), row: r })), name);
         // On the want-to-read list? Its reason and cover come with it.
-        const { data: wantRows } = await supabase.from("books_wanted").select("*").eq("status", "want");
-        const wanted = findBook((wantRows || []) as Wanted[], name);
+        // Reading it now (or rereading that note) comes first.
+        const { data: wantRows } = await supabase.from("books_wanted").select("*").in("status", ["want", "reading"]);
+        const open = (wantRows || []) as Wanted[];
+        const wanted = (hit && open.find((w) => w.status === "reading" && w.note_id === hit.id))
+          || findBook(open.filter((w) => w.status === "reading"), name) || findBook(open.filter((w) => w.status === "want"), name);
         if (!cover && wanted?.cover && !hit) cover = wanted.cover;
 
         let id: string;
         let said: string;
+        let times = 1, again = false;
         if (hit) {
           const meta = { ...hit.row.metadata };
           meta.topics = bookTopics(meta.topics, true);
-          meta.finished_date = day;
+          const before = readsOf(meta);
+          const after = addRead(before, read);
+          delete meta.finished_date; delete meta.reads;
+          Object.assign(meta, withReads(meta, after));
+          times = after.length;
+          again = before.length > 0 && after.length > before.length;
           if (rating !== undefined) meta.rating = rating;
           if (author && author.trim() && !meta.author) meta.author = author.trim();
           meta.updated_date = today;
@@ -1944,7 +1972,7 @@ function buildServer(): McpServer {
             author: author && author.trim() ? author.trim() : (wanted?.author || null),
             published_date: today,
             topics: bookTopics(extracted.topics, true),
-            finished_date: day,
+            ...withReads({}, [read]),
             source: "mcp",
             extracted_links: extractLinksFromContent(content),
             linked_thought_ids: [],
@@ -1961,16 +1989,16 @@ function buildServer(): McpServer {
         }
 
         if (wanted) {
-          await supabase.from("books_wanted").update({ status: "read", done_at: day, note_id: id }).eq("id", wanted.id);
-          said += " (off the want-to-read list)";
+          await supabase.from("books_wanted").update({ status: "read", done_at: day || today, note_id: id }).eq("id", wanted.id);
+          said += wanted.status === "reading" ? " (off Reading now)" : " (off the want-to-read list)";
         }
         const problems: string[] = [];
         for (const other of link_to || []) {
           const p = await linkTwo(id, other);
           if (p) problems.push(p);
         }
-        const [y, m, d] = day.split("-");
-        said += `, finished ${d}/${m}/${y}`;
+        said += read === "before" ? ", read before (no date)" : read.length === 4 ? `, finished about ${read}` : `, finished ${readWords(read)}`;
+        if (again) said += `, read ${times} times now (this is the ${ordinal(times)})`;
         if (rating !== undefined) said += `, ${rating} star${rating === 1 ? "" : "s"}`;
         else said += ", no rating yet";
         if (words) said += ", notes added";
@@ -2120,17 +2148,17 @@ function buildServer(): McpServer {
     {
       title: "Want to Read",
       description:
-        "Stewart's want-to-read list (the Books page's Want to read tab): books he means to read, each with why, author, year, and a heading. Not notes: a book becomes a note when log_book logs it as read, which also takes it off this list. Use for \"what's on my reading list\", \"what should I read next\".",
+        "What Stewart is reading now, then his want-to-read list (the Books page's Want to read tab): books he means to read, each with why, author, year, and a heading. Not notes: a book becomes a note when log_book logs it as read, which also takes it off this list. Use for \"what am I reading\", \"what's on my reading list\", \"what should I read next\".",
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
       inputSchema: {
-        format: z.enum(["text", "json"]).optional().describe("\"text\" (default), or \"json\": {sections: [{name, books}]}"),
+        format: z.enum(["text", "json"]).optional().describe("\"text\" (default), or \"json\": {reading: [books], sections: [{name, books}]}"),
       },
     },
     async ({ format }) => {
-      const { data, error } = await supabase.from("books_wanted").select("*").eq("status", "want");
+      const { data, error } = await supabase.from("books_wanted").select("*").in("status", ["want", "reading"]);
       if (error) return { content: [{ type: "text" as const, text: `Could not read the list: ${error.message}` }], isError: true };
       const rows = (data || []) as Wanted[];
-      return { content: [{ type: "text" as const, text: format === "json" ? JSON.stringify({ sections: wantedSections(rows) }) : wantedAsText(rows) }] };
+      return { content: [{ type: "text" as const, text: format === "json" ? JSON.stringify({ reading: readingNow(rows), sections: wantedSections(rows) }) : wantedAsText(rows) }] };
     }
   );
 
@@ -2172,20 +2200,80 @@ function buildServer(): McpServer {
     "drop_want_to_read",
     {
       title: "Take Off Want to Read",
-      description: "Take a book off the want-to-read list without reading it (only when Stewart says so). The line is kept, marked dropped, so it can be put back.",
+      description: "Take a book off the want-to-read list, or off Reading now, without finishing it (only when Stewart says so). The line is kept, marked dropped, so it can be put back.",
       annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         id: z.string().describe("The line's id, from want_to_read"),
         undo: z.boolean().optional().describe("Put a dropped book back on the list"),
+        to_list: z.boolean().optional().describe("For a book he is reading now: stop, and put it back on the want-to-read list"),
       },
     },
-    async ({ id, undo }) => {
+    async ({ id, undo, to_list }) => {
       const { data, error } = await supabase.from("books_wanted")
-        .update(undo ? { status: "want", done_at: null } : { status: "dropped", done_at: londonToday() })
-        .eq("id", id).eq("status", undo ? "dropped" : "want").select("title");
+        .update(undo || to_list ? { status: "want", done_at: null } : { status: "dropped", done_at: londonToday() })
+        .eq("id", id).in("status", undo ? ["dropped"] : to_list ? ["reading"] : ["want", "reading"]).select("title");
       if (error) return { content: [{ type: "text" as const, text: `Could not change the list: ${error.message}` }], isError: true };
       if (!data || !data.length) return { content: [{ type: "text" as const, text: "That book is not on the list." }], isError: true };
       return { content: [{ type: "text" as const, text: `${undo ? "Put back" : "Took off"} "${data[0].title}".` }] };
+    }
+  );
+
+  server.registerTool(
+    "start_reading",
+    {
+      title: "Start Reading a Book",
+      description:
+        "Put a book under Reading now (\"I've started Bee Speaker\", \"I'm reading Dune again\"). A book on the want-to-read list moves across; a book he has already read (a book note) is a reread, and finishing it adds another read to that note. Returns JSON {id, title, again, moved}. Makes no note: log_book does that when he finishes.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        title: z.string().optional().describe("The book's title (not needed with id or note_id)"),
+        author: z.string().optional().describe("The author, if known"),
+        id: z.string().optional().describe("A want-to-read line's id, to start that one"),
+        note_id: z.string().optional().describe("A book note's id, to read it again"),
+        cover: z.string().optional().describe("A photo path: the cover he photographed, or one from keep_book_cover / find_book_by_isbn"),
+        isbn: z.string().optional().describe("The ISBN, if scanned"),
+      },
+    },
+    async ({ title, author, id, note_id, cover, isbn }) => {
+      const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
+      const ok = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o) }] });
+      if (cover !== undefined && !isPhotoPath(cover)) return fail("That cover is not a photo path from this archive.");
+      const today = londonToday();
+      const code = isbn ? isbn13(isbn) : null;
+      const { data: openRows, error: oErr } = await supabase.from("books_wanted").select("*").in("status", ["want", "reading"]);
+      if (oErr) return fail(`Could not read the list: ${oErr.message}`);
+      const open = (openRows || []) as Wanted[];
+      // A want-to-read line, by id or by title.
+      const line = id ? open.find((w) => w.id === id) : (!note_id && title ? findBook(open, title) : null);
+      if (id && !line) return fail("That book is not on the list.");
+      if (line && line.status === "reading") return ok({ id: line.id, title: line.title, again: !!line.note_id, moved: false, already: true });
+      if (line) {
+        const patch: Record<string, unknown> = { status: "reading", started: today };
+        if (cover && !line.cover) patch.cover = cover;
+        if (code && !line.isbn) patch.isbn = code;
+        const { error } = await supabase.from("books_wanted").update(patch).eq("id", line.id);
+        if (error) return fail(`Could not start it: ${error.message}`);
+        return ok({ id: line.id, title: line.title, again: false, moved: true });
+      }
+      // A book already read: a reread of that note.
+      let note: { id: string; title: string; author: string | null; cover: string | null } | null = null;
+      const rows = await bookRows();
+      const books = rows.map((r) => ({ ...bookFrom(r), row: r }));
+      const hit = note_id ? books.find((b) => b.id === note_id) : title ? findBook(books.filter((b) => !b.want_to_read), title) : null;
+      if (note_id && !hit) return fail("No book note has that id.");
+      if (hit) {
+        const m = /!\[Cover\]\(photo:([^)]+)\)/.exec(hit.row.content) || /!\[[^\]\n]*\]\(photo:(\d{4}\/\d{2}\/[0-9a-f-]{36}\.(?:jpg|webp|png))\)/.exec(hit.row.content);
+        note = { id: hit.id, title: hit.title, author: hit.author, cover: m ? m[1] : null };
+        const same = open.find((w) => w.status === "reading" && w.note_id === hit.id);
+        if (same) return ok({ id: same.id, title: same.title, again: true, moved: false, already: true });
+      }
+      const c = checkWanted({ title: note ? note.title : title, author: note ? note.author : author });
+      if ("problem" in c) return fail(c.problem);
+      const { data, error } = await supabase.from("books_wanted")
+        .insert({ ...c.row, cover: cover || note?.cover || null, isbn: code, added: today, started: today, status: "reading", note_id: note?.id || null })
+        .select("id, title").single();
+      if (error) return fail(`Could not start it: ${error.message}`);
+      return ok({ id: data.id, title: data.title, again: !!note, moved: false });
     }
   );
 
@@ -2194,11 +2282,11 @@ function buildServer(): McpServer {
     {
       title: "List Books Read",
       description:
-        "The books Stewart has finished, year by year: title, author, the day finished and his star rating, newest first. Use for \"what did I read this year\", \"how many books in 2026\" or \"what did I give Determined\". Book notes with no finished date and the want-to-read list are left out of the text (they are in the json).",
+        "The books Stewart has finished, year by year: title, author, the day finished (or about which year) and his star rating, newest first; a book read twice shows in both years, and books read before with no date come at the end. Use for \"what did I read this year\", \"how many books in 2026\" or \"what did I give Determined\". Book notes with no finished date and the want-to-read list are left out of the text (they are in the json).",
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         year: z.string().regex(/^\d{4}$/).optional().describe("Only this year, e.g. \"2026\"."),
-        format: z.enum(["text", "json"]).optional().describe("\"text\" (default), or \"json\": {years, undated, want}."),
+        format: z.enum(["text", "json"]).optional().describe("\"text\" (default), or \"json\": {years: [{year, books, rows: [{book, read, nth, times}]}], before, undated, want}."),
       },
     },
     async ({ year, format }) => {

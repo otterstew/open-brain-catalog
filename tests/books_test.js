@@ -44,10 +44,18 @@ function handle(body) {
     const t = thoughts.find(x => x.id === a.id);
     if (a.content) t.content = a.content;
     ['finished_date', 'rating'].forEach(k => { if (k in a) { if (a[k] === null) delete t.metadata[k]; else t.metadata[k] = a[k]; } });
+    if (a.reads) { t.metadata.reads = a.reads; const d = a.reads.filter(r => r.length === 10).pop(); if (d) t.metadata.finished_date = d; else delete t.metadata.finished_date; }
     return reply('Updated thought ' + a.id);
   }
   if (params.name === 'log_book') {
-    const t = note(thoughts.length, a.title, { author: a.author, finished_date: a.finished_date, rating: a.rating }, a.title + ' — ' + a.author + '\n\n' + (a.notes || ''));
+    const read = a.finished_date || (a.finished_year ? String(a.finished_year) : a.read_before ? 'before' : '2026-12-11');
+    const had = thoughts.find(x => x.metadata.title === a.title);
+    if (had) {
+      const reads = had.metadata.reads || (had.metadata.finished_date ? [had.metadata.finished_date] : []);
+      had.metadata.reads = [...reads, read].sort();
+      return reply(`Logged "${a.title}" (your note already there), read ${had.metadata.reads.length} times now. id: ${had.id}`);
+    }
+    const t = note(thoughts.length, a.title, { author: a.author, rating: a.rating, reads: [read], finished_date: read.length === 10 ? read : undefined }, a.title + ' — ' + a.author + '\n\n' + (a.notes || ''));
     thoughts.push(t);
     return reply(`Logged "${a.title}" as a new book note, finished 11/12/2026, ${a.rating} stars, notes added. id: ${t.id}`);
   }
@@ -67,19 +75,27 @@ function handle(body) {
     return reply(JSON.stringify({ path, id: a.id || null }));
   }
   if (params.name === 'want_to_read') {
+    const reading = wanted.filter(w => w.status === 'reading');
     const open = wanted.filter(w => w.status === 'want');
     const lately = open.filter(w => !w.section), rest = open.filter(w => w.section);
     const secs = [];
     if (lately.length) secs.push({ name: 'Added lately', books: lately });
     [...new Set(rest.map(w => w.section))].forEach(n => secs.push({ name: n, books: rest.filter(w => w.section === n) }));
-    return reply(JSON.stringify({ sections: secs }));
+    return reply(JSON.stringify({ reading, sections: secs }));
   }
   if (params.name === 'add_want_to_read') {
     const w = { id: 'w' + (wanted.length + 1), title: a.title, author: a.author || null, year: null, why: a.why || null, section: null, cover: a.cover || null, position: 0, added: '2026-12-11', status: 'want' };
     wanted.unshift(w);
     return reply(JSON.stringify({ id: w.id, added: true, title: w.title }));
   }
-  if (params.name === 'drop_want_to_read') { wanted.find(w => w.id === a.id).status = a.undo ? 'want' : 'dropped'; return reply('ok'); }
+  if (params.name === 'drop_want_to_read') { wanted.find(w => w.id === a.id).status = a.undo || a.to_list ? 'want' : 'dropped'; return reply('ok'); }
+  if (params.name === 'start_reading') {
+    let w = a.id ? wanted.find(x => x.id === a.id) : null;
+    const t = a.note_id ? thoughts.find(x => x.id === a.note_id) : null;
+    if (w) w.status = 'reading';
+    else { w = { id: 'w' + (wanted.length + 1), title: t ? t.metadata.title : a.title, author: t ? t.metadata.author : (a.author || null), year: null, why: null, section: null, cover: a.cover || null, position: 0, added: '2026-12-11', started: '2026-12-11', status: 'reading', note_id: t ? t.id : null }; wanted.unshift(w); }
+    return reply(JSON.stringify({ id: w.id, title: w.title, again: !!w.note_id, moved: !!a.id }));
+  }
   if (params.name === 'topic_vocabulary') return reply(JSON.stringify({ headings: {}, sides: {}, parents: {}, personal: {} }));
   return reply('[]');
 }
@@ -117,7 +133,7 @@ async function setup(browser, viewport, opts = {}) {
     await page.click('[data-go="books"]');
     await page.waitForTimeout(200);
     const years = await page.$$eval('.book-year__name > span:first-child', e => e.map(x => x.textContent));
-    check(`${scheme}: years newest first, then undated`, JSON.stringify(years) === JSON.stringify(['2026', '2025', 'No finished date yet']), years);
+    check(`${scheme}: years newest first, then undated`, JSON.stringify(years) === JSON.stringify(['2026', '2025', 'When did you read these?']), years);
     const y26 = await page.$$eval('.book-year:first-of-type .book-row__title', e => e.map(x => x.textContent));
     check(`${scheme}: latest finished first`, JSON.stringify(y26) === JSON.stringify(['Determined', 'Other Minds']), y26);
     check(`${scheme}: year sums`, /2 books · 4\.5 stars on average/.test(await page.$eval('.book-year__sum', e => e.textContent)));
@@ -193,7 +209,7 @@ async function setup(browser, viewport, opts = {}) {
     await page.click('[data-book-open="' + thoughts[0].id + '"]');
     await page.waitForTimeout(300);
     check(`${scheme}: the note shows its stars`, (await page.$$('.book-strip .book-star.is-on')).length === 4);
-    check(`${scheme}: and its finished day`, await page.$eval('#bookStripDay', e => e.value) === '2026-11-20');
+    check(`${scheme}: and its finished day`, await page.$eval('.book-read [data-read-day]', e => e.value) === '2026-11-20');
     await shot(page, `book-note-${scheme}`);
     // a cover found from the note
     await page.click('#bookStripFind');
@@ -278,6 +294,86 @@ async function setup(browser, viewport, opts = {}) {
     const lg = calls.filter(c => c.name === 'log_book').pop();
     check(`${scheme}: want: Log it sends the list's cover`, lg && lg.args.title === 'Being You' && lg.args.cover === '2026/11/7837e8a5-6196-4cf1-89cc-cc979c509934.jpg', lg && lg.args);
     check(`${scheme}: want: no page errors`, errors.length === 0, errors);
+    await ctx.close();
+  }
+
+  // reading now, older books, rereads (11 Dec 2026, evening)
+  for (const scheme of ['dark', 'light']) {
+    fresh(); calls.length = 0;
+    wanted.push({ id: 'r1', title: 'Bee Speaker', author: 'Adrian Tchaikovsky', year: 2025, why: null, section: null, cover: null, position: 0, added: '2026-12-01', started: '2026-12-01', status: 'reading', note_id: null });
+    thoughts.push(note(6, 'Children of Time', { author: 'Adrian Tchaikovsky', reads: ['2016', '2026-03-03'], rating: 5 }, 'Children of Time — Adrian Tchaikovsky'));
+    thoughts.push(note(7, 'Dune', { author: 'Frank Herbert', reads: ['before'], rating: 4 }, 'Dune — Frank Herbert'));
+    const { ctx, page, errors } = await setup(browser, { width: 1360, height: 900 }, { colorScheme: scheme });
+    await page.evaluate(() => { localStorage.removeItem('ob.booksTab'); showBooksScreen(); });
+    await page.waitForTimeout(400);
+    check(`${scheme}: now: Reading now shows the book`, (await page.$$eval('.book-now__one .book-row__title', e => e.map(x => x.textContent))).join() === 'Bee Speaker');
+    const yrs = await page.$$eval('.book-year__name > span:first-child', e => e.map(x => x.textContent));
+    check(`${scheme}: now: a reread shows in both years, read-before after them`, yrs.includes('2016') && yrs.indexOf('Read before, no date') > yrs.indexOf('2016'), yrs);
+    check(`${scheme}: now: the reread is marked`, (await page.$$eval('.book-row', e => e.filter(x => /Children of Time/.test(x.textContent) && /Read again/.test(x.textContent)).length)) === 1);
+    check(`${scheme}: now: a guessed year says about`, (await page.$$eval('.book-row__date', e => e.map(x => x.textContent))).includes('about 2016'));
+    const lead = await page.$eval('.books-screen .section-lead', e => e.textContent);
+    check(`${scheme}: now: books counted once`, /^5 books read/.test(lead), lead);
+    await shot(page, `now-${scheme}`);
+    // an old note: a rough year
+    await page.fill('[data-book-year="' + thoughts[3].id + '"]', '2012');
+    await page.dispatchEvent('[data-book-year="' + thoughts[3].id + '"]', 'change');
+    await page.waitForTimeout(300);
+    check(`${scheme}: now: a rough year for an old note`, calls.some(c => c.name === 'update_thought' && JSON.stringify(c.args.reads) === '["2012"]') && (await page.$$eval('.book-year__name > span:first-child', e => e.map(x => x.textContent))).includes('2012'));
+    // start a book from the camera button
+    await page.click('.book-start');
+    await page.waitForTimeout(150);
+    check(`${scheme}: now: Start a book opens the form for reading`, await page.$eval('.book-log', e => e.dataset.mode) === 'reading' && await page.$eval('.book-log__done', e => e.hidden) && await page.$eval('.book-log__go', e => e.textContent) === 'Start reading');
+    await page.fill('#bookTitle', 'Shroud');
+    await page.fill('#bookAuthor', 'Adrian Tchaikovsky');
+    await shot(page, `now-start-${scheme}`);
+    await page.click('.book-log [type=submit]');
+    await page.waitForTimeout(400);
+    const st = calls.filter(c => c.name === 'start_reading').pop();
+    check(`${scheme}: now: Start reading sends it`, st && st.args.title === 'Shroud' && st.args.author === 'Adrian Tchaikovsky', st && st.args);
+    check(`${scheme}: now: and it shows under Reading now`, (await page.$$eval('.book-now__one .book-row__title', e => e.map(x => x.textContent))).includes('Shroud'));
+    // Not now puts a new book back on the list
+    await page.click('[data-reading-stop="r1"]');
+    await page.waitForTimeout(300);
+    check(`${scheme}: now: Not now puts it back on the list`, calls.some(c => c.name === 'drop_want_to_read' && c.args.id === 'r1' && c.args.to_list));
+    // Finished it on a reading book: the log form, filled in
+    await page.click('.book-now__one [data-reading-done]');
+    await page.waitForTimeout(300);
+    check(`${scheme}: now: Finished it fills the log form`, await page.$eval('#bookTitle', e => e.value) === 'Shroud' && await page.$eval('.book-log', e => e.dataset.mode) === 'done');
+    // a rough year when logging
+    await page.selectOption('#bookWhen', 'year');
+    check(`${scheme}: now: About a year shows a year box`, await page.$eval('#bookYear', e => !e.hidden) && await page.$eval('#bookDay', e => e.hidden));
+    await page.fill('#bookYear', '2019');
+    await shot(page, `now-year-${scheme}`);
+    await page.click('.book-log [type=submit]');
+    await page.waitForTimeout(400);
+    const lg = calls.filter(c => c.name === 'log_book').pop();
+    check(`${scheme}: now: logs with the rough year`, lg && lg.args.finished_year === 2019 && !lg.args.finished_date, lg && lg.args);
+    // read before, no date
+    await page.click('.book-new');
+    await page.fill('#bookTitle', 'Ruin');
+    await page.selectOption('#bookWhen', 'before');
+    await page.click('.book-log [type=submit]');
+    await page.waitForTimeout(400);
+    const lb = calls.filter(c => c.name === 'log_book').pop();
+    check(`${scheme}: now: logs read before, no date`, lb && lb.args.read_before === true && !lb.args.finished_date && !lb.args.finished_year, lb && lb.args);
+    // the note: its reads, Read it again, Reading it again now
+    await page.click('[data-book-open="' + thoughts[6].id + '"]');
+    await page.waitForTimeout(300);
+    check(`${scheme}: now: the note lists both reads`, (await page.$$('.book-strip .book-read')).length === 2);
+    await shot(page, `now-note-${scheme}`);
+    await page.click('#bookStripAgain');
+    await page.waitForTimeout(300);
+    const up = calls.filter(c => c.name === 'update_thought' && c.args.reads).pop();
+    check(`${scheme}: now: Read it again adds today`, up && up.args.reads.length === 3 && up.args.reads[0] === '2016', up && up.args);
+    check(`${scheme}: now: and shows three`, (await page.$$('.book-strip .book-read')).length === 3);
+    await page.click('.book-strip .book-read [data-read-x]');
+    await page.waitForTimeout(300);
+    const up2 = calls.filter(c => c.name === 'update_thought' && c.args.reads).pop();
+    check(`${scheme}: now: × removes a read`, up2 && up2.args.reads.length === 2 && !up2.args.reads.includes('2016'), up2 && up2.args);
+    await page.click('#bookStripReading');
+    await page.waitForTimeout(300);
+    check(`${scheme}: now: Reading it again now starts a reread`, calls.some(c => c.name === 'start_reading' && c.args.note_id === thoughts[6].id));
+    check(`${scheme}: now: no page errors`, errors.length === 0, errors);
     await ctx.close();
   }
 

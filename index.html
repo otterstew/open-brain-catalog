@@ -3003,8 +3003,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .meet-problems { margin: 0 0 var(--s4); }
   /* Books (11 Dec 2026) */
   .book-year { margin-bottom: var(--s7); }
-  .book-year__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-family: var(--serif); font-weight: 500; font-size: 1.5rem; margin: 0 0 var(--s3); }
-  .book-year__sum { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-3); font-weight: 400; }
+  .book-now { margin-bottom: var(--s7); }
+  .book-year__name, .book-now__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-family: var(--serif); font-weight: 500; font-size: 1.5rem; margin: 0 0 var(--s3); }
+  .book-year__sum, .book-now__n { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-3); font-weight: 400; }
   .book-undated .section-lead { margin-bottom: var(--s3); }
   .book-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); }
   .book-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--paper); }
@@ -3074,6 +3075,28 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .book-seg[aria-pressed="true"] { background: var(--stone); color: var(--ink); box-shadow: inset 0 -2px 0 var(--teal); }
   .book-want > summary { cursor: pointer; margin-bottom: var(--s3); }
   .book-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0 0 var(--s4); }
+  /* Reading now, rough years, rereads (11 Dec 2026, evening) */
+  .book-now__list { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s2); }
+  .book-now__one { display: flex; flex-wrap: wrap; gap: var(--s3); padding: var(--s3); border-radius: var(--r-md); background: var(--paper); }
+  .book-now__words { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .book-now__since { font-size: var(--t-xs); margin-top: 2px; }
+  .book-now__acts { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: auto; padding-top: var(--s2); }
+  .book-now__covers { flex-basis: 100%; }
+  .book-now__none { margin: 0 0 var(--s3); }
+  .book-cover--big { width: 64px; height: 96px; }
+  .book-cover--big.is-empty i { font-size: 26px; }
+  .book-log__mode { margin-bottom: var(--s3); }
+  .book-log__done[hidden] { display: none; }
+  .book-log__when, .book-read { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .book-when, .book-year-in, .book-read input { font: inherit; font-size: 13px; color: var(--ink); background: var(--stone); border: 1px solid transparent; border-radius: var(--r-sm); padding: 5px 8px; color-scheme: light dark; }
+  .book-log .book-when, .book-log .book-year-in { background: var(--paper); border-color: var(--stone); }
+  .book-year-in { width: 6.5em; }
+  .book-when:focus-visible, .book-year-in:focus-visible, .book-read input:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
+  .book-log__when [hidden], .book-read [hidden] { display: none; }
+  .book-strip__reads { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+  .book-read__n { font-size: var(--t-xs); }
+  .book-read__x { min-width: 32px; padding-inline: var(--s1); }
+  .book-row__again { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-xs); color: var(--teal); }
   .meet-day { margin-bottom: var(--s5); }
   .meet-day__name { font-size: 1.15rem; margin: 0 0 var(--s2); }
   .meet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); }
@@ -4736,6 +4759,7 @@ function normalizeThought(raw) {
     extracted_links: Array.isArray(m.extracted_links) ? m.extracted_links : [],
     linked_thought_ids: Array.isArray(m.linked_thought_ids) ? m.linked_thought_ids : [],
     finished_date: typeof m.finished_date === 'string' ? m.finished_date : null,   // a book: the day it was finished
+    reads: Array.isArray(m.reads) ? m.reads.map(String) : null,                       // a book: every read (day, year or "before")
     rating: Number.isInteger(m.rating) ? m.rating : null,                             // a book: 1–5 stars
   };
 }
@@ -14926,7 +14950,7 @@ function bookOf(t) {
   if (own(author)) author = line.author || null;
   if (own(author)) author = null;
   return { note: t, id: t.id, title: t.title || line.title || String(t.content || '').split('\n')[0].slice(0, 80) || 'Untitled book',
-    author, finished: /^\d{4}-\d{2}-\d{2}$/.test(t.finished_date || '') ? t.finished_date : null,
+    author, reads: bookReadsOf(t), finished: (bookReadsOf(t).filter(r => r.length === 10).pop()) || null,
     rating: Number.isInteger(t.rating) && t.rating >= 1 && t.rating <= 5 ? t.rating : null,
     want: isWantNote(t), links: (t.linked_thought_ids || []).length, cover: bookCover(t.content) };
 }
@@ -14950,19 +14974,42 @@ function withBookCover(content, path) {
 const bookCoverHtml = b => b.cover
   ? `<span class="book-cover"><img data-photo="${escapeAttr(b.cover)}" alt="" loading="lazy"></span>`
   : `<span class="book-cover is-empty" aria-hidden="true"><i class="ph ph-book"></i></span>`;
+// Reads (11 Dec 2026, evening, Stewart: "a lot of the older books I've read, I
+// can't remember when I read them" and "a read again bit, because you do
+// revisit books"). A note's metadata reads lists every time he read it: a day,
+// a year ("about 2019"), or "before" (no date at all). finished_date stays the
+// latest exact day; a note without reads has that as its one read. Rules in
+// books.ts (readsOf, withReads); these mirror them.
+const bookReadKey = r => r === 'before' ? '0000' : r.length === 4 ? r + '-00-00' : r;
+const sortBookReads = list => [...list].sort((a, b) => bookReadKey(a) < bookReadKey(b) ? -1 : bookReadKey(a) > bookReadKey(b) ? 1 : 0);
+const bookReadOk = r => r === 'before' || (/^\d{4}$/.test(r) && +r >= 1900 && +r <= 2100) || /^\d{4}-\d{2}-\d{2}$/.test(r);
+function bookReadsOf(t) {
+  const list = Array.isArray(t.reads) ? t.reads.map(r => String(r).trim().toLowerCase()).filter(bookReadOk)
+    : (/^\d{4}-\d{2}-\d{2}$/.test(t.finished_date || '') ? [t.finished_date] : []);
+  return sortBookReads([...new Set(list)]);
+}
+const bookOrdinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
 function booksGrouped() {
   const books = allThoughts.filter(isBookNote).map(bookOf);
   const years = new Map();
-  books.filter(b => !b.want && b.finished).forEach(b => {
-    const y = b.finished.slice(0, 4);
-    if (!years.has(y)) years.set(y, []);
-    years.get(y).push(b);
+  const before = [], undated = [];
+  books.filter(b => !b.want).forEach(b => {
+    if (!b.reads.length) { undated.push(b); return; }
+    if (!b.reads.some(r => r !== 'before')) { before.push(b); return; }
+    b.reads.forEach((read, i) => {
+      if (read === 'before') return;
+      const y = read.slice(0, 4);
+      if (!years.has(y)) years.set(y, []);
+      years.get(y).push({ b, read, nth: i + 1, times: b.reads.length });
+    });
   });
+  const byTitle = (a, b) => a.title.localeCompare(b.title);
   return {
     years: [...years.keys()].sort().reverse().map(y => ({ year: y,
-      books: years.get(y).sort((a, b) => a.finished < b.finished ? 1 : a.finished > b.finished ? -1 : a.title.localeCompare(b.title)) })),
-    undated: books.filter(b => !b.want && !b.finished).sort((a, b) => a.title.localeCompare(b.title)),
-    want: books.filter(b => b.want).sort((a, b) => a.title.localeCompare(b.title)),
+      rows: years.get(y).sort((a, b) => bookReadKey(a.read) < bookReadKey(b.read) ? 1 : bookReadKey(a.read) > bookReadKey(b.read) ? -1 : byTitle(a.b, b.b)) })),
+    before: before.sort(byTitle),
+    undated: undated.sort(byTitle),
+    want: books.filter(b => b.want).sort(byTitle),
   };
 }
 
@@ -15003,6 +15050,7 @@ let booksLogOpen = false;
 let booksTab = (() => { try { return localStorage.getItem('ob.booksTab') === 'want' ? 'want' : 'read'; } catch (_) { return 'read'; } })();
 let booksPrefill = null;
 let wantCache = null;
+let booksLogMode = 'done';   // 'done' (finished it) or 'reading' (Reading now)
 const booksTabsHtml = n => `<div class="book-tabs" role="tablist" aria-label="Books">
       <button type="button" role="tab" class="book-tab" data-book-tab="read" aria-selected="${booksTab === 'read'}">Read</button>
       <button type="button" role="tab" class="book-tab" data-book-tab="want" aria-selected="${booksTab === 'want'}">Want to read${n ? ` <span class="o-num">${n}</span>` : ''}</button>
@@ -15019,8 +15067,64 @@ function wireBookTabs(screen) {
 const wantCount = () => wantCache ? wantCache.sections.reduce((n, s) => n + s.books.length, 0) : 0;
 async function loadWant() {
   const r = JSON.parse(await callTool('want_to_read', { format: 'json' }));
-  wantCache = { sections: Array.isArray(r.sections) ? r.sections : [] };
+  wantCache = { sections: Array.isArray(r.sections) ? r.sections : [], reading: Array.isArray(r.reading) ? r.reading : [] };
   return wantCache;
+}
+
+// Reading now (11 Dec 2026, evening, Stewart: "a reading now section, so I can
+// just have something very similar where I've just taken a picture of whatever
+// it is I'm reading now"). Lines in books_wanted with status reading; a reread
+// carries the book note's id. Finished it opens Log a book filled in.
+function drawReadingNow(screen) {
+  const box = screen.querySelector('.book-now');
+  if (!box) return;
+  const body = box.querySelector('.book-now__body');
+  if (!wantCache) { body.innerHTML = '<p class="o-meta">Looking…</p>'; return; }
+  const list = wantCache.reading || [];
+  box.querySelector('.book-now__n').textContent = list.length ? String(list.length) : '';
+  const since = r => r.started || r.added;
+  body.innerHTML = (list.length ? `<ul class="book-now__list">${list.map(r => `<li class="book-now__one" data-reading="${escapeAttr(r.id)}">
+      ${bookCoverHtml(r).replace('class="book-cover', 'class="book-cover book-cover--big')}
+      <span class="book-now__words">
+        <span class="book-row__title">${escapeHtml(r.title)}</span>
+        <span class="book-row__by">${escapeHtml(r.author || '')}</span>
+        <span class="o-meta book-now__since">${r.note_id ? 'Reading it again · ' : ''}${since(r) ? 'since ' + escapeHtml(formatDateInput(since(r))) : ''}</span>
+        <span class="book-now__acts">
+          <button type="button" class="o-btn o-btn--sm" data-reading-done="${escapeAttr(r.id)}"><i class="ph ph-check" aria-hidden="true"></i> Finished it</button>
+          ${r.cover ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-reading-cover="${escapeAttr(r.id)}">Find a cover</button>`}
+          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-reading-stop="${escapeAttr(r.id)}" aria-label="Stop reading ${escapeAttr(r.title)} for now">Not now</button>
+        </span>
+      </span>
+      <div class="book-covers book-now__covers" hidden></div>
+    </li>`).join('')}</ul>` : '<p class="o-meta book-now__none">Nothing on the go. Snap the cover of what you pick up next.</p>') +
+    `<button type="button" class="o-btn o-btn--sm book-start"><i class="ph ph-camera" aria-hidden="true"></i> Start a book</button>`;
+  body.querySelector('.book-start').addEventListener('click', () => { if (screen._startBook) screen._startBook(); });
+  const byId = id => list.find(r => r.id === id);
+  body.querySelectorAll('[data-reading-done]').forEach(btn => btn.addEventListener('click', () => {
+    const r = byId(btn.dataset.readingDone);
+    if (!r) return;
+    booksPrefill = { title: r.title, author: r.author, cover: r.cover, from: 'reading', again: !!r.note_id };
+    booksLogMode = 'done';
+    booksLogOpen = true;
+    drawBooks();
+    main.scrollTop = 0;
+  }));
+  body.querySelectorAll('[data-reading-cover]').forEach(btn => btn.addEventListener('click', () => {
+    const r = byId(btn.dataset.readingCover), li = btn.closest('.book-now__one');
+    if (!r || !li) return;
+    bookCoverPicker(li.querySelector('.book-now__covers'), { title: r.title, author: r.author, wantedId: r.id }, path => { r.cover = path; drawReadingNow(screen); });
+  }));
+  body.querySelectorAll('[data-reading-stop]').forEach(btn => btn.addEventListener('click', async () => {
+    const r = byId(btn.dataset.readingStop);
+    if (!r) return;
+    btn.disabled = true;
+    try {
+      // A reread just stops; a new book goes back on the want-to-read list.
+      await callTool('drop_want_to_read', r.note_id ? { id: r.id } : { id: r.id, to_list: true });
+      await loadWant();
+      drawBooks(r.note_id ? 'Stopped rereading “' + r.title + '”.' : 'Put “' + r.title + '” back on your want-to-read list.');
+    } catch (err) { btn.disabled = false; btn.title = 'Not changed — ' + err.message; }
+  }));
 }
 
 function drawWant(screen, said) {
@@ -15033,7 +15137,8 @@ function drawWant(screen, said) {
         ${b.why ? `<span class="want-row__why">${escapeHtml(b.why)}</span>` : ''}</span>
       </span>
       <span class="book-row__facts want-row__acts">
-        <button type="button" class="o-btn o-btn--sm" data-want-read="${escapeAttr(b.id)}"><i class="ph ph-check" aria-hidden="true"></i> Finished it</button>
+        <button type="button" class="o-btn o-btn--sm" data-want-start="${escapeAttr(b.id)}"><i class="ph ph-book-open" aria-hidden="true"></i> Start reading</button>
+        <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-read="${escapeAttr(b.id)}"><i class="ph ph-check" aria-hidden="true"></i> Finished it</button>
         ${b.cover ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-cover="${escapeAttr(b.id)}"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>`}
         <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-drop="${escapeAttr(b.id)}" aria-label="Take ${escapeAttr(b.title)} off the list">Take off</button>
       </span>
@@ -15081,11 +15186,25 @@ function drawWant(screen, said) {
   screen.querySelectorAll('[data-want-read]').forEach(btn => btn.addEventListener('click', () => {
     const b = byId(btn.dataset.wantRead);
     if (!b) return;
-    booksPrefill = { title: b.title, author: b.author, cover: b.cover };
+    booksPrefill = { title: b.title, author: b.author, cover: b.cover, from: 'want' };
+    booksLogMode = 'done';
     booksTab = 'read';
     booksLogOpen = true;
     drawBooks();
     main.scrollTop = 0;
+  }));
+  screen.querySelectorAll('[data-want-start]').forEach(btn => btn.addEventListener('click', async () => {
+    const b = byId(btn.dataset.wantStart);
+    if (!b) return;
+    btn.disabled = true;
+    try {
+      await callTool('start_reading', { id: b.id });
+      await loadWant();
+      booksTab = 'read';
+      try { localStorage.setItem('ob.booksTab', booksTab); } catch (_) {}
+      drawBooks('Moved “' + b.title + '” to Reading now.');
+      main.scrollTop = 0;
+    } catch (err) { btn.disabled = false; sayEl.textContent = 'Not started — ' + err.message; }
   }));
   screen.querySelectorAll('[data-want-cover]').forEach(btn => btn.addEventListener('click', () => {
     const b = byId(btn.dataset.wantCover);
@@ -15177,11 +15296,18 @@ function drawBooks(said) {
   const screen = main.querySelector('.books-screen');
   if (!screen) return;
   if (booksTab === 'want') { drawWant(screen, said); return; }
-  if (!wantCache) loadWant().then(() => { const t = main.querySelector('.books-screen [data-book-tab="want"]'); if (t && booksTab === 'read') t.innerHTML = 'Want to read' + (wantCount() ? ` <span class="o-num">${wantCount()}</span>` : ''); }).catch(() => {});
+  if (!wantCache) loadWant().then(() => {
+    const t = main.querySelector('.books-screen [data-book-tab="want"]');
+    if (t && booksTab === 'read') t.innerHTML = 'Want to read' + (wantCount() ? ` <span class="o-num">${wantCount()}</span>` : '');
+    if (main.querySelector('.books-screen') === screen && booksTab === 'read') drawReadingNow(screen);
+  }).catch(() => { const n = screen.querySelector('.book-now__body'); if (n) n.innerHTML = '<p class="o-meta">Could not read what you’re reading just now.</p>'; });
   const g = booksGrouped();
   const today = todayISO();
-  const read = g.years.reduce((n, y) => n + y.books.length, 0);
-  const row = b => `<li class="book-row" data-book="${escapeAttr(b.id)}">
+  const read = new Set([...g.years.flatMap(y => y.rows.map(e => e.b.id)), ...g.before.map(b => b.id)]).size;
+  const whenHtml = e => !e.read || e.read === 'before' ? ''
+    : e.read.length === 4 ? `<span class="book-row__date o-num" title="A guess at the year">about ${e.read}</span>`
+    : `<span class="book-row__date o-num" title="Finished">${escapeHtml(formatDateInput(e.read))}</span>`;
+  const row = e => { const b = e.b; return `<li class="book-row" data-book="${escapeAttr(b.id)}">
       <button type="button" class="book-row__open" data-book-open="${escapeAttr(b.id)}">
         ${bookCoverHtml(b)}<span class="book-row__words">
         <span class="book-row__title">${escapeHtml(b.title)}</span>
@@ -15189,14 +15315,19 @@ function drawBooks(said) {
       </button>
       <span class="book-row__facts">
         ${bookStarsHtml(b.id, b.rating, 'Rate ' + b.title)}
-        ${b.finished ? `<span class="book-row__date o-num" title="Finished">${escapeHtml(formatDateInput(b.finished))}</span>` : ''}
+        ${e.nth > 1 ? `<span class="book-row__again o-meta" title="Read ${e.times} times"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Read again</span>` : ''}
+        ${whenHtml(e)}
         ${b.links ? `<span class="book-row__links o-meta"><i class="ph ph-link-simple" aria-hidden="true"></i> ${b.links}</span>` : ''}
       </span>
-    </li>`;
-  const avg = list => { const r = list.filter(b => b.rating); return r.length ? (r.reduce((s, b) => s + b.rating, 0) / r.length).toFixed(1) : null; };
-  const keep = b => booksStars === 'all' ? true : booksStars === 'none' ? !b.rating : (b.rating || 0) >= Number(booksStars);
-  const shown = g.years.map(y => ({ year: y.year, books: y.books.filter(keep) })).filter(y => y.books.length);
-  const best = shown.flatMap(y => y.books).sort((a, b) => (b.rating || 0) - (a.rating || 0) || (a.finished < b.finished ? 1 : a.finished > b.finished ? -1 : 0));
+    </li>`; };
+  const avg = list => { const r = list.filter(e => e.b.rating); return r.length ? (r.reduce((s, e) => s + e.b.rating, 0) / r.length).toFixed(1) : null; };
+  const keep = e => booksStars === 'all' ? true : booksStars === 'none' ? !e.b.rating : (e.b.rating || 0) >= Number(booksStars);
+  const shown = g.years.map(y => ({ year: y.year, rows: y.rows.filter(keep) })).filter(y => y.rows.length);
+  const beforeShown = g.before.map(b => ({ b, read: 'before', nth: 1, times: b.reads.length })).filter(keep);
+  // Best first: each book once, at its latest read.
+  const seen = new Set();
+  const best = [...shown.flatMap(y => y.rows), ...beforeShown].filter(e => !seen.has(e.b.id) && seen.add(e.b.id))
+    .sort((a, b) => (b.b.rating || 0) - (a.b.rating || 0) || (bookReadKey(a.read) < bookReadKey(b.read) ? 1 : bookReadKey(a.read) > bookReadKey(b.read) ? -1 : 0));
   const seg = (name, value, label, on) => `<button type="button" class="o-btn o-btn--sm book-seg" data-${name}="${value}" aria-pressed="${on}">${label}</button>`;
   const tools = read ? `<div class="book-tools">
       <span class="book-tools__group" role="group" aria-label="Order">${seg('book-order', 'year', 'By year', booksOrder === 'year')}${seg('book-order', 'rating', 'Best first', booksOrder === 'rating')}</span>
@@ -15204,16 +15335,20 @@ function drawBooks(said) {
     </div>` : '';
   const none = read && !best.length ? '<p class="o-meta">No books read with those stars.</p>' : '';
   const yearsHtml = shown.map(y => `<section class="book-year">
-      <h2 class="book-year__name"><span>${y.year}</span><span class="book-year__sum o-meta">${y.books.length} book${y.books.length === 1 ? '' : 's'}${avg(y.books) ? ' · ' + avg(y.books) + ' stars on average' : ''}</span></h2>
-      <ul class="book-list">${y.books.map(row).join('')}</ul>
+      <h2 class="book-year__name"><span>${y.year}</span><span class="book-year__sum o-meta">${y.rows.length} book${y.rows.length === 1 ? '' : 's'}${avg(y.rows) ? ' · ' + avg(y.rows) + ' stars on average' : ''}</span></h2>
+      <ul class="book-list">${y.rows.map(row).join('')}</ul>
     </section>`).join('');
   const years = booksOrder === 'rating' && best.length ? `<section class="book-year">
       <h2 class="book-year__name"><span>Best first</span><span class="book-year__sum o-meta">${best.length} book${best.length === 1 ? '' : 's'}</span></h2>
       <ul class="book-list">${best.map(row).join('')}</ul>
-    </section>` : yearsHtml;
+    </section>` : yearsHtml + (beforeShown.length ? `<section class="book-year book-before">
+      <h2 class="book-year__name"><span>Read before, no date</span><span class="book-year__sum o-meta">${beforeShown.length} book${beforeShown.length === 1 ? '' : 's'}</span></h2>
+      <ul class="book-list">${beforeShown.map(row).join('')}</ul>
+    </section>` : '');
+  const thisYear = today.slice(0, 4);
   const undated = g.undated.length ? `<section class="book-year book-undated">
-      <h2 class="book-year__name"><span>No finished date yet</span><span class="book-year__sum o-meta">${g.undated.length}</span></h2>
-      <p class="section-lead">Book notes already in the archive. Set the day you finished one and it moves into its year.</p>
+      <h2 class="book-year__name"><span>When did you read these?</span><span class="book-year__sum o-meta">${g.undated.length}</span></h2>
+      <p class="section-lead">Book notes already in the archive. Give the day, a rough year, or just say you read it before, and it moves to its place.</p>
       <ul class="book-list">${g.undated.map(b => `<li class="book-row" data-book="${escapeAttr(b.id)}">
         <button type="button" class="book-row__open" data-book-open="${escapeAttr(b.id)}">
           ${bookCoverHtml(b)}<span class="book-row__words"><span class="book-row__title">${escapeHtml(b.title)}</span>
@@ -15221,6 +15356,8 @@ function drawBooks(said) {
         </button>
         <span class="book-row__facts">
           <label class="book-row__when"><span class="o-meta">Finished</span><input type="date" max="${today}" data-book-date="${escapeAttr(b.id)}" aria-label="Day you finished ${escapeAttr(b.title)}"></label>
+          <label class="book-row__when"><span class="o-meta">or about</span><input type="number" min="1900" max="${thisYear}" inputmode="numeric" placeholder="Year" class="book-year-in" data-book-year="${escapeAttr(b.id)}" aria-label="Roughly which year you read ${escapeAttr(b.title)}"></label>
+          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-book-before="${escapeAttr(b.id)}">Read before, no date</button>
         </span>
       </li>`).join('')}</ul>
     </section>` : '';
@@ -15234,7 +15371,11 @@ function drawBooks(said) {
     </div>
     ${booksTabsHtml(wantCount())}
     <p class="section-lead">${read ? `${read} book${read === 1 ? '' : 's'} read, year by year.` : 'Every book you finish, year by year.'} Open one to write about it and link it to other books and ideas. Or tell Marvin: “I’ve finished Dune, four stars.”</p>
-    <form class="meet-newform note-make book-log" ${booksLogOpen ? '' : 'hidden'}>
+    <form class="meet-newform note-make book-log" ${booksLogOpen ? '' : 'hidden'} data-mode="${booksLogMode}">
+      <div class="book-tools__group book-log__mode" role="group" aria-label="Finished, or reading now">
+        <button type="button" class="o-btn o-btn--sm book-seg" data-log-mode="done" aria-pressed="${booksLogMode === 'done'}">I’ve finished it</button>
+        <button type="button" class="o-btn o-btn--sm book-seg" data-log-mode="reading" aria-pressed="${booksLogMode === 'reading'}">I’m reading it now</button>
+      </div>
       <div class="book-log__ways">
         <button type="button" class="o-btn o-btn--sm book-scan"><i class="ph ph-barcode" aria-hidden="true"></i> Scan the barcode</button>
         <button type="button" class="o-btn o-btn--sm book-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>
@@ -15257,19 +15398,33 @@ function drawBooks(said) {
       <datalist id="bookTitles">${titles.map(b => `<option value="${escapeAttr(b.title)}"></option>`).join('')}</datalist>
       <label class="note-make-label" for="bookAuthor">Author</label>
       <input class="note-make-field" id="bookAuthor" maxlength="200" autocomplete="off">
+      <div class="book-log__done" ${booksLogMode === 'done' ? '' : 'hidden'}>
       <div class="note-make-row">
-        <label class="note-make-due">Finished <input type="date" id="bookDay" value="${today}" max="${today}"></label>
+        <span class="book-log__when">
+          <select id="bookWhen" class="book-when" aria-label="When you finished it">
+            <option value="day">Finished on</option>
+            <option value="year">Finished about</option>
+            <option value="before">Read before, no date</option>
+          </select>
+          <input type="date" id="bookDay" value="${today}" max="${today}" aria-label="The day you finished it">
+          <input type="number" id="bookYear" class="book-year-in" min="1900" max="${thisYear}" inputmode="numeric" placeholder="Year" aria-label="Roughly which year" hidden>
+        </span>
         <span class="book-log__rate"><span class="o-meta">Rating</span>${bookStarsHtml('__new__', null, 'Rating')}</span>
       </div>
       <label class="note-make-label" for="bookNotes">Your notes (optional)</label>
       <textarea class="note-make-field book-log__notes" id="bookNotes" rows="4" placeholder="What stayed with you"></textarea>
+      </div>
       <div class="note-make-row">
         <span class="note-make-status" role="status">${escapeHtml(said || '')}</span>
         <button type="button" class="o-btn o-btn--quiet o-btn--sm book-log__cancel">Cancel</button>
-        <button type="submit" class="o-btn o-btn--primary o-btn--sm">Log it</button>
+        <button type="submit" class="o-btn o-btn--primary o-btn--sm book-log__go">${booksLogMode === 'reading' ? 'Start reading' : 'Log it'}</button>
       </div>
     </form>
     ${said && !booksLogOpen ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
+    <div class="book-now" role="region" aria-label="Reading now">
+      <h2 class="book-now__name"><span>Reading now</span><span class="book-now__n o-meta"></span></h2>
+      <div class="book-now__body"><p class="o-meta">Looking…</p></div>
+    </div>
     ${coverless.length ? `<div class="book-coverall">
       <button type="button" class="o-btn o-btn--sm book-coverall__go"><i class="ph ph-image" aria-hidden="true"></i> Find covers for ${coverless.length} book${coverless.length === 1 ? '' : 's'}</button>
       <div class="book-coverall__list" hidden></div>
@@ -15325,11 +15480,29 @@ function drawBooks(said) {
     inp.disabled = true;
     const t = findThought(id);
     try {
-      await callTool('update_thought', { id, finished_date: day });
-      if (t) t.finished_date = day;
+      await callTool('update_thought', { id, reads: [day] });
+      if (t) { t.finished_date = day; t.reads = [day]; }
       drawBooks('Moved “' + (t ? bookOf(t).title : 'the book') + '” into ' + day.slice(0, 4) + '.');
     } catch (err) { inp.disabled = false; inp.title = 'Not saved — ' + err.message; }
   }));
+
+  const setReads = async (id, reads, ctl) => {
+    if (ctl) ctl.disabled = true;
+    const t = findThought(id);
+    try {
+      await callTool('update_thought', { id, reads });
+      if (t) { t.reads = reads; t.finished_date = reads.filter(r => r.length === 10).pop() || null; }
+      const r = reads[reads.length - 1];
+      drawBooks('Moved “' + (t ? bookOf(t).title : 'the book') + '” ' + (r === 'before' ? 'to Read before, no date.' : 'into ' + r.slice(0, 4) + '.'));
+    } catch (err) { if (ctl) { ctl.disabled = false; ctl.title = 'Not saved — ' + err.message; } }
+  };
+  screen.querySelectorAll('[data-book-year]').forEach(inp => inp.addEventListener('change', () => {
+    const y = inp.value.trim();
+    if (!/^\d{4}$/.test(y) || +y < 1900 || +y > +thisYear) return;
+    setReads(inp.dataset.bookYear, [y], inp);
+  }));
+  screen.querySelectorAll('[data-book-before]').forEach(btn => btn.addEventListener('click', () => setReads(btn.dataset.bookBefore, ['before'], btn)));
+  drawReadingNow(screen);
 
   const form = screen.querySelector('.book-log');
   const newBtn = screen.querySelector('.book-new');
@@ -15345,6 +15518,9 @@ function drawBooks(said) {
   titleEl.addEventListener('change', () => {
     const hit = titles.find(b => b.title.toLowerCase() === titleEl.value.trim().toLowerCase());
     if (hit && hit.author && !authorEl.value.trim()) authorEl.value = hit.author;
+    if (hit && hit.reads.length) say.textContent = form.dataset.mode === 'reading'
+      ? 'You’ve read this before: it goes under Reading now as a reread.'
+      : 'You’ve read this before: logging it adds another read, so it shows in both years.';
   });
   // The cover and the barcode (11 Dec 2026, Stewart: "photograph or scan the
   // cover of the book as well, for each one"). A photo is uploaded like any
@@ -15404,11 +15580,32 @@ function drawBooks(said) {
     titleEl.value = booksPrefill.title || '';
     if (booksPrefill.author) authorEl.value = booksPrefill.author;
     if (booksPrefill.cover) showCover(booksPrefill.cover);
-    say.textContent = 'From your want-to-read list: logging it takes it off.';
+    say.textContent = booksPrefill.from === 'reading'
+      ? (booksPrefill.again ? 'Finishing a reread adds another read to your note.' : 'Logging it takes it off Reading now.')
+      : 'From your want-to-read list: logging it takes it off.';
     booksPrefill = null;
   }
+  // Finished it, or reading it now: the same title, author, cover and barcode.
+  const doneBits = form.querySelector('.book-log__done'), goBtn = form.querySelector('.book-log__go');
+  const setMode = mode => {
+    booksLogMode = mode;
+    form.dataset.mode = mode;
+    doneBits.hidden = mode !== 'done';
+    goBtn.textContent = mode === 'reading' ? 'Start reading' : 'Log it';
+    titleEl.placeholder = mode === 'reading' ? 'What are you reading?' : 'What did you finish?';
+    form.querySelectorAll('[data-log-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.logMode === mode)));
+  };
+  form.querySelectorAll('[data-log-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.logMode)));
+  setMode(booksLogMode);
+  const whenSel = form.querySelector('#bookWhen'), dayIn = form.querySelector('#bookDay'), yearIn = form.querySelector('#bookYear');
+  whenSel.addEventListener('change', () => {
+    dayIn.hidden = whenSel.value !== 'day';
+    yearIn.hidden = whenSel.value !== 'year';
+    if (whenSel.value === 'year') { if (!yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4); yearIn.focus(); }
+  });
   const setOpen = open => { if (!open) bookScanStop(); booksLogOpen = open; form.hidden = !open; newBtn.setAttribute('aria-expanded', String(open)); if (open) titleEl.focus(); };
-  newBtn.addEventListener('click', () => setOpen(form.hidden));
+  newBtn.addEventListener('click', () => { if (form.hidden) setMode('done'); setOpen(form.hidden); });
+  screen._startBook = () => { setMode('reading'); setOpen(true); form.scrollIntoView({ block: 'start' }); };
   form.querySelector('.book-log__cancel').addEventListener('click', () => setOpen(false));
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -15416,8 +15613,30 @@ function drawBooks(said) {
     const args = { title: titleEl.value.trim() };
     if (!args.title) return;
     if (authorEl.value.trim()) args.author = authorEl.value.trim();
-    const day = form.querySelector('#bookDay').value;
-    if (day) args.finished_date = day;
+    if (form.dataset.mode === 'reading') {
+      if (logCover) args.cover = logCover;
+      if (logIsbn) args.isbn = logIsbn;
+      bookScanStop();
+      form.querySelectorAll('button, input, textarea, select').forEach(x => x.disabled = true);
+      status.textContent = 'Starting…';
+      try {
+        const r = JSON.parse(await callTool('start_reading', args));
+        booksLogOpen = false;
+        booksLogMode = 'done';
+        await loadWant();
+        if (main.querySelector('.books-screen')) drawBooks(r.already ? '“' + r.title + '” is already under Reading now.' : 'Reading “' + r.title + '”' + (r.again ? ' again' : '') + '. Enjoy it.');
+      } catch (err) {
+        form.querySelectorAll('button, input, textarea, select').forEach(x => x.disabled = false);
+        status.textContent = 'Not started — ' + err.message;
+      }
+      return;
+    }
+    if (whenSel.value === 'before') args.read_before = true;
+    else if (whenSel.value === 'year') {
+      const y = yearIn.value.trim();
+      if (!/^\d{4}$/.test(y) || +y < 1900 || +y > +thisYear) { status.textContent = 'Which year, roughly? Four figures, like 2016.'; yearIn.focus(); return; }
+      args.finished_year = Number(y);
+    } else if (dayIn.value) args.finished_date = dayIn.value;
     if (rating) args.rating = rating;
     const notes = form.querySelector('#bookNotes').value.trim();
     if (notes) args.notes = notes;
@@ -15531,12 +15750,36 @@ async function bookScanStart(box, sayEl, found) {
 
 // On a book's own note: its stars and finished day under the title, and a
 // way to link it to another book or idea (the note's own Linked notes).
+// Every time he read it, each a day, roughly a year, or "before"; Read it again
+// adds one (today), Reading it again now puts it under Reading now.
+function bookReadsHtml(reads) {
+  const today = todayISO(), y = today.slice(0, 4);
+  const one = (r, i) => {
+    const kind = r === 'before' ? 'before' : r.length === 4 ? 'year' : 'day';
+    return `<span class="book-read" data-read-i="${i}">
+      ${reads.length > 1 ? `<span class="o-meta book-read__n">${bookOrdinal(i + 1)}</span>` : ''}
+      <select class="book-when" data-read-kind aria-label="When you read it, the ${bookOrdinal(i + 1)} time">
+        <option value="day"${kind === 'day' ? ' selected' : ''}>Finished on</option>
+        <option value="year"${kind === 'year' ? ' selected' : ''}>Finished about</option>
+        <option value="before"${kind === 'before' ? ' selected' : ''}>Read before, no date</option>
+      </select>
+      <input type="date" data-read-day value="${kind === 'day' ? escapeAttr(r) : ''}" max="${today}" aria-label="The day"${kind === 'day' ? '' : ' hidden'}>
+      <input type="number" class="book-year-in" data-read-year min="1900" max="${y}" inputmode="numeric" placeholder="Year" value="${kind === 'year' ? escapeAttr(r) : ''}" aria-label="Roughly which year"${kind === 'year' ? '' : ' hidden'}>
+      <button type="button" class="o-btn o-btn--quiet o-btn--sm book-read__x" data-read-x aria-label="Remove this read" title="Remove this read"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </span>`;
+  };
+  return `<span class="book-strip__reads" role="group" aria-label="When you read it">
+    ${reads.map(one).join('')}
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripAgain"><i class="ph ph-plus" aria-hidden="true"></i> ${reads.length ? 'Read it again' : 'When you read it'}</button>
+    ${reads.length ? `<button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripReading"><i class="ph ph-book-open" aria-hidden="true"></i> Reading it again now</button>` : ''}
+  </span>`;
+}
 function bookStripHtml(t) {
   if (!isBookNote(t) || isWantNote(t)) return '';
   const b = bookOf(t);
   return `<div class="book-strip">
     ${bookStarsHtml(t.id, b.rating, 'Your rating')}
-    <label class="book-strip__when"><span class="o-meta">Finished</span><input type="date" id="bookStripDay" value="${escapeAttr(b.finished || '')}" max="${todayISO()}"></label>
+    ${bookReadsHtml(b.reads)}
     <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripFind"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> ${b.cover ? 'Another cover' : 'Find a cover'}</button>
     <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripCover"><i class="ph ph-camera" aria-hidden="true"></i> ${b.cover ? 'New cover photo' : 'Photo of the cover'}</button>
     <input type="file" accept="image/*" hidden id="bookStripCoverIn">
@@ -15545,17 +15788,56 @@ function bookStripHtml(t) {
     <div class="book-covers book-strip__covers" hidden></div>
   </div>`;
 }
-function wireBookStrip(t) {
+function wireBookStrip(t, readsOnly) {
   const strip = main.querySelector('.book-strip');
   if (!strip) return;
-  wireBookStars(strip);
-  const day = strip.querySelector('#bookStripDay');
-  day.addEventListener('change', async () => {
-    const v = day.value || null;
-    if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
-    try { await callTool('update_thought', { id: t.id, finished_date: v }); const live = findThought(t.id); [t, live].forEach(x => x && (x.finished_date = v)); }
-    catch (err) { day.title = 'Not saved — ' + err.message; }
+  if (!readsOnly) wireBookStars(strip);
+  const readsBox = strip.querySelector('.book-strip__reads');
+  const saveReads = async reads => {
+    reads = sortBookReads([...new Set(reads.filter(bookReadOk))]);
+    try {
+      await callTool('update_thought', { id: t.id, reads });
+      const live = findThought(t.id);
+      [t, live].forEach(x => x && (x.reads = reads, x.finished_date = reads.filter(r => r.length === 10).pop() || null));
+      const fresh = document.createElement('div');
+      fresh.innerHTML = bookReadsHtml(reads);
+      readsBox.replaceWith(fresh.firstElementChild);
+      wireBookStrip(t, true);
+    } catch (err) { readsBox.title = 'Not saved — ' + err.message; }
+  };
+  const readOf = el => {
+    const kind = el.querySelector('[data-read-kind]').value;
+    if (kind === 'before') return 'before';
+    if (kind === 'year') { const v = el.querySelector('[data-read-year]').value.trim(); return /^\d{4}$/.test(v) ? v : null; }
+    const v = el.querySelector('[data-read-day]').value; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+  };
+  const allReads = () => [...readsBox.querySelectorAll('.book-read')].map(readOf);
+  readsBox.querySelectorAll('.book-read').forEach(el => {
+    const kind = el.querySelector('[data-read-kind]'), dayIn = el.querySelector('[data-read-day]'), yearIn = el.querySelector('[data-read-year]');
+    kind.addEventListener('change', () => {
+      dayIn.hidden = kind.value !== 'day'; yearIn.hidden = kind.value !== 'year';
+      if (kind.value === 'year' && !yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4);
+      if (kind.value === 'year' && !yearIn.value) { yearIn.focus(); return; }
+      if (kind.value === 'day' && !dayIn.value) { dayIn.focus(); return; }
+      const r = allReads(); if (r.every(Boolean)) saveReads(r);
+    });
+    [dayIn, yearIn].forEach(inp => inp.addEventListener('change', () => { const r = allReads(); if (r.every(Boolean)) saveReads(r); }));
+    el.querySelector('[data-read-x]').addEventListener('click', () => {
+      const i = Number(el.dataset.readI);
+      saveReads(allReads().filter((r, k) => k !== i && r));
+    });
   });
+  strip.querySelector('#bookStripAgain').addEventListener('click', () => saveReads([...allReads().filter(Boolean), todayISO()]));
+  const again = strip.querySelector('#bookStripReading');
+  if (again) again.addEventListener('click', async () => {
+    again.disabled = true;
+    try {
+      const r = JSON.parse(await callTool('start_reading', { note_id: t.id }));
+      wantCache = null;
+      again.lastChild.textContent = r.already ? ' Already under Reading now' : ' Under Reading now';
+    } catch (err) { again.disabled = false; again.title = 'Not started — ' + err.message; }
+  });
+  if (readsOnly) return;
   strip.querySelector('#bookStripLink').addEventListener('click', () => {
     document.getElementById('noteCleanShow')?.click();
     const toggle = document.getElementById('linkAddToggle');
