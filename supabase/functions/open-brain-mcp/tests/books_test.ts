@@ -1,7 +1,7 @@
 // Tests for books read: facts from a note, matching a spoken title, the year view.
 //   deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
-import { appendNotes, bookFrom, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
+import { appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
 
 let pass = 0, fail = 0;
 function eq(label: string, got: unknown, want: unknown) {
@@ -88,6 +88,17 @@ const gbc = coversFromGoogle({ items: [{ volumeInfo: { publishedDate: "2005-08-0
 eq("google covers", gbc.map((c) => [c.url, c.label]), [["https://books.google.com/books/content?id=a&zoom=1", "2005, Ace"]]);
 eq("merged alternate, capped", mergeCovers(olc, gbc, 2).map((c) => c.source), ["Open Library", "Google Books"]);
 eq("merge drops bad hosts and repeats", mergeCovers([olc[0], olc[0], { url: "https://evil.example/a.jpg", thumb: "https://evil.example/a.jpg", label: "", source: "x" }], []).length, 1);
+
+eq("wanted ok", checkWanted({ title: "  The  Power of Now ", author: "Eckhart Tolle", year: "1997" }), { row: { title: "The Power of Now", author: "Eckhart Tolle", year: 1997, why: null } });
+eq("wanted needs a title", "problem" in checkWanted({ title: " " }), true);
+eq("wanted bad year", "problem" in checkWanted({ title: "x", year: "soon" }), true);
+const w = (id: string, section: string | null, position: number, added: string, status = "want") => ({ id, title: id, author: null, year: null, why: null, section, cover: null, isbn: null, position, added, status, done_at: null, note_id: null }) as never;
+const ws = wantedSections([w("a", "Zen", 2, "2026-09-20"), w("b", "Mind", 3, "2026-09-20"), w("c", "Zen", 1, "2026-09-20"), w("d", null, 0, "2026-12-01"), w("e", null, 0, "2026-12-11"), w("f", "Zen", 0, "2026-09-20", "read")]);
+eq("recent first, newest first, then sections in order", ws.map((s) => [s.name, s.books.map((b) => b.id)]), [[RECENT_SECTION, ["e", "d"]], ["Zen", ["c", "a"]], ["Mind", ["b"]]]);
+eq("wanted text", wantedAsText([w("a", "Zen", 1, "2026-09-20")]).split("\n").slice(0, 3), ["1 book to read.", "", "Zen"]);
+eq("empty list", wantedAsText([]), "The want-to-read list is empty.");
+eq("notes keep the reason", wantedNotes("Pairs with X.", "Loved it."), "Loved it.\n\nWhy I wanted to read it: Pairs with X.");
+eq("reason alone", wantedNotes("Pairs with X.", null), "Why I wanted to read it: Pairs with X.");
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) Deno.exit(1);

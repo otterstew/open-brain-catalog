@@ -289,3 +289,55 @@ export function mergeCovers(a: CoverChoice[], b: CoverChoice[], max = 8): CoverC
   }
   return out;
 }
+
+// ---------- want to read (11 Dec 2026) ----------
+// Stewart: "add a want to read list to books too instead of having it tagged
+// under standard notes". A line in books_wanted, not a note; logging the book
+// as read turns it into a book note and marks the line read.
+export type Wanted = {
+  id: string; title: string; author: string | null; year: number | null; why: string | null;
+  section: string | null; cover: string | null; isbn: string | null; position: number; added: string;
+  status: "want" | "read" | "dropped"; done_at: string | null; note_id: string | null;
+};
+export const RECENT_SECTION = "Added lately";
+
+/** A new line from what was typed or said, or the problem with it. */
+export function checkWanted(input: { title?: unknown; author?: unknown; year?: unknown; why?: unknown }):
+  { row: { title: string; author: string | null; year: number | null; why: string | null } } | { problem: string } {
+  const title = String(input.title ?? "").replace(/\s+/g, " ").trim();
+  if (!title) return { problem: "Which book? The title is needed." };
+  if (title.length > 300) return { problem: "That title is too long." };
+  const author = String(input.author ?? "").replace(/\s+/g, " ").trim().slice(0, 300) || null;
+  const y = input.year === undefined || input.year === null || input.year === "" ? null : Number(input.year);
+  if (y !== null && (!Number.isInteger(y) || y < 1 || y > 2100)) return { problem: "The year is a whole year, like 2019." };
+  const why = String(input.why ?? "").trim().slice(0, 4000) || null;
+  return { row: { title, author, year: y, why } };
+}
+
+/** The list as it is read: lines added since the import first (newest first),
+ *  then each original section in its own order. Only books still wanted. */
+export function wantedSections(rows: Wanted[]): { name: string; books: Wanted[] }[] {
+  const open = rows.filter((r) => r.status === "want");
+  const recent = open.filter((r) => !r.section).sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : b.position - a.position));
+  const names: string[] = [];
+  for (const r of [...open].sort((a, b) => a.position - b.position)) if (r.section && !names.includes(r.section)) names.push(r.section);
+  const out = recent.length ? [{ name: RECENT_SECTION, books: recent }] : [];
+  for (const n of names) out.push({ name: n, books: open.filter((r) => r.section === n).sort((a, b) => a.position - b.position) });
+  return out;
+}
+
+export function wantedAsText(rows: Wanted[]): string {
+  const secs = wantedSections(rows);
+  if (!secs.length) return "The want-to-read list is empty.";
+  const n = secs.reduce((t, s) => t + s.books.length, 0);
+  return `${n} book${n === 1 ? "" : "s"} to read.\n\n` + secs.map((s) => `${s.name}\n` + s.books.map((b) =>
+    `- ${b.title}${b.author ? ` by ${b.author}` : ""}${b.year ? ` (${b.year})` : ""}${b.why ? `. ${b.why}` : ""} (id: ${b.id})`).join("\n")).join("\n\n");
+}
+
+/** A new book note made from a wanted line keeps the reason it was wanted. */
+export function wantedNotes(why: string | null, notes: string | null): string {
+  const parts = [];
+  if (notes && notes.trim()) parts.push(notes.trim());
+  if (why && why.trim()) parts.push(`Why I wanted to read it: ${why.trim()}`);
+  return parts.join("\n\n");
+}

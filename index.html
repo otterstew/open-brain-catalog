@@ -3042,6 +3042,18 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .book-scanbox__cam { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--side); aspect-ratio: 16 / 9; max-height: 260px; }
   .book-scanbox__cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .book-isbn { flex: 1 1 14rem; }
+  .book-tabs { display: flex; gap: var(--s1); margin: 0 0 var(--s4); border-bottom: 1px solid var(--hairline, var(--stone)); }
+  .book-tab { border: 0; background: none; font: inherit; color: var(--ink-2); padding: var(--s2) var(--s3); min-height: 44px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: var(--s2); }
+  .book-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--teal); font-weight: 600; }
+  .book-tab .o-num { font-size: var(--t-xs); color: var(--ink-3); font-weight: 400; }
+  .book-tab:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
+  .want-row { align-items: flex-start; }
+  .want-row__main { cursor: default; align-items: flex-start; }
+  .want-row__why { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; margin-top: var(--s1); max-width: 60ch; }
+  .want-row__acts { align-self: center; }
+  .want-row__covers { flex-basis: 100%; }
+  .book-said:empty { display: none; }
+  .want-add[hidden], .want-add__cover[hidden] { display: none; }
   .book-covers[hidden], .book-coverall__list[hidden], .book-coverall__go[hidden] { display: none; }
   .book-strip__covers { flex-basis: 100%; }
   .book-pick { display: flex; flex-wrap: wrap; gap: var(--s3); }
@@ -14984,6 +14996,165 @@ function wireBookStars(root, onSet) {
 function bookStarsText(r) { return r ? r + ' star' + (r === 1 ? '' : 's') : 'not rated'; }
 
 let booksLogOpen = false;
+// Read or Want to read (11 Dec 2026, Stewart: "add a want to read list to
+// books too instead of having it tagged under standard notes"). The list is
+// the server's books_wanted, not notes; "Finished it" opens Log a book with
+// the line filled in, and logging it takes the line off the list.
+let booksTab = (() => { try { return localStorage.getItem('ob.booksTab') === 'want' ? 'want' : 'read'; } catch (_) { return 'read'; } })();
+let booksPrefill = null;
+let wantCache = null;
+const booksTabsHtml = n => `<div class="book-tabs" role="tablist" aria-label="Books">
+      <button type="button" role="tab" class="book-tab" data-book-tab="read" aria-selected="${booksTab === 'read'}">Read</button>
+      <button type="button" role="tab" class="book-tab" data-book-tab="want" aria-selected="${booksTab === 'want'}">Want to read${n ? ` <span class="o-num">${n}</span>` : ''}</button>
+    </div>`;
+function wireBookTabs(screen) {
+  screen.querySelectorAll('[data-book-tab]').forEach(b => b.addEventListener('click', () => {
+    if (booksTab === b.dataset.bookTab) return;
+    booksTab = b.dataset.bookTab;
+    try { localStorage.setItem('ob.booksTab', booksTab); } catch (_) {}
+    if (booksTab === 'read') bookScanStop();
+    drawBooks();
+  }));
+}
+const wantCount = () => wantCache ? wantCache.sections.reduce((n, s) => n + s.books.length, 0) : 0;
+async function loadWant() {
+  const r = JSON.parse(await callTool('want_to_read', { format: 'json' }));
+  wantCache = { sections: Array.isArray(r.sections) ? r.sections : [] };
+  return wantCache;
+}
+
+function drawWant(screen, said) {
+  const flat = wantCache ? wantCache.sections.flatMap(sec => sec.books) : [];
+  const row = b => `<li class="book-row want-row" data-want="${escapeAttr(b.id)}">
+      <span class="book-row__open want-row__main">
+        ${bookCoverHtml(b)}<span class="book-row__words">
+        <span class="book-row__title">${escapeHtml(b.title)}</span>
+        <span class="book-row__by">${escapeHtml([b.author, b.year].filter(Boolean).join(' · '))}</span>
+        ${b.why ? `<span class="want-row__why">${escapeHtml(b.why)}</span>` : ''}</span>
+      </span>
+      <span class="book-row__facts want-row__acts">
+        <button type="button" class="o-btn o-btn--sm" data-want-read="${escapeAttr(b.id)}"><i class="ph ph-check" aria-hidden="true"></i> Finished it</button>
+        ${b.cover ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-cover="${escapeAttr(b.id)}"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>`}
+        <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-drop="${escapeAttr(b.id)}" aria-label="Take ${escapeAttr(b.title)} off the list">Take off</button>
+      </span>
+      <div class="book-covers want-row__covers" hidden></div>
+    </li>`;
+  screen.innerHTML = `
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+    <div class="meet-head">
+      <h1 class="more-title"><em>Books</em></h1>
+      <button type="button" class="big-add want-new"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button>
+    </div>
+    ${booksTabsHtml(flat.length)}
+    <p class="section-lead">Books you mean to read, with why. When you finish one, Finished it logs it as read and takes it off. Or tell Marvin: “add Piranesi to my reading list.”</p>
+    <form class="meet-newform note-make want-add" hidden>
+      <label class="note-make-label" for="wantTitle">Title</label>
+      <input class="note-make-field" id="wantTitle" maxlength="300" required autocomplete="off">
+      <label class="note-make-label" for="wantAuthor">Author</label>
+      <input class="note-make-field" id="wantAuthor" maxlength="300" autocomplete="off">
+      <label class="note-make-label" for="wantWhy">Why, or who recommended it (optional)</label>
+      <textarea class="note-make-field book-log__notes" id="wantWhy" rows="2"></textarea>
+      <div class="book-log__ways">
+        <button type="button" class="o-btn o-btn--sm want-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>
+        <span class="book-log__cover want-add__cover" hidden></span>
+      </div>
+      <div class="book-covers want-add__covers" hidden></div>
+      <div class="note-make-row">
+        <span class="note-make-status" role="status"></span>
+        <button type="button" class="o-btn o-btn--quiet o-btn--sm want-add__cancel">Cancel</button>
+        <button type="submit" class="o-btn o-btn--primary o-btn--sm">Add it</button>
+      </div>
+    </form>
+    <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
+    <div class="want-body">${wantCache ? (flat.length
+      ? wantCache.sections.map(sec => `<section class="book-year"><h2 class="book-year__name"><span>${escapeHtml(sec.name)}</span><span class="book-year__sum o-meta">${sec.books.length}</span></h2><ul class="book-list">${sec.books.map(row).join('')}</ul></section>`).join('')
+      : '<p class="o-meta">Nothing on the list. Add a book, or tell Marvin.</p>')
+      : '<p class="o-meta">Reading the list…</p>'}</div>`;
+  screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
+  wireBookTabs(screen);
+  if (!wantCache) {
+    loadWant().then(() => { if (main.querySelector('.books-screen') === screen && booksTab === 'want') drawWant(screen, said); })
+      .catch(err => { const b = screen.querySelector('.want-body'); if (b) b.innerHTML = `<p class="o-meta">Could not read the list — ${escapeHtml(err.message)}</p>`; });
+  }
+  const sayEl = screen.querySelector('.book-said');
+  const byId = id => flat.find(b => b.id === id);
+  screen.querySelectorAll('[data-want-read]').forEach(btn => btn.addEventListener('click', () => {
+    const b = byId(btn.dataset.wantRead);
+    if (!b) return;
+    booksPrefill = { title: b.title, author: b.author, cover: b.cover };
+    booksTab = 'read';
+    booksLogOpen = true;
+    drawBooks();
+    main.scrollTop = 0;
+  }));
+  screen.querySelectorAll('[data-want-cover]').forEach(btn => btn.addEventListener('click', () => {
+    const b = byId(btn.dataset.wantCover);
+    const li = btn.closest('.want-row');
+    if (!b || !li) return;
+    bookCoverPicker(li.querySelector('.want-row__covers'), { title: b.title, author: b.author, wantedId: b.id }, path => {
+      b.cover = path;
+      drawWant(screen, 'Cover kept for ' + b.title + '.');
+    });
+  }));
+  screen.querySelectorAll('[data-want-drop]').forEach(btn => btn.addEventListener('click', async () => {
+    const b = byId(btn.dataset.wantDrop);
+    if (!b) return;
+    btn.disabled = true;
+    try {
+      await callTool('drop_want_to_read', { id: b.id });
+      wantCache.sections.forEach(sec => { sec.books = sec.books.filter(x => x.id !== b.id); });
+      wantCache.sections = wantCache.sections.filter(sec => sec.books.length);
+      drawWant(screen, 'Took “' + b.title + '” off the list.');
+      const s2 = screen.querySelector('.book-said');
+      const undo = document.createElement('button');
+      undo.type = 'button'; undo.className = 'o-btn o-btn--quiet o-btn--sm'; undo.textContent = 'Undo';
+      undo.addEventListener('click', async () => {
+        undo.disabled = true;
+        try { await callTool('drop_want_to_read', { id: b.id, undo: true }); wantCache = null; drawWant(screen, 'Put “' + b.title + '” back.'); }
+        catch (err) { s2.textContent = 'Could not put it back — ' + err.message; }
+      });
+      s2.append(' ', undo);
+    } catch (err) { btn.disabled = false; sayEl.textContent = 'Not taken off — ' + err.message; }
+  }));
+  // Add a book
+  const form = screen.querySelector('.want-add');
+  const addBtn = screen.querySelector('.want-new');
+  let cover = null;
+  const coverBox = form.querySelector('.want-add__cover');
+  const showCover = path => {
+    cover = path;
+    coverBox.hidden = !path;
+    coverBox.innerHTML = path ? `<span class="book-cover"><img data-photo="${escapeAttr(path)}" alt="The cover"></span>` : '';
+  };
+  addBtn.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('#wantTitle').focus(); });
+  form.querySelector('.want-add__cancel').addEventListener('click', () => { form.hidden = true; });
+  form.querySelector('.want-findcover').addEventListener('click', () => {
+    const t = form.querySelector('#wantTitle').value.trim();
+    const status = form.querySelector('.note-make-status');
+    if (!t) { status.textContent = 'Type the title first, and the author if you know it.'; return; }
+    const box = form.querySelector('.want-add__covers');
+    bookCoverPicker(box, { title: t, author: form.querySelector('#wantAuthor').value.trim() || null }, path => { showCover(path); box.hidden = true; });
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const status = form.querySelector('.note-make-status');
+    const args = { title: form.querySelector('#wantTitle').value.trim() };
+    if (!args.title) return;
+    const a = form.querySelector('#wantAuthor').value.trim(); if (a) args.author = a;
+    const w = form.querySelector('#wantWhy').value.trim(); if (w) args.why = w;
+    if (cover) args.cover = cover;
+    form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = true);
+    status.textContent = 'Adding…';
+    try {
+      const r = JSON.parse(await callTool('add_want_to_read', args));
+      await loadWant();
+      drawWant(screen, r.added ? 'Added “' + r.title + '”.' : '“' + r.title + '” is already on the list.');
+    } catch (err) {
+      form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = false);
+      status.textContent = 'Not added — ' + err.message;
+    }
+  });
+}
 // The full list (Stewart, 11 Dec 2026: "how would I just review the full list?"):
 // by year, newest first, or every book read with the best first; and only so
 // many stars. Kept on the device.
@@ -15005,6 +15176,8 @@ function showBooksScreen() {
 function drawBooks(said) {
   const screen = main.querySelector('.books-screen');
   if (!screen) return;
+  if (booksTab === 'want') { drawWant(screen, said); return; }
+  if (!wantCache) loadWant().then(() => { const t = main.querySelector('.books-screen [data-book-tab="want"]'); if (t && booksTab === 'read') t.innerHTML = 'Want to read' + (wantCount() ? ` <span class="o-num">${wantCount()}</span>` : ''); }).catch(() => {});
   const g = booksGrouped();
   const today = todayISO();
   const read = g.years.reduce((n, y) => n + y.books.length, 0);
@@ -15051,8 +15224,6 @@ function drawBooks(said) {
         </span>
       </li>`).join('')}</ul>
     </section>` : '';
-  const want = g.want.length ? `<details class="book-want"><summary class="o-meta">Want to read · ${g.want.length}</summary>
-      <ul class="book-list">${g.want.map(b => `<li class="book-row"><button type="button" class="book-row__open" data-book-open="${escapeAttr(b.id)}"><span class="book-row__title">${escapeHtml(b.title)}</span><span class="book-row__by">${b.author ? escapeHtml(b.author) : ''}</span></button></li>`).join('')}</ul></details>` : '';
   const titles = allThoughts.filter(isBookNote).map(bookOf).filter(b => !b.want);
   const coverless = titles.filter(b => !b.cover);
   screen.innerHTML = `
@@ -15061,6 +15232,7 @@ function drawBooks(said) {
       <h1 class="more-title"><em>Books</em></h1>
       <button type="button" class="big-add book-new" aria-expanded="${booksLogOpen}"><i class="ph ph-plus" aria-hidden="true"></i> Log a book</button>
     </div>
+    ${booksTabsHtml(wantCount())}
     <p class="section-lead">${read ? `${read} book${read === 1 ? '' : 's'} read, year by year.` : 'Every book you finish, year by year.'} Open one to write about it and link it to other books and ideas. Or tell Marvin: “I’ve finished Dune, four stars.”</p>
     <form class="meet-newform note-make book-log" ${booksLogOpen ? '' : 'hidden'}>
       <div class="book-log__ways">
@@ -15105,10 +15277,10 @@ function drawBooks(said) {
     ${tools}
     ${none}
     ${years || (read || g.undated.length ? '' : '<p class="o-meta">Nothing logged yet.</p>')}
-    ${undated}
-    ${want}`;
+    ${undated}`;
 
   screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
+  wireBookTabs(screen);
   const allGo = screen.querySelector('.book-coverall__go');
   if (allGo) allGo.addEventListener('click', () => {
     const list = screen.querySelector('.book-coverall__list');
@@ -15228,6 +15400,13 @@ function drawBooks(said) {
   form.querySelector('.book-scan-stop').addEventListener('click', () => { bookScanStop(); scanBox.hidden = true; });
   form.querySelector('.book-isbn-go').addEventListener('click', () => lookUp(form.querySelector('.book-isbn').value));
   form.querySelector('.book-isbn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookUp(e.target.value); } });
+  if (booksPrefill) {
+    titleEl.value = booksPrefill.title || '';
+    if (booksPrefill.author) authorEl.value = booksPrefill.author;
+    if (booksPrefill.cover) showCover(booksPrefill.cover);
+    say.textContent = 'From your want-to-read list: logging it takes it off.';
+    booksPrefill = null;
+  }
   const setOpen = open => { if (!open) bookScanStop(); booksLogOpen = open; form.hidden = !open; newBtn.setAttribute('aria-expanded', String(open)); if (open) titleEl.focus(); };
   newBtn.addEventListener('click', () => setOpen(form.hidden));
   form.querySelector('.book-log__cancel').addEventListener('click', () => setOpen(false));
@@ -15250,6 +15429,7 @@ function drawBooks(said) {
     try {
       const res = await callTool('log_book', args);
       booksLogOpen = false;
+      wantCache = null;
       await loadAll();
       if (main.querySelector('.books-screen')) drawBooks(String(res).replace(/\s*id: [\w-]+\s*$/, '').replace(/\.$/, '') + '.');
     } catch (err) {
@@ -15288,7 +15468,7 @@ function bookCoverPicker(box, book, onKept) {
         box.querySelectorAll('.book-pick__one').forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', String(b === btn)); });
         say.textContent = 'Keeping that cover…';
         try {
-          const kept = JSON.parse(await callTool('keep_book_cover', Object.assign({ url: c.url }, book.id ? { id: book.id } : {})));
+          const kept = JSON.parse(await callTool('keep_book_cover', Object.assign({ url: c.url }, book.id ? { id: book.id } : {}, book.wantedId ? { wanted_id: book.wantedId } : {})));
           say.textContent = 'Kept.';
           onKept(kept.path);
         } catch (err) {
