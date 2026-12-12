@@ -6,7 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-import { addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
+import { hitFromGoogle, hitFromOpenLibrary, hitMatches, IDENTIFY_PROMPT, parseSeenBook, addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -665,6 +665,101 @@ async function readPhoto(c: Context): Promise<Response> {
     .replace(/^```[a-z]*\n?|\n?```$/g, "")
     .trim();
   return json({ text });
+}
+
+// --- Books: the barcode and a photo of the book ---
+
+const bookGet = async (url: string) => {
+  const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return await r.json();
+};
+
+async function matchingBookNote(title: string): Promise<{ id: string; title: string } | null> {
+  try {
+    const { data } = await supabase.from("thoughts").select("id, content, created_at, metadata")
+      .contains("metadata", { topics: [BOOK_TAG] }).limit(5000);
+    const hit = findBook(((data || []) as { id: string; content: string; created_at: string; metadata: Record<string, unknown> }[]).map((r) => bookFrom(r)), title);
+    return hit ? { id: hit.id, title: hit.title } : null;
+  } catch { return null; } // matching is a nicety
+}
+
+// Open Library, then Google Books; the cover is kept in the archive's photos.
+async function lookUpIsbn(code: string, keepCover = true): Promise<Record<string, unknown>> {
+  let book: FoundBook | null = null;
+  let unreachable = 0;
+  try { book = fromOpenLibrary(await bookGet(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`), code); } catch { unreachable++; }
+  if (!book) {
+    try { book = fromGoogleBooks(await bookGet(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}`), code); } catch { unreachable++; }
+  }
+  if (!book) return { found: unreachable === 2 ? "unreachable" : false, isbn: code };
+  let cover: string | null = null;
+  if (keepCover && book.cover_url && /^https:\/\//.test(book.cover_url)) {
+    try {
+      const r = await fetch(book.cover_url, { headers: { "User-Agent": "OpenBrainCatalog/1.0" }, signal: AbortSignal.timeout(8000) });
+      const mime = (r.headers.get("content-type") || "").split(";")[0].trim();
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      // Open Library answers a missing cover with a 1x1 gif; anything that small is not a cover.
+      if (r.ok && /^image\/(jpeg|png|webp)$/.test(mime) && bytes.length > 2000 && bytes.length < 5_000_000) {
+        const path = newPhotoPath(mime);
+        const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
+        if (!error) cover = path;
+      }
+    } catch { /* no cover; he can photograph it */ }
+  }
+  const note = await matchingBookNote(book.title);
+  return { found: true, isbn: code, title: book.title, author: book.author, year: book.year, cover, source: book.source, note };
+}
+
+// POST /identify-book { image: <data URL> }: what book is this? The model
+// reads the photo (title and author off the front, or the ISBN off the back);
+// an ISBN is looked up like a scanned barcode, a title is checked against the
+// book lists. The photo is not stored here: the catalog keeps a front cover
+// itself. Answers {found: true|"guess"|false, title, author, isbn, cover,
+// side, source, note}.
+async function identifyBook(c: Context): Promise<Response> {
+  let image = "";
+  try { image = String((await c.req.json()).image || ""); } catch { return photoJson({ error: "Send JSON: { image: <data URL> }." }, 400); }
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)) return photoJson({ error: "That is not a JPEG, PNG or WebP image." }, 400);
+  if (image.length > PHOTO_MAX_CHARS) return photoJson({ error: "That photo is too large." }, 413);
+  const r = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: PHOTO_MODEL,
+      temperature: 0,
+      messages: [{ role: "user", content: [{ type: "text", text: IDENTIFY_PROMPT }, { type: "image_url", image_url: { url: image } }] }],
+    }),
+  });
+  if (!r.ok) return photoJson({ error: `The reading service failed (HTTP ${r.status}): ${(await r.text()).slice(0, 200)}` }, 502);
+  const d = await r.json();
+  const seen = parseSeenBook(d?.choices?.[0]?.message?.content);
+  if (!seen) return photoJson({ found: false, problem: "No title or ISBN could be read in that photo. Try the front cover, square on and in good light, or the barcode on the back." });
+  if (seen.isbn) {
+    const hit = await lookUpIsbn(seen.isbn, true);
+    if (hit.found === true) return photoJson({ ...hit, side: seen.side });
+  }
+  if (!seen.title) return photoJson({ found: false, isbn: seen.isbn, problem: "The ISBN " + seen.isbn + " is not in the book lists. Type the title in." });
+  const ol = new URLSearchParams({ title: seen.title, fields: "title,author_name,first_publish_year,isbn", limit: "5" });
+  if (seen.author) ol.set("author", seen.author);
+  const gq = `intitle:${seen.title}` + (seen.author ? ` inauthor:${seen.author}` : "");
+  const [a, b] = await Promise.allSettled([
+    bookGet(`https://openlibrary.org/search.json?${ol}`).then(hitFromOpenLibrary),
+    bookGet(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: gq, maxResults: "5", printType: "books" })}`).then(hitFromGoogle),
+  ]);
+  const hit = [a, b].map((x) => x.status === "fulfilled" ? x.value : null).find((h) => hitMatches(h, seen.title!)) || null;
+  const title = hit ? hit.title : seen.title;
+  const author = (hit && hit.author) || seen.author;
+  return photoJson({
+    found: hit ? true : "guess",
+    title, author,
+    year: hit ? hit.year : null,
+    isbn: seen.isbn || (hit && hit.isbn) || null,
+    cover: null,
+    side: seen.side,
+    source: hit ? hit.source : null,
+    note: await matchingBookNote(title),
+  });
 }
 
 // --- MCP Server Setup ---
@@ -2028,38 +2123,7 @@ function buildServer(): McpServer {
       const code = isbn13(isbn);
       const out = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o) }] });
       if (!code) return out({ found: false, problem: "That is not a book's barcode: an ISBN starts 978 or 979 and its last digit checks the rest." });
-      const get = async (url: string) => {
-        const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return await r.json();
-      };
-      let book: FoundBook | null = null;
-      let unreachable = 0;
-      try { book = fromOpenLibrary(await get(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`), code); } catch { unreachable++; }
-      if (!book) {
-        try { book = fromGoogleBooks(await get(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}`), code); } catch { unreachable++; }
-      }
-      if (!book) return out({ found: unreachable === 2 ? "unreachable" : false, isbn: code });
-      let cover: string | null = null;
-      if (keep_cover !== false && book.cover_url && /^https:\/\//.test(book.cover_url)) {
-        try {
-          const r = await fetch(book.cover_url, { headers: { "User-Agent": "OpenBrainCatalog/1.0" }, signal: AbortSignal.timeout(8000) });
-          const mime = (r.headers.get("content-type") || "").split(";")[0].trim();
-          const bytes = new Uint8Array(await r.arrayBuffer());
-          // Open Library answers a missing cover with a 1x1 gif; anything that small is not a cover.
-          if (r.ok && /^image\/(jpeg|png|webp)$/.test(mime) && bytes.length > 2000 && bytes.length < 5_000_000) {
-            const path = newPhotoPath(mime);
-            const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
-            if (!error) cover = path;
-          }
-        } catch { /* no cover; he can photograph it */ }
-      }
-      let note: { id: string; title: string } | null = null;
-      try {
-        const hit = findBook((await bookRows()).map((r) => bookFrom(r)), book.title);
-        if (hit) note = { id: hit.id, title: hit.title };
-      } catch { /* matching is a nicety */ }
-      return out({ found: true, isbn: code, title: book.title, author: book.author, year: book.year, cover, source: book.source, note });
+      return out(await lookUpIsbn(code, keep_cover !== false));
     }
   );
 
@@ -3896,6 +3960,9 @@ app.all("*", async (c) => {
   }
   if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/read-photo")) {
     return readPhoto(c);
+  }
+  if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/identify-book")) {
+    return identifyBook(c);
   }
   if (c.req.method === "POST" && new URL(c.req.url).pathname.endsWith("/photos/upload")) {
     return uploadPhoto(c);

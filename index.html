@@ -3104,6 +3104,8 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .book-year-in { width: 6.5em; }
   .book-when:focus-visible, .book-year-in:focus-visible, .book-read input:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
   .book-log__when [hidden], .book-read [hidden] { display: none; }
+  .book-scan-torch[hidden] { display: none; }
+  .book-whenpick { flex-wrap: wrap; }
   .book-strip__reads { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
   .book-read__n { font-size: var(--t-xs); }
   .book-read__x { min-width: 32px; padding-inline: var(--s1); }
@@ -15392,7 +15394,7 @@ function drawBooks(said) {
       <div class="book-log__ways">
         <button type="button" class="o-btn o-btn--sm book-scan"><i class="ph ph-barcode" aria-hidden="true"></i> Scan the barcode</button>
         <button type="button" class="o-btn o-btn--sm book-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>
-        <button type="button" class="o-btn o-btn--sm book-coverbtn"><i class="ph ph-camera" aria-hidden="true"></i> <span>Photo of the cover</span></button>
+        <button type="button" class="o-btn o-btn--sm book-coverbtn" title="Photograph the front cover, or the barcode on the back, and the book is looked up"><i class="ph ph-camera" aria-hidden="true"></i> <span>Photo of the book</span></button>
         <input type="file" accept="image/*" hidden class="book-cover-in">
         <span class="book-log__cover" hidden></span>
       </div>
@@ -15400,6 +15402,10 @@ function drawBooks(said) {
       <div class="book-scanbox" hidden>
         <div class="book-scanbox__cam"><video playsinline muted></video></div>
         <p class="o-meta book-scanbox__say" aria-live="polite">Starting the camera…</p>
+        <div class="note-make-row">
+          <button type="button" class="o-btn o-btn--sm book-scan-torch" aria-pressed="false" hidden><i class="ph ph-flashlight" aria-hidden="true"></i> Light</button>
+          <button type="button" class="o-btn o-btn--sm book-scan-photo"><i class="ph ph-camera" aria-hidden="true"></i> Take a photo of it instead</button>
+        </div>
         <div class="note-make-row">
           <input class="note-make-field book-isbn" inputmode="numeric" autocomplete="off" placeholder="Or type the ISBN under the barcode" aria-label="ISBN">
           <button type="button" class="o-btn o-btn--sm book-isbn-go">Look it up</button>
@@ -15414,11 +15420,11 @@ function drawBooks(said) {
       <div class="book-log__done" ${booksLogMode === 'done' ? '' : 'hidden'}>
       <div class="note-make-row">
         <span class="book-log__when">
-          <select id="bookWhen" class="book-when" aria-label="When you finished it">
-            <option value="day">Finished on</option>
-            <option value="year">Finished about</option>
-            <option value="before">Read before, no date</option>
-          </select>
+          <span class="book-tools__group book-whenpick" id="bookWhen" role="group" aria-label="When you finished it">
+            <button type="button" class="o-btn o-btn--sm book-seg" data-when="day" aria-pressed="true">On a day</button>
+            <button type="button" class="o-btn o-btn--sm book-seg" data-when="year" aria-pressed="false">Roughly a year</button>
+            <button type="button" class="o-btn o-btn--sm book-seg" data-when="before" aria-pressed="false">Read before, no date</button>
+          </span>
           <input type="date" id="bookDay" value="${today}" max="${today}" aria-label="The day you finished it">
           <input type="number" id="bookYear" class="book-year-in" min="1900" max="${thisYear}" inputmode="numeric" placeholder="Year" aria-label="Roughly which year" hidden>
         </span>
@@ -15546,21 +15552,52 @@ function drawBooks(said) {
     logCover = path;
     coverBox.hidden = !path;
     coverBox.innerHTML = path ? `<span class="book-cover"><img data-photo="${escapeAttr(path)}" alt="The cover"></span><button type="button" class="o-btn o-btn--quiet o-btn--sm book-cover-drop">Remove</button>` : '';
-    coverBtn.querySelector('span').textContent = path ? 'Another photo' : 'Photo of the cover';
+    coverBtn.querySelector('span').textContent = path ? 'Another photo' : 'Photo of the book';
     const drop = coverBox.querySelector('.book-cover-drop');
     if (drop) drop.addEventListener('click', () => showCover(null));
   };
   const coverIn = form.querySelector('.book-cover-in'), coverCam = photoCameraInput();
   coverIn.after(coverCam);
   coverBtn.addEventListener('click', () => pickPhotoSource(coverIn, coverCam));
-  [coverIn, coverCam].forEach(inp => inp.addEventListener('change', async () => {
+  // A photo of the book finds the book (12 Dec 2026, Stewart: "The photo of
+  // the book doesn't find the book ... it needs to be able to find the book").
+  // A barcode in the photo is read here first, as a scan would be; otherwise
+  // the server reads the title and author off the cover (/identify-book) and
+  // checks them against the book lists. A front cover is also kept as the
+  // cover. Fields he has already typed are left alone.
+  const fromPhoto = async file => {
+    coverBtn.disabled = true; say.textContent = 'Looking at the photo…';
+    try {
+      const code = await bookBarcodeInPhoto(file);
+      if (code) { scanBox.hidden = false; await lookUp(code); return; }
+      const image = await shrinkPhoto(file, NOTE_PHOTO_LONG_SIDE, 0.85);
+      say.textContent = 'Reading the cover…';
+      const r = await photoRequest('/identify-book', { image });
+      const typed = titleEl.value.trim();
+      if (r.found) {
+        const title = r.note ? r.note.title : r.title;
+        if (!typed) titleEl.value = title;
+        if (r.author && !authorEl.value.trim()) authorEl.value = r.author;
+        if (r.isbn) logIsbn = r.isbn;
+      }
+      let kept = '';
+      if (r.cover) showCover(r.cover);
+      else if (!logCover && (r.side === 'front' || !r.found)) {
+        try { const { path } = await photoRequest('/photos/upload', { image }); if (path) { showCover(path); kept = ' Your photo is kept as the cover.'; } } catch (_) {}
+      }
+      if (!r.found) { say.textContent = (r.problem || 'Could not tell which book that is.') + ' Type the title in.' + kept; titleEl.focus(); return; }
+      const name = '“' + (r.note ? r.note.title : r.title) + '”' + (r.author ? ' by ' + r.author : '');
+      say.textContent = (typed && normBookTitle(typed) !== normBookTitle(r.title) ? 'The photo looks like ' + name + ', but you typed another title, so it is left as you typed it.'
+        : r.found === 'guess' ? 'Read off the cover: ' + name + '. No book list confirmed it, so check the spelling.'
+        : 'Found ' + name + (r.source ? ' in ' + r.source : '') + '.')
+        + (r.note ? ' Already in your notes: logging it adds to that note.' : '') + (r.cover ? ' Cover from ' + r.source + '.' : kept);
+    } catch (err) { say.textContent = 'Could not look at the photo — ' + err.message; }
+    finally { coverBtn.disabled = false; }
+  };
+  [coverIn, coverCam].forEach(inp => inp.addEventListener('change', () => {
     const file = inp.files && inp.files[0];
     inp.value = '';
-    if (!file) return;
-    coverBtn.disabled = true; say.textContent = 'Keeping the cover…';
-    try { showCover(await uploadNotePhoto(file)); say.textContent = ''; }
-    catch (err) { say.textContent = 'Could not keep the photo — ' + err.message; }
-    finally { coverBtn.disabled = false; }
+    if (file) fromPhoto(file);
   }));
   const scanBox = form.querySelector('.book-scanbox'), scanSay = form.querySelector('.book-scanbox__say');
   const lookUp = async raw => {
@@ -15587,6 +15624,9 @@ function drawBooks(said) {
   });
   form.querySelector('.book-scan').addEventListener('click', () => { scanBox.hidden = false; bookScanStart(scanBox, scanSay, lookUp); });
   form.querySelector('.book-scan-stop').addEventListener('click', () => { bookScanStop(); scanBox.hidden = true; });
+  // A still photo is sharper than the live picture: the phone focuses and
+  // uses its full camera. Read the barcode from it, or the cover if not.
+  form.querySelector('.book-scan-photo').addEventListener('click', () => { bookScanStop(true); coverCam.click(); });
   form.querySelector('.book-isbn-go').addEventListener('click', () => lookUp(form.querySelector('.book-isbn').value));
   form.querySelector('.book-isbn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookUp(e.target.value); } });
   if (booksPrefill) {
@@ -15610,12 +15650,20 @@ function drawBooks(said) {
   };
   form.querySelectorAll('[data-log-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.logMode)));
   setMode(booksLogMode);
-  const whenSel = form.querySelector('#bookWhen'), dayIn = form.querySelector('#bookDay'), yearIn = form.querySelector('#bookYear');
-  whenSel.addEventListener('change', () => {
-    dayIn.hidden = whenSel.value !== 'day';
-    yearIn.hidden = whenSel.value !== 'year';
-    if (whenSel.value === 'year') { if (!yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4); yearIn.focus(); }
-  });
+  // When he finished it: a day, roughly a year, or read before with no date.
+  // Three buttons, not a dropdown (12 Dec 2026, Stewart: "I don't seem to be
+  // able to ... change the date to be anything other than a date"): the old
+  // select read as a label beside the date box, so the other two were missed.
+  const dayIn = form.querySelector('#bookDay'), yearIn = form.querySelector('#bookYear');
+  let whenKind = 'day';
+  const setWhen = kind => {
+    whenKind = kind;
+    dayIn.hidden = kind !== 'day';
+    yearIn.hidden = kind !== 'year';
+    form.querySelectorAll('[data-when]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.when === kind)));
+    if (kind === 'year') { if (!yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4); yearIn.focus(); }
+  };
+  form.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => setWhen(b.dataset.when)));
   const setOpen = open => { if (!open) bookScanStop(); booksLogOpen = open; form.hidden = !open; newBtn.setAttribute('aria-expanded', String(open)); if (open) titleEl.focus(); };
   newBtn.addEventListener('click', () => { if (form.hidden) setMode('done'); setOpen(form.hidden); });
   screen._startBook = () => { setMode('reading'); setOpen(true); form.scrollIntoView({ block: 'start' }); };
@@ -15644,8 +15692,8 @@ function drawBooks(said) {
       }
       return;
     }
-    if (whenSel.value === 'before') args.read_before = true;
-    else if (whenSel.value === 'year') {
+    if (whenKind === 'before') args.read_before = true;
+    else if (whenKind === 'year') {
       const y = yearIn.value.trim();
       if (!/^\d{4}$/.test(y) || +y < 1900 || +y > +thisYear) { status.textContent = 'Which year, roughly? Four figures, like 2016.'; yearIn.focus(); return; }
       args.finished_year = Number(y);
@@ -15723,42 +15771,106 @@ function isbnOf(raw) {
   }
   return null;
 }
+// A title for comparing: lower case, no leading article, no subtitle.
+function normBookTitle(t) {
+  return String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .split(/\s*[:—–]\s+|\s+-\s+/)[0].replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) /, '');
+}
+// The barcode formats this phone can read that a book might carry.
+async function bookFormats() {
+  try {
+    const have = await BarcodeDetector.getSupportedFormats();
+    return ['ean_13', 'upc_a', 'ean_8'].filter(f => have.includes(f));
+  } catch (_) { return ['ean_13']; }
+}
+// The ISBN in a still photo, read on the phone, or null.
+async function bookBarcodeInPhoto(file) {
+  if (!('BarcodeDetector' in window) || !window.createImageBitmap) return null;
+  try {
+    const formats = await bookFormats();
+    if (!formats.includes('ean_13')) return null;
+    const bmp = await createImageBitmap(file);
+    try {
+      const hits = await new BarcodeDetector({ formats }).detect(bmp);
+      return hits.map(h => isbnOf(h.rawValue)).find(Boolean) || null;
+    } finally { if (bmp.close) bmp.close(); }
+  } catch (_) { return null; }
+}
 // The camera, as Health scans food (v1.5.1): a sharp picture, one frame at a
-// time, and a code trusted only when it reads the same twice and checks out.
+// time. Made surer on 12 Dec 2026 (Stewart: "The barcode's a bit hit or miss
+// ... it doesn't really register very well"): one read is enough, since the
+// ISBN's check digit already catches a misread; a little zoom so the phone
+// can be held far enough back to focus; the light when it is dim; the middle
+// of the picture read on its own, enlarged, as well as the whole; and after a
+// few seconds without a read, a still photo is offered instead.
 let bookCam = null, bookScanRun = 0, bookScanTimer = null;
 function bookScanStop(keepBox) {
   bookScanRun++; clearTimeout(bookScanTimer);
   if (bookCam) bookCam.getTracks().forEach(t => t.stop());
   bookCam = null;
   if (!keepBox) document.querySelectorAll('.book-scanbox video').forEach(v => { v.srcObject = null; });
+  document.querySelectorAll('.book-scan-torch').forEach(b => { b.hidden = true; b.setAttribute('aria-pressed', 'false'); });
 }
 async function bookScanStart(box, sayEl, found) {
   const video = box.querySelector('video'), cam = box.querySelector('.book-scanbox__cam');
+  const torchBtn = box.querySelector('.book-scan-torch'), photoBtn = box.querySelector('.book-scan-photo');
+  if (photoBtn) photoBtn.classList.remove('o-btn--primary');
   const noCam = words => { sayEl.textContent = words; cam.hidden = true; box.querySelector('.book-isbn').focus(); };
-  if (!('BarcodeDetector' in window) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return noCam('This browser cannot read barcodes with the camera (Chrome on Android can). Type the ISBN, the number under the bars.');
+  if (!('BarcodeDetector' in window) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return noCam('This browser cannot read barcodes from the live camera. Take a photo of the barcode instead, or type the ISBN, the number under the bars.');
+  const formats = await bookFormats();
+  if (!formats.includes('ean_13')) return noCam('This phone cannot read book barcodes from the live camera. Take a photo of the barcode instead, or type the ISBN.');
   cam.hidden = false;
   const run = ++bookScanRun;
   try {
-    const detector = new BarcodeDetector({ formats: ['ean_13'] });
+    const detector = new BarcodeDetector({ formats });
     const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
     if (run !== bookScanRun) { stream.getTracks().forEach(t => t.stop()); return; }
     bookCam = stream;
     const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
-    if (caps.focusMode && caps.focusMode.includes && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+    const adv = {};
+    if (caps.focusMode && caps.focusMode.includes && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+    // A phone cannot focus closer than about 10 cm; a 2x zoom lets the
+    // barcode fill the picture from 20 cm, where it is sharp.
+    if (caps.zoom && caps.zoom.max >= 1.5) adv.zoom = Math.min(2, caps.zoom.max);
+    if (Object.keys(adv).length) track.applyConstraints({ advanced: [adv] }).catch(() => {});
+    if (torchBtn && caps.torch) {
+      torchBtn.hidden = false;
+      torchBtn.onclick = () => {
+        const on = torchBtn.getAttribute('aria-pressed') !== 'true';
+        track.applyConstraints({ advanced: [{ torch: on }] }).then(() => torchBtn.setAttribute('aria-pressed', String(on))).catch(() => {});
+      };
+    }
     video.srcObject = stream; await video.play();
-    sayEl.textContent = 'Hold the barcode on the back flat in the frame, about a hand’s width away.';
-    let last = null, seen = 0;
+    sayEl.textContent = 'Hold the barcode on the back flat in the middle of the picture, about 20 cm away.';
+    // The middle band, enlarged: a small barcode in a big picture is read
+    // far more often on its own.
+    const crop = document.createElement('canvas'), cx = crop.getContext('2d', { willReadFrequently: true });
+    const started = Date.now();
+    let n = 0, nudged = false;
     const tick = async () => {
       if (run !== bookScanRun) return;
       try {
-        const hits = await detector.detect(video);
-        const code = hits.map(h => h.rawValue).find(v => isbnOf(v));
-        if (code) { seen = code === last ? seen + 1 : 1; last = code; if (seen >= 2) { if (navigator.vibrate) navigator.vibrate(40); found(code); return; } }
+        let hits = [];
+        if (n++ % 2 === 0 || !video.videoWidth) hits = await detector.detect(video);
+        else {
+          const w = video.videoWidth, h = video.videoHeight, sw = Math.round(w * 0.6), sh = Math.round(h * 0.6);
+          crop.width = sw * 1.5; crop.height = sh * 1.5;
+          cx.drawImage(video, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, crop.width, crop.height);
+          hits = await detector.detect(crop);
+        }
+        if (run !== bookScanRun) return;
+        const code = hits.map(h => isbnOf(h.rawValue)).find(Boolean);
+        if (code) { if (navigator.vibrate) navigator.vibrate(40); found(code); return; }
       } catch (_) { /* a frame that is not ready */ }
-      bookScanTimer = setTimeout(tick, 120);
+      if (!nudged && Date.now() - started > 8000) {
+        nudged = true;
+        sayEl.textContent = 'Not reading it? Take a photo of the barcode instead: a still photo is sharper. Or type the number under the bars.';
+        if (photoBtn) photoBtn.classList.add('o-btn--primary');
+      }
+      bookScanTimer = setTimeout(tick, 80);
     };
     tick();
-  } catch (_) { noCam('The camera is off for this page. Allow it in Chrome’s site settings, or type the ISBN.'); }
+  } catch (_) { noCam('The camera is off for this page. Allow it in Chrome’s site settings, take a photo of the barcode instead, or type the ISBN.'); }
 }
 
 // On a book's own note: its stars and finished day under the title, and a
@@ -15771,11 +15883,9 @@ function bookReadsHtml(reads) {
     const kind = r === 'before' ? 'before' : r.length === 4 ? 'year' : 'day';
     return `<span class="book-read" data-read-i="${i}">
       ${reads.length > 1 ? `<span class="o-meta book-read__n">${bookOrdinal(i + 1)}</span>` : ''}
-      <select class="book-when" data-read-kind aria-label="When you read it, the ${bookOrdinal(i + 1)} time">
-        <option value="day"${kind === 'day' ? ' selected' : ''}>Finished on</option>
-        <option value="year"${kind === 'year' ? ' selected' : ''}>Finished about</option>
-        <option value="before"${kind === 'before' ? ' selected' : ''}>Read before, no date</option>
-      </select>
+      <span class="book-tools__group book-whenpick" data-read-kind data-kind="${kind}" role="group" aria-label="When you read it, the ${bookOrdinal(i + 1)} time">${
+        [['day', 'On a day'], ['year', 'Roughly a year'], ['before', 'Read before, no date']].map(([k, label]) =>
+          `<button type="button" class="o-btn o-btn--sm book-seg" data-kind-pick="${k}" aria-pressed="${kind === k}">${label}</button>`).join('')}</span>
       <input type="date" data-read-day value="${kind === 'day' ? escapeAttr(r) : ''}" max="${today}" aria-label="The day"${kind === 'day' ? '' : ' hidden'}>
       <input type="number" class="book-year-in" data-read-year min="1900" max="${y}" inputmode="numeric" placeholder="Year" value="${kind === 'year' ? escapeAttr(r) : ''}" aria-label="Roughly which year"${kind === 'year' ? '' : ' hidden'}>
       <button type="button" class="o-btn o-btn--quiet o-btn--sm book-read__x" data-read-x aria-label="Remove this read" title="Remove this read"><i class="ph ph-x" aria-hidden="true"></i></button>
@@ -15819,7 +15929,7 @@ function wireBookStrip(t, readsOnly) {
     } catch (err) { readsBox.title = 'Not saved — ' + err.message; }
   };
   const readOf = el => {
-    const kind = el.querySelector('[data-read-kind]').value;
+    const kind = el.querySelector('[data-read-kind]').dataset.kind;
     if (kind === 'before') return 'before';
     if (kind === 'year') { const v = el.querySelector('[data-read-year]').value.trim(); return /^\d{4}$/.test(v) ? v : null; }
     const v = el.querySelector('[data-read-day]').value; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
@@ -15827,13 +15937,17 @@ function wireBookStrip(t, readsOnly) {
   const allReads = () => [...readsBox.querySelectorAll('.book-read')].map(readOf);
   readsBox.querySelectorAll('.book-read').forEach(el => {
     const kind = el.querySelector('[data-read-kind]'), dayIn = el.querySelector('[data-read-day]'), yearIn = el.querySelector('[data-read-year]');
-    kind.addEventListener('change', () => {
-      dayIn.hidden = kind.value !== 'day'; yearIn.hidden = kind.value !== 'year';
-      if (kind.value === 'year' && !yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4);
-      if (kind.value === 'year' && !yearIn.value) { yearIn.focus(); return; }
-      if (kind.value === 'day' && !dayIn.value) { dayIn.focus(); return; }
+    kind.querySelectorAll('[data-kind-pick]').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.kindPick;
+      if (k === kind.dataset.kind) return;
+      kind.dataset.kind = k;
+      kind.querySelectorAll('[data-kind-pick]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      dayIn.hidden = k !== 'day'; yearIn.hidden = k !== 'year';
+      if (k === 'year' && !yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4);
+      if (k === 'year' && !yearIn.value) { yearIn.focus(); return; }
+      if (k === 'day' && !dayIn.value) { dayIn.focus(); return; }
       const r = allReads(); if (r.every(Boolean)) saveReads(r);
-    });
+    }));
     [dayIn, yearIn].forEach(inp => inp.addEventListener('change', () => { const r = allReads(); if (r.every(Boolean)) saveReads(r); }));
     el.querySelector('[data-read-x]').addEventListener('click', () => {
       const i = Number(el.dataset.readI);

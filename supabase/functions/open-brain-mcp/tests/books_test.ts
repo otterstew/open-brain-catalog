@@ -1,7 +1,7 @@
 // Tests for books read: facts from a note, matching a spoken title, the year view.
 //   deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
-import { addRead, checkRead, ordinal, readingNow, readsOf, readWords, sortReads, withReads, appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
+import { hitFromGoogle, hitFromOpenLibrary, hitMatches, parseSeenBook, addRead, checkRead, ordinal, readingNow, readsOf, readWords, sortReads, withReads, appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
 
 let pass = 0, fail = 0;
 function eq(label: string, got: unknown, want: unknown) {
@@ -131,6 +131,24 @@ eq("text: read before", rt.split("\n\n")[2].split("\n")[0], "Read before, no dat
 const rd = (id: string, title: string, started: string, note_id: string | null = null) => ({ ...(w(id, null, 0, "2026-09-20") as object), title, status: "reading" as const, started, note_id }) as never;
 eq("reading now, latest first", readingNow([rd("a", "Ruin", "2026-11-01"), rd("b", "Bee Speaker", "2026-12-01"), w("c", "Zen", 1, "2026-09-20")]).map((r) => r.id), ["b", "a"]);
 eq("text: reading now", wantedAsText([rd("b", "Bee Speaker", "2026-12-01", "n1")]).split("\n")[0], "Reading now: Bee Speaker (reading it again), since 01/12/2026.");
+
+
+// A photo of the book (12 Dec 2026).
+eq("seen: plain JSON", parseSeenBook('{"title":"Piranesi","author":"Susanna Clarke","isbn":null,"side":"front"}'), { title: "Piranesi", author: "Susanna Clarke", isbn: null, side: "front" });
+eq("seen: fenced, ISBN-10 converted", parseSeenBook('```json\n{"title":null,"author":null,"isbn":"0-19-853453-1","side":"back"}\n```'), { title: null, author: null, isbn: "9780198534532", side: "back" });
+eq("seen: bad check digit dropped", parseSeenBook('{"title":"Dune","author":"Frank Herbert","isbn":"9780441172710","side":"front"}')?.isbn, null);
+eq("seen: 'unknown' is nothing", parseSeenBook('{"title":"unknown","author":"null","isbn":null,"side":"other"}'), null);
+eq("seen: no JSON", parseSeenBook("I cannot see a book"), null);
+eq("seen: odd side", parseSeenBook('{"title":"Dune","side":"inside"}')?.side, "other");
+eq("hit: open library", hitFromOpenLibrary({ docs: [{ title: "Piranesi", author_name: ["Susanna Clarke"], first_publish_year: 2020, isbn: ["123", "9781526622426"] }] }),
+  { title: "Piranesi", author: "Susanna Clarke", year: "2020", isbn: "9781526622426", source: "Open Library" });
+eq("hit: open library empty", hitFromOpenLibrary({ docs: [] }), null);
+eq("hit: google", hitFromGoogle({ items: [{ volumeInfo: { title: "Being You", authors: ["Anil Seth"], publishedDate: "2021-09-02", industryIdentifiers: [{ type: "ISBN_10", identifier: "0571337708" }] } }] }),
+  { title: "Being You", author: "Anil Seth", year: "2021", isbn: "9780571337705", source: "Google Books" });
+eq("match: shared word", hitMatches({ title: "Piranesi", author: null, year: null, isbn: null, source: "x" }, "PIRANESI"), true);
+eq("match: subtitle ignored", hitMatches({ title: "Being You: A New Science of Consciousness", author: null, year: null, isbn: null, source: "x" }, "Being You"), true);
+eq("match: unrelated", hitMatches({ title: "Cooking for One", author: null, year: null, isbn: null, source: "x" }, "The Light Eaters"), false);
+eq("match: none", hitMatches(null, "Dune"), false);
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) Deno.exit(1);

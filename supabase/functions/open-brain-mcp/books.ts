@@ -436,3 +436,80 @@ export function wantedNotes(why: string | null, notes: string | null): string {
   if (why && why.trim()) parts.push(`Why I wanted to read it: ${why.trim()}`);
   return parts.join("\n\n");
 }
+
+// ---------- a photo of the book (12 Dec 2026) ----------
+// Stewart: "The photo of the book doesn't find the book ... it needs to be able
+// to find the book." Photo of the cover used to be kept as the cover and
+// nothing more. Now the catalog's /identify-book route shows it to a vision
+// model, which reads the title and author off the front (or the ISBN off the
+// back), and the book lists confirm it.
+
+export const IDENTIFY_PROMPT = `This is a photo of a book: its front cover, spine, back cover or title page.
+Read what is printed on it and reply with JSON only, no code fences:
+{"title": string|null, "author": string|null, "isbn": string|null, "side": "front"|"back"|"spine"|"page"|"other"}
+- title: the book's title as printed, without the subtitle, series name, tagline or quotes from reviewers.
+- author: the author's name as printed (several joined with ", "). Not a translator, illustrator or the writer of a foreword or blurb.
+- isbn: the 13 digits printed beside or above the barcode (978… or 979…), or an ISBN-10, digits only. null if none can be read with certainty.
+- side: which part of the book the photo shows.
+If something cannot be read, use null. Never guess a book that is not shown.`;
+
+export type SeenBook = { title: string | null; author: string | null; isbn: string | null; side: string };
+
+/** The model's answer, forgiving of code fences and stray words around the
+ *  JSON. null when it named nothing at all. */
+export function parseSeenBook(text: unknown): SeenBook | null {
+  const s = String(text ?? "");
+  const m = /\{[\s\S]*\}/.exec(s);
+  if (!m) return null;
+  let o: Record<string, unknown>;
+  try { o = JSON.parse(m[0]); } catch { return null; }
+  const str = (v: unknown) => typeof v === "string" && v.trim() && !/^(null|unknown|n\/a)$/i.test(v.trim()) ? v.trim().replace(/\s+/g, " ").slice(0, 300) : null;
+  const title = str(o.title), author = str(o.author);
+  const isbn = isbn13(str(o.isbn));
+  const side = ["front", "back", "spine", "page"].includes(String(o.side)) ? String(o.side) : "other";
+  if (!title && !isbn) return null;
+  return { title, author, isbn, side };
+}
+
+export type SearchHit = { title: string; author: string | null; year: string | null; isbn: string | null; source: string };
+
+/** The first Open Library search.json doc with a title. */
+export function hitFromOpenLibrary(json: unknown): SearchHit | null {
+  const docs = Array.isArray((json as any)?.docs) ? (json as any).docs : [];
+  const d = docs.find((x: any) => typeof x?.title === "string" && x.title.trim());
+  if (!d) return null;
+  const isbns: string[] = Array.isArray(d.isbn) ? d.isbn : [];
+  return {
+    title: d.title.trim(),
+    author: Array.isArray(d.author_name) && d.author_name.length ? d.author_name.slice(0, 3).join(", ") : null,
+    year: Number.isInteger(d.first_publish_year) ? String(d.first_publish_year) : null,
+    isbn: isbns.map(isbn13).find(Boolean) || null,
+    source: "Open Library",
+  };
+}
+
+/** The first Google Books volume with a title. */
+export function hitFromGoogle(json: unknown): SearchHit | null {
+  const items = Array.isArray((json as any)?.items) ? (json as any).items : [];
+  const v = items.map((it: any) => it?.volumeInfo).find((x: any) => typeof x?.title === "string" && x.title.trim());
+  if (!v) return null;
+  const ids: any[] = Array.isArray(v.industryIdentifiers) ? v.industryIdentifiers : [];
+  const isbn = isbn13(ids.find((i) => i?.type === "ISBN_13")?.identifier) || isbn13(ids.find((i) => i?.type === "ISBN_10")?.identifier);
+  return {
+    title: v.title.trim(),
+    author: Array.isArray(v.authors) && v.authors.length ? v.authors.join(", ") : null,
+    year: /(\d{4})/.exec(String(v.publishedDate || ""))?.[1] || null,
+    isbn: isbn || null,
+    source: "Google Books",
+  };
+}
+
+/** A search hit is only trusted when its title shares a real word with what
+ *  was read off the photo: a search for a misread title can return anything. */
+export function hitMatches(hit: SearchHit | null, seenTitle: string): boolean {
+  if (!hit) return false;
+  const words = (s: string) => new Set(normTitle(s).split(" ").filter((w) => w.length > 2));
+  const a = words(hit.title), b = words(seenTitle);
+  if (!a.size || !b.size) return normTitle(hit.title) === normTitle(seenTitle);
+  return [...b].some((w) => a.has(w));
+}

@@ -14,6 +14,28 @@ if (location.hostname === 'openbrain.thewishingstream.com') location.replace('ht
 <link rel="manifest" href="./oneside.webmanifest">
 <meta name="theme-color" content="#EDEBE7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C1B19" media="(prefers-color-scheme: dark)">
+<script>
+/* Colours follow Sea Glass (More → Colours), not the phone. Sea Glass keeps the choice
+   in a cookie on thewishingstream.com, which every app here can read. No cookie, or
+   "auto": follow this device. Re-read whenever the page comes back into view. */
+(function () {
+  function apply() {
+    var m = document.cookie.match(/(?:^|;\s*)sg-colours=(light|dark)\b/);
+    var t = m ? m[1] : null, root = document.documentElement;
+    if (t) root.dataset.theme = t; else delete root.dataset.theme;
+    var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+    metas.forEach(function (el) {
+      if (!el.dataset.c) el.dataset.c = el.content;
+      var pick = el;
+      if (t) metas.forEach(function (o) { if (o.media.indexOf(t) > -1) pick = o; });
+      el.content = pick.dataset.c || pick.content;
+    });
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', apply);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) apply(); });
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="./oneside-192.png">
 <link rel="apple-touch-icon" href="./oneside-192.png">
@@ -447,7 +469,6 @@ a.o-card:hover{filter:brightness(.98)}
     font-family: var(--serif); font-size: 1.375rem; font-weight: 500; padding: var(--s1);
   }
   .day-label small { display: block; font-family: var(--mono); font-size: var(--t-xs); font-weight: 400; color: var(--ink-3); }
-  .day .btn { min-width: 44px; min-height: 44px; font-size: var(--t-md); }
 
   /* ---------- the meetings that day ---------- */
   .meetings { display: flex; gap: var(--s1); overflow-x: auto; padding: 2px 0 var(--s2); scrollbar-width: thin; }
@@ -598,9 +619,7 @@ a.o-card:hover{filter:brightness(.98)}
   </div>
 
   <div class="day">
-    <button class="btn" id="dayPrev" type="button" aria-label="Previous day">&larr;</button>
     <button class="day-label" id="dayLabel" type="button" title="Back to today"></button>
-    <button class="btn" id="dayNext" type="button" aria-label="Next day">&rarr;</button>
   </div>
 
   <div class="meetings" id="meetings" role="group" aria-label="Meetings this day"></div>
@@ -1029,8 +1048,6 @@ a.o-card:hover{filter:brightness(.98)}
     else if (t.hasAttribute("data-jump")) { day = t.dataset.jump; meetingId = null; draw(); }
     else { pos = Number(t.dataset.pos); draw(); }
   });
-  $("dayPrev").addEventListener("click", () => { day = addDays(day, -1); meetingId = null; draw(); });
-  $("dayNext").addEventListener("click", () => { day = addDays(day, 1); meetingId = null; draw(); });
   $("dayLabel").addEventListener("click", () => { day = isoDay(new Date()); meetingId = null; draw(); });
   $("viewBtn").addEventListener("click", () => { listView = !listView; draw(); });
   $("editBtn").addEventListener("click", () => openSheet(current()));
