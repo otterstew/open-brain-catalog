@@ -1869,6 +1869,17 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   #tagPanel.is-inline .import-panel { max-width: none; max-height: none; overflow: visible; padding: var(--s4) 28px var(--s5); background: transparent; border: 0; }
   @media (max-width: 760px) { #tagPanel.is-inline .import-panel { padding: var(--s3) 16px var(--s4); } }
   .index-card.is-details > :not(#tagPanel):not(.note-clean-bar):not(.index-card-head):not(.index-card-ribbon) { display: none !important; }
+  /* 17 Dec 2026 (Stewart: "the tags section seems misaligned"): in Details the
+     tags sit in the same label-and-value columns as Title, Author and the rest. */
+  #tagPanel.is-inline .import-tags { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 10px; row-gap: 9px; }
+  #tagPanel.is-inline .import-tags > * { grid-column: 1 / -1; }
+  #tagPanel.is-inline .import-tags > #importTagsHead { grid-column: 1; grid-row: span 2; align-self: start; padding-top: 7px;
+    font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+  #tagPanel.is-inline .import-tags > #importTagRow, #tagPanel.is-inline .import-tags > .import-tag-add { grid-column: 2; }
+  #tagPanel.is-inline .tag-details { margin: 0; }
+  #tagPanel.is-inline .tag-details .import-tags-head { margin-top: var(--s4); }
+  #tagPanel.is-inline .note-colour-row { gap: 10px; }
+  #tagPanel.is-inline .note-colour-label { width: 74px; flex-shrink: 0; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
   .tag-extras { display: grid; gap: var(--s2); }
   .tag-extras[hidden] { display: none; }
   #tagPanel .tag-extras .note-colour-row { display: flex !important; padding: var(--s2) 0; margin: 0; }
@@ -3496,6 +3507,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .md h2.md-h { font-size: 1.9em; } .md h3.md-h { font-size: 1.5em; } .md h4.md-h { font-size: 1.25em; }
   .md .md-h .o-md { font-size: .55em; vertical-align: .3em; margin-right: .1em; }
   .md strong { font-weight: 700; } .md em { font-style: italic; }
+  /* ++underline++, ~~struck~~, ==highlight== (17 Dec 2026). The highlight is a
+     soft ochre wash, so it reads in light and dark and is not a link's teal. */
+  .md-u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .md-s { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+  .md-mark { background: color-mix(in oklab, var(--ochre) 30%, transparent); color: inherit; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .md-li { padding-left: calc(var(--depth, 0) * 1.6em); }
   .md-task.is-done .md-li-text { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--stone-2); }
   /* Tickable while reading a note (11 Nov 2026): the whole row is the target. */
@@ -3551,6 +3567,31 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .wv-text::selection { background: var(--accent-tint); color: transparent; }
   .wv-back .wv-h { color: var(--ink); font-weight: 400; }
   .wv-back .is-dim, .wv-back .is-dim .o-md, .wv-back .is-dim .wv-h { color: var(--ink-dim); }
+  /* Formatting buttons (17 Dec 2026): one quiet row above the words while
+     writing, pinned as the note scrolls; in the editors, under Body. */
+  .fmt-bar { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    padding: var(--s1) 0; margin: 0 0 var(--s3); }
+  .fmt-bar::-webkit-scrollbar { display: none; }
+  .fmt-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-2); cursor: pointer; padding: 0; }
+  .fmt-btn i { font-size: 18px; }
+  .fmt-btn:hover { background: var(--stone); color: var(--ink); }
+  .fmt-btn:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
+  .fmt-sep { flex: none; width: 1px; height: 20px; margin: 0 var(--s2); background: var(--stone-2, var(--stone)); }
+  .wv:not(.is-writing) .fmt-bar { display: none; }
+  .wv .fmt-bar { position: sticky; top: 0; z-index: 2; background: var(--ground); margin-left: -6px; }
+  @media (hover: none) { .wv .fmt-bar { top: 52px; } }
+  .index-card-body > .fmt-bar { margin: 0 0 var(--s2); }
+  .edit-body-sticky .fmt-bar { margin: var(--s1) 0 0; }
+  /* On a phone the eleven share the width, so none hides off the edge. */
+  @media (max-width: 760px) { .fmt-bar { gap: 0; } .fmt-btn { flex: 1 1 0; min-width: 30px; max-width: 48px; height: 40px; } .fmt-btn i { font-size: 20px; } .fmt-sep { margin: 0 var(--s1); } }
+  /* Wider on a computer (Stewart, 17 Dec 2026: "the words much wider ... on a
+     desktop they go down the centre of the screen"). The writing view, a new
+     note and a note in the pane all use the width a big screen has. */
+  @media (min-width: 1100px) {
+    .wv .o-note { max-width: 1240px; padding: 0 var(--s7); }
+    html.compose-clean .index-card, #noteCard.is-clean { max-width: 1240px; }
+  }
   @media (max-width: 760px) { .wv { padding-top: 88px; } .wv .o-note { padding: 0 var(--s4); } .wv .o-write__bar { gap: var(--s4); padding: var(--s3) var(--s4); } }
 
   /* Dark: the earthy hues are tuned for greige; lift them a little on charcoal. */
@@ -4570,6 +4611,9 @@ function linkAnchor(url, label) {
     + (label === url ? href : label) + '</a>' + tail;
 }
 
+const MD_EXTRA_RE = /(?<![\w+~=])(\+\+|~~|==)(\S(?:.*?\S)??)\1(?![+~=])/g;
+const MD_EXTRA_TAG = { '++': 'u', '~~': 's', '==': 'mark' };
+
 // One line of note text as HTML: escaped, links made live, and **bold**,
 // *italic* and `code` shown formatted with their marks kept but faded (Bear's
 // way: the text stays honest Markdown, readable by people and machines).
@@ -4591,7 +4635,12 @@ function renderInline(line) {
   html = html.replace(BARE_URL_RE, (_m, pre, url) => pre + keep(linkAnchor(url, url)));
   const mark = m => '<span class="o-md">' + m + '</span>';
   html = html.replace(/(\*\*|__)(?=\S)(.+?\S)\1/g, (_m, m, inner) => '<strong>' + mark(m) + inner + mark(m) + '</strong>');
-  html = html.replace(/(^|[\s(])(\*|_)(?=[^\s*_])([^*_]*?[^\s*_])\2(?=$|[\s).,;:!?])/g,
+  // 17 Dec 2026 (Stewart: more formatting to make notes neater): ++underline++,
+  // ~~struck through~~ and ==highlighted==. Not after a letter, so C++ and
+  // a==b stay as written.
+  html = html.replace(MD_EXTRA_RE, (_m, m, inner) => { const tag = MD_EXTRA_TAG[m]; return mark(m) + '<' + tag + ' class="md-' + tag + '">' + inner + '</' + tag + '>' + mark(m); });
+  // The '>' lets italic sit just inside another mark: **_both_**.
+  html = html.replace(/(^|[\s(>])(\*|_)(?=[^\s*_])([^*_]*?[^\s*_])\2(?=$|[\s).,;:!?<])/g,
     (_m, pre, m, inner) => pre + '<em>' + mark(m) + inner + mark(m) + '</em>');
   return html.replace(/\u0001(\d+)\u0002/g, (_m, i) => kept[+i]);
 }
@@ -5791,7 +5840,7 @@ function setCardView(on) {
 
 function cardSnippet(t) {
   let text = (t.content || '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#>*_`]|^\s*[-+]\s(\[[ xX]\]\s)?/gm, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(MD_EXTRA_RE, '$2').replace(/[#>*_`]|^\s*[-+]\s(\[[ xX]\]\s)?/gm, '')
     .replace(/\s+/g, ' ').trim();
   const title = (t.title || '').trim();
   if (title && text.toLowerCase().startsWith(title.toLowerCase())) text = text.slice(title.length).replace(/^[\s.:,;–—-]+/, '');
@@ -7562,6 +7611,7 @@ function startEdit(t, anchorOffset, opts) {
             </div>
           </div>
           ${bodyLinkPickerHtml()}
+          ${formatBarHtml()}
         </div>
         <textarea class="edit-body-textarea" id="editContent" spellcheck="true">${escapeHtml(t.content)}</textarea>
       </div>
@@ -7646,6 +7696,7 @@ function startEdit(t, anchorOffset, opts) {
   autoGrow();
   setupBodyLinkPicker(t, bodyEl, autoGrow);
   wirePhotoButtons(main, bodyEl, autoGrow);
+  wireFormatting(main.querySelector('.edit-body-sticky'), bodyEl);
   wireTopButtons();
   if (template) setStatus('The app fills in the Morning line when it starts the day’s entry.', 'var(--ink-3)');
   if (opts.fill) Promise.resolve(opts.fill).then(f => {
@@ -7886,9 +7937,150 @@ function fadeMarks(text) {
       .replace(/`([^`]+)`/g, '<span class="o-md">`</span>$1<span class="o-md">`</span>')
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<span class="o-md">[</span>$1<span class="o-md">]($2)</span>')
       .replace(/(\*\*|__)(?=\S)(.+?\S)\1/g, '<span class="o-md">$1</span>$2<span class="o-md">$1</span>')
-      .replace(/(^|[\s(])(\*|_)(?=[^\s*_])([^*_]*?[^\s*_])\2(?=$|[\s).,;:!?])/g, '$1<span class="o-md">$2</span>$3<span class="o-md">$2</span>');
+      .replace(MD_EXTRA_RE, (_m, m, inner) => '<span class="o-md">' + m + '</span><span class="md-' + MD_EXTRA_TAG[m] + '">' + inner + '</span><span class="o-md">' + m + '</span>')
+      .replace(/(^|[\s(>])(\*|_)(?=[^\s*_])([^*_]*?[^\s*_])\2(?=$|[\s).,;:!?<])/g, '$1<span class="o-md">$2</span>$3<span class="o-md">$2</span>');
     return heading ? lead + '<span class="wv-h">' + html + '</span>' : lead + html;
   }).join('\n');
+}
+
+/* ---------- formatting buttons (17 Dec 2026) ----------
+   Stewart wanted more ways to make a note look neat. Every button types plain
+   Markdown marks into the text, so a note stays honest text that search and
+   the AI read as words: **bold**, _italic_, ++underline++, ~~struck~~,
+   ==highlight==, and at the start of a line # heading, - list, 1. numbers,
+   - [ ] checklist, > quote. Pressed again, a button takes its marks away.
+   Ctrl/⌘ + B, I, U, Shift+X and Shift+H do the same, and Enter carries a list on. */
+const FMT_WRAP = { bold: '**', italic: '_', underline: '++', strike: '~~', mark: '==' };
+const FMT_BUTTONS = [
+  ['bold', 'ph-text-b', 'Bold', 'Ctrl+B'], ['italic', 'ph-text-italic', 'Italic', 'Ctrl+I'],
+  ['underline', 'ph-text-underline', 'Underline', 'Ctrl+U'], ['strike', 'ph-text-strikethrough', 'Strike through', 'Ctrl+Shift+X'],
+  ['mark', 'ph-highlighter-circle', 'Highlight', 'Ctrl+Shift+H'], null,
+  ['h', 'ph-text-h', 'Heading (press again for smaller)', ''], ['ul', 'ph-list-bullets', 'Bulleted list', ''],
+  ['ol', 'ph-list-numbers', 'Numbered list', ''], ['task', 'ph-check-square', 'Checklist', ''], ['quote', 'ph-quotes', 'Quote', ''],
+];
+function formatBarHtml() {
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  return '<div class="fmt-bar" role="toolbar" aria-label="Formatting">' + FMT_BUTTONS.map(b => b
+    ? `<button type="button" class="fmt-btn" data-fmt="${b[0]}" title="${b[2]}${b[3] ? ' (' + (mac ? b[3].replace('Ctrl', '⌘') : b[3]) + ')' : ''}" aria-label="${b[2]}"><i class="ph ${b[1]}" aria-hidden="true"></i></button>`
+    : '<span class="fmt-sep" aria-hidden="true"></span>').join('') + '</div>';
+}
+
+// Replaces start..end with text through the browser's own typing, so Undo
+// works and the textarea's input listeners (autosave, the faded copy) run.
+function fmtReplace(ta, start, end, text, selStart, selEnd) {
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(start, end);
+  let ok = false;
+  try { ok = document.execCommand('insertText', false, text); } catch (_) { ok = false; }
+  if (!ok || ta.value.slice(start, start + text.length) !== text) {
+    ta.setRangeText(text, start, end, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  ta.setSelectionRange(selStart, selEnd);
+}
+
+function fmtWrap(ta, mark) {
+  const v = ta.value;
+  let s = ta.selectionStart, e = ta.selectionEnd;
+  if (s === e) {   // nothing chosen: the word the cursor is in
+    const before = v.slice(0, s).match(/[\p{L}\p{N}'’-]*$/u)[0].length;
+    const after = v.slice(s).match(/^[\p{L}\p{N}'’-]*/u)[0].length;
+    s -= before; e += after;
+  }
+  while (s < e && /\s/.test(v[s])) s++;
+  while (e > s && /\s/.test(v[e - 1])) e--;
+  const L = mark.length, inner = v.slice(s, e);
+  if (v.slice(s - L, s) === mark && v.slice(e, e + L) === mark) return fmtReplace(ta, s - L, e + L, inner, s - L, e - L);
+  if (inner.length > 2 * L && inner.startsWith(mark) && inner.endsWith(mark)) return fmtReplace(ta, s, e, inner.slice(L, -L), s, e - 2 * L);
+  if (s === e) return fmtReplace(ta, s, e, mark + mark, s + L, s + L);
+  if (inner.includes('\n')) {
+    const out = inner.split('\n').map(l => l.trim() ? l.replace(/^(\s*(?:#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d{1,3}[.)]\s+)?)(.*?)(\s*)$/, (_m, a, b, c) => b ? a + mark + b + mark + c : _m) : l).join('\n');
+    return fmtReplace(ta, s, e, out, s, s + out.length);
+  }
+  fmtReplace(ta, s, e, mark + inner + mark, s + L, e + L);
+}
+
+const FMT_LINE_RE = /^(\s*)(#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d{1,3}[.)]\s+)?/;
+function fmtLineKind(prefix) {
+  if (!prefix) return '';
+  if (/^#/.test(prefix)) return 'h';
+  if (/^>/.test(prefix)) return 'quote';
+  if (/\[/.test(prefix)) return 'task';
+  return /^\d/.test(prefix) ? 'ol' : 'ul';
+}
+function fmtLines(ta, kind) {
+  const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  const ls = v.lastIndexOf('\n', s - 1) + 1;
+  let le = v.indexOf('\n', e > s && v[e - 1] === '\n' ? e - 1 : e);
+  if (le < 0) le = v.length;
+  const lines = v.slice(ls, le).split('\n');
+  const filled = lines.filter(l => l.trim());
+  const all = filled.length > 0 && filled.every(l => fmtLineKind(l.match(FMT_LINE_RE)[2]) === kind);
+  let n = 0;
+  const out = lines.map(l => {
+    const m = l.match(FMT_LINE_RE), indent = m[1], rest = l.slice(m[0].length), had = m[2] || '';
+    if (!l.trim() && lines.length > 1) return l;
+    if (kind === 'h') {   // # then ## then ### then plain
+      const level = /^#/.test(had) ? had.trim().length : 0;
+      return level >= 3 ? indent + rest : indent + '#'.repeat(level + 1) + ' ' + rest;
+    }
+    if (all) return indent + rest;
+    n++;
+    return indent + ({ ul: '- ', ol: n + '. ', task: '- [ ] ', quote: '> ' })[kind] + rest;
+  }).join('\n');
+  const caret = s === e ? ls + out.length - (le - s) : null;
+  if (caret !== null && s === e) fmtReplace(ta, ls, le, out, Math.max(ls, caret), Math.max(ls, caret));
+  else fmtReplace(ta, ls, le, out, ls, ls + out.length);
+}
+
+function fmtApply(ta, what) {
+  if (FMT_WRAP[what]) fmtWrap(ta, FMT_WRAP[what]); else fmtLines(ta, what);
+}
+
+// Enter on a list line starts the next item; Enter on an empty item ends the list.
+function fmtEnter(ta) {
+  const v = ta.value, s = ta.selectionStart;
+  if (s !== ta.selectionEnd) return false;
+  const ls = v.lastIndexOf('\n', s - 1) + 1;
+  const line = v.slice(ls, s);
+  const m = line.match(/^(\s*)([-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d{1,3}[.)]\s+|>\s?)/);
+  if (!m) return false;
+  if (!line.slice(m[0].length).trim() && !v.slice(s).split('\n')[0].trim()) {
+    fmtReplace(ta, ls, s, '', ls, ls);
+    return true;
+  }
+  let next = m[2];
+  if (/\[/.test(next)) next = next.replace(/\[[ xX]\]/, '[ ]');
+  else if (/^\d/.test(next)) next = next.replace(/^\d+/, d => String(+d + 1));
+  const ins = '\n' + m[1] + next;
+  fmtReplace(ta, s, s, ins, s + ins.length, s + ins.length);
+  return true;
+}
+
+function wireFormatting(root, ta) {
+  if (!ta) return;
+  const bar = root && root.querySelector('.fmt-bar');
+  if (bar) {
+    // mousedown keeps the selection in the text while the button is pressed.
+    bar.addEventListener('mousedown', ev => { if (ev.target.closest('.fmt-btn')) ev.preventDefault(); });
+    bar.addEventListener('click', ev => {
+      const b = ev.target.closest('.fmt-btn');
+      if (b) fmtApply(ta, b.dataset.fmt);
+    });
+  }
+  ta.addEventListener('keydown', ev => {
+    if (ev.isComposing) return;
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (fmtEnter(ta)) ev.preventDefault();
+      return;
+    }
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    const what = ev.shiftKey ? ({ x: 'strike', h: 'mark' })[k] : ({ b: 'bold', i: 'italic', u: 'underline' })[k];
+    if (!what) return;
+    ev.preventDefault();
+    fmtApply(ta, what);
+  });
 }
 
 function openWritingView(t, startWriting) {
@@ -7922,6 +8114,7 @@ function openWritingView(t, startWriting) {
       <div class="o-dateline">${escapeHtml(dateline)}${t.type ? ' · ' + escapeHtml(typeStyle(t.type).label) : ''}</div>
       <h1>${escapeHtml(t.title || 'Untitled note')}</h1>
       <div class="wv-read note-text md"></div>
+      ${formatBarHtml()}
       <div class="wv-edit" hidden>
         <div class="wv-back" aria-hidden="true"></div>
         <textarea class="wv-text" spellcheck="true" aria-label="Note text"></textarea>
@@ -8080,6 +8273,7 @@ function openWritingView(t, startWriting) {
   modeBtn.addEventListener('click', () => setMode(!writing));
   focusBtn.addEventListener('click', () => setFocus(!focusOn));
   wirePhotoButtons(view, ta);
+  wireFormatting(view, ta);
   // Transcribe and Record type in without an input event on some phones.
   const wvTick = setInterval(() => {
     if (!document.body.contains(view)) { clearInterval(wvTick); return; }
@@ -8194,6 +8388,7 @@ function showComposer(prefill, parentId, opts) {
           </div>
         </div>
         ${bodyLinkPickerHtml()}
+        ${formatBarHtml()}
         <textarea class="compose-textarea" id="composeText" placeholder="Write a clear, standalone thought…">${escapeHtml(prefill || '')}</textarea>
       </div>
       <!-- Not shown since v181 (Stewart: the details belong in the step after
@@ -8222,6 +8417,7 @@ function showComposer(prefill, parentId, opts) {
   const cancelBtn = field('composeCancel');
   setupBodyLinkPicker(null, textEl, () => {});
   wirePhotoButtons(card, textEl);
+  wireFormatting(card, textEl);
   card.querySelectorAll('[data-cap-go]').forEach(b => b.addEventListener('click', () => {
     const target = document.getElementById(b.dataset.capGo);
     if (target) target.click();
