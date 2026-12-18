@@ -139,6 +139,13 @@ Each of Stewart's apps has its own colours, faces and one big idea; these rules 
 
 Hues in use, so no two apps share one: Notes teal (with gold tags), AI Desk cyan, Money bottle green, Health rose, Trips marine blue. Planned: Drive mode amber, the study apps violet, the Wishing Stream owner page from the public site's palette.
 
+## The note list on the phone (v1.2, 18 Dec 2026)
+
+- The screen's name is the title (Notes, Journal, Tasks, Lists) in Instrument Sans 28/700, in ink; search and New note are 44px icons top-right. No New note bar under the title.
+- One grouped list on paper, 12px corners, thin `stone-2` lines inset 16px between rows (fill still separates the list from the ground; no border round it).
+- Each row: title 17/600, a first line of the note in ink-2 (one line, Markdown marks dropped), then date · kind · first tag on one line, left-aligned, 13px in the interface face (tag in gold). Dates in the list are `17 Dec`, with the year only when it isn't this one.
+- Mono stays for figures and times, not for meta lines or the list's count and controls.
+
 ## Decisions
 
 - 7 Dec 2026: Stewart chose a new language for Open Brain over refining Otter. Pain points: too many screens and options, notes hard to find, colours dull, the phone clumsy.
@@ -147,8 +154,11 @@ Hues in use, so no two apps share one: Notes teal (with gold tags), AI Desk cyan
 - Structure cut to four places; Journal, Lists, Meeting prep and Library become tags.
 - 7 Dec 2026: Stewart asked for a way to talk to an agent or model, Claude first, from inside the app, able to refer to the page he's on, the rest of the app, or further afield. Built as the Ask Claude panel with three scopes. Reached through OpenRouter so other models can follow.
 
+- 18 Dec 2026: Stewart found commercial apps (Strava, Garmin Connect, GitHub, Claude) cleaner. Review "Tighter Health and Notes" (https://claude.ai/artifact/Be35jqozrtGiu1iQGP2FnF) proposed eight structural rules; **he chose "both, as shown"**, including the title "Notes" in place of the Sea Glass wordmark on the list.
+
 ## Changelog
 
 - v1.0 — 7 Dec 2026 — created from review 1, direction B.
 - v1.1 — 7 Dec 2026 — added the Ask Claude panel (AskPanel).
 - v1.1.1 — 9 Dec 2026 — added the shared family thread (agreed for every app). The design system artifact needs the same section.
+- v1.2 — 18 Dec 2026 — tighter note list on the phone: screen name as title, compose icon, grouped rows with inset lines, a first line under each title, one-line meta in the interface face, day-first list dates. The design system artifact needs the same section.

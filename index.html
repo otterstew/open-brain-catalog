@@ -3995,6 +3995,39 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .app-screen__frame { flex: 1; width: 100%; border: 0; background: #fff; }
 @media (min-width: 761px) { .app:has(.app-screen) > .drawer { display: none; } .app:has(.app-screen) > .main { grid-column: 2 / -1; } }
 
+
+  /* ---------- 18 Dec 2026: tighter, like the commercial apps Stewart named (Night tide v1.2) ----------
+     The screen's name as the title, search and compose as icons; one grouped list with
+     thin inset lines; title, a first line, then date · kind · tag on one line. */
+  .card-row-snip { margin-top: 2px; font-size: var(--t-md); line-height: 1.35; color: var(--ink-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob-compose { display: none; }
+  @media (max-width: 760px) {
+    .drawer-title { font-family: var(--sans); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+    .drawer-title em { font-style: normal; font-weight: 700; color: inherit; }
+    .ob-search-icon { margin-left: auto; }
+    .ob-compose { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+      background: none; border: 0; border-radius: var(--r-sm); color: var(--ink-2); font-size: 24px; cursor: pointer; }
+    .ob-compose[hidden] { display: none; }
+    .ob-compose:hover, .ob-compose:focus-visible { background: var(--stone); color: var(--ink); }
+    #notesRow { display: none; }
+    .list-scroll { padding: 0 var(--s4) var(--s5); }
+    .list-head { background: var(--ground); border-bottom: 0; padding: var(--s2) var(--s1); }
+    .lh-count, .lh-chip, .lh-top, .lh-views button { font-family: var(--sans); font-size: var(--t-sm); letter-spacing: 0; }
+    .lh-count { color: var(--ink-3); }
+    .card-row { position: relative; margin: 0; border-radius: 0; }
+    .card-row:first-of-type { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+    .card-row:last-of-type { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+    .card-row:only-of-type { border-radius: var(--r-lg); }
+    .card-row + .card-row::before { content: ""; position: absolute; top: 0; left: var(--s4); right: 0; height: 1px; background: var(--stone-2); }
+    .card-row-body { padding: var(--s3) var(--s4); }
+    .card-row-preview { font-family: var(--sans); font-size: var(--t-lg); font-weight: 600; line-height: 1.3; -webkit-line-clamp: 2; }
+    .card-row-meta { justify-content: flex-start; flex-wrap: wrap; gap: 0 6px; margin: var(--s1) 0 0; }
+    .card-row-meta > span { font-family: var(--sans); font-size: var(--t-sm); letter-spacing: 0; }
+    :root .card-row-meta .card-row-date, :root .card-row-meta .card-row-type { color: var(--ink-3); filter: none; }
+    .card-row-type::before { display: none; }
+    .card-row-meta > span:not(:last-child)::after { content: "·"; margin-left: 6px; color: var(--ink-3); }
+  }
 </style>
 </head>
 <body>
@@ -4134,8 +4167,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   <div class="drawer">
     <div class="drawer-header">
       <div class="drawer-title-row">
-        <h1 class="drawer-title">Sea&nbsp;<em>Glass</em></h1>
+        <h1 class="drawer-title">Notes</h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
+        <button type="button" class="ob-compose" id="composeBtn" aria-label="New note" title="New note"><i class="ph ph-note-pencil"></i></button>
         <div class="header-actions">
           <button class="refresh-btn" id="newBtn" title="New thought" aria-label="New thought">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -4562,6 +4596,26 @@ function todayISO() {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+// The note list's date (18 Dec 2026): day first, "17 Dec", with the year only when it isn't this one.
+function listDate(iso) {
+  if (!iso) return 'Undated';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return 'Undated';
+  const opts = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString('en-GB', opts);
+}
+
+// A note's first line of words for the list, Markdown marks dropped, when the row shows a title.
+function rowSnippet(t) {
+  if (!t.title || !t.content) return '';
+  const title = String(t.title).trim();
+  const line = String(t.content).split('\n')
+    .map(l => l.replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|>\s*|\d+\.\s+)/, '').replace(/[*_`~]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim())
+    .find(l => l && l !== title);
+  return line ? line.slice(0, 160) : '';
 }
 
 function formatDate(iso) {
@@ -6199,12 +6253,13 @@ function renderList(items, isSearch) {
       <div class="card-row-tab" style="background:${style.color}"></div>
       <div class="card-row-body">
         <div class="card-row-preview">${escapeHtml(t.title || t.content)}</div>
+        ${rowSnippet(t) ? `<div class="card-row-snip">${escapeHtml(rowSnippet(t))}</div>` : ''}
         ${t.author ? `<div class="card-row-author">${escapeHtml(t.author)}</div>` : ''}
         ${(t.people || []).length
           ? `<div class="card-row-people">${escapeHtml((t.people || []).slice(0, 4).join(' · '))}</div>`
           : ''}
         <div class="card-row-meta">
-          <span class="card-row-date">${formatDate(t.created_at)}</span>
+          <span class="card-row-date">${listDate(t.created_at)}</span>
           <span class="card-row-type">${style.label}</span>
           ${(t.topics || []).length ? `<span class="card-row-tag">#${escapeHtml(t.topics[0])}</span>` : ''}
           ${isPinned(t) ? '<span class="card-row-shelf">pinned</span>' : t.shelved ? '<span class="card-row-shelf">bookkeeping</span>' : ''}
@@ -13740,7 +13795,9 @@ function setViewMode(mode) {
   const lists = mode === 'lists';
 
   const head = document.querySelector('.drawer-title');
-  if (head) head.innerHTML = notes ? 'Sea&nbsp;<em>Glass</em>' : '<em>' + ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode] + '</em>';
+  if (head) head.textContent = notes ? 'Notes' : ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode];
+  const compose = document.getElementById('composeBtn');
+  if (compose) compose.hidden = !notes;
   document.getElementById('modeLists').setAttribute('aria-pressed', String(lists));
   document.getElementById('listsRow').hidden = !lists;
   document.getElementById('modeNotes').setAttribute('aria-pressed', String(notes));
@@ -17759,6 +17816,7 @@ document.querySelectorAll('#rail [data-go], #tabbar [data-go]').forEach(b => b.a
   syncNav();
 }));
 
+document.getElementById('composeBtn')?.addEventListener('click', () => document.getElementById('newBtn')?.click());
 document.querySelectorAll('#notesRow [data-notes-go]').forEach(b => b.addEventListener('click', () => {
   const target = document.getElementById(b.dataset.notesGo);
   if (target) target.click();
