@@ -13327,38 +13327,23 @@ const JOURNAL_TOPIC = 'Journal';
 const JOURNAL_TEMPLATE_TITLE = 'Journal template';
 
 // ----- the morning, at the top of each journal entry (17 Nov 2026) -----
-// Stewart swims in the morning, so a new entry starts with the tide nearest
-// 7am, sunrise and sunset, the moon, and the sea and the wind at 7am. Tides and
-// the sun come from the server (today_extras: Jersey Met, Open-Meteo); the sea
-// and the wind from Open-Meteo directly (no key, nothing personal sent); the
-// moon is worked out here. Since v187 the sea's temperature is in it too
-// ("Sea temp 14°C", after the waves). Since v184 it is one line, "Morning: Low tide 07:58
-// (2.1 m) · Sunrise 07:41 · …" (Stewart: "morning should be one line"). The
-// line is filled only while empty, added at the top of today's entry if it has
-// none, and v183's six-line block is folded into it. A part that cannot be read
-// is left out and named.
-const MORNING_HOUR = 7;
-const ST_HELIER_AT = 'latitude=49.19&longitude=-2.11';
+// Stewart swims in the morning, so a new entry starts with one line: the first
+// tide at or after 6am and the sea's temperature at 7am, "Morning: Low tide 07:36
+// (4.1 m) · Sea temp 12°C". The tide comes from the server (today_extras: Jersey
+// Met), the temperature from Open-Meteo directly (no key, nothing personal sent).
+// Until 20 Dec 2026 it also gave sunrise, sunset, the moon, the waves and the
+// wind, and the tide nearest 7am. Stewart, 20 Dec 2026: keep only the sea
+// temperature and the first tide after 6am; the rest is now saved via Garmin.
+// The line is filled only while empty, added at the top of today's entry if it
+// has none, and v183's six-line block is folded into it; a line already filled
+// is never rewritten. A part that cannot be read is left out and named.
+const MORNING_HOUR = 7;          // the sea's temperature is read at this hour
+const MORNING_TIDE_FROM = 6;     // the first tide at or after this hour
 const JERSEY_SEA_AT = 'latitude=49.15&longitude=-2.10';   // open water south of the island; the marine model has nothing inside the harbour
 const MORNING_PROMPT_RE = /^Morning:/i;
 const MORNING_EMPTY_RE = /^Morning:[ \t]*$/im;
 const MORNING_BLOCK_RE = /^Morning[ \t]*\n(?:(?:Tide|Sunrise|Sunset|Moon|Sea|Wind):[^\n]*(?:\n|$))+/im;   // v183's six lines
 const morningWanted = text => MORNING_EMPTY_RE.test(text) || MORNING_BLOCK_RE.test(text) || !/^Morning:/im.test(text);
-
-const compassPoint = d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((((d % 360) + 360) % 360) / 45) % 8];
-// The shipping forecast's words for the height of the waves (Douglas scale).
-const seaWord = h => h < 0.1 ? 'Calm' : h < 0.5 ? 'Smooth' : h < 1.25 ? 'Slight' : h < 2.5 ? 'Moderate'
-  : h < 4 ? 'Rough' : h < 6 ? 'Very rough' : 'High';
-
-function moonPhase(when) {
-  const SYNODIC = 29.530588853, NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
-  const age = ((((when - NEW_MOON) / 864e5) % SYNODIC) + SYNODIC) % SYNODIC;
-  const lit = Math.round((1 - Math.cos(2 * Math.PI * age / SYNODIC)) / 2 * 100);
-  const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
-    'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
-  const name = names[Math.floor(age / SYNODIC * 8 + 0.5) % 8];
-  return (/moon$/.test(name) ? name : name + ' moon') + ' (' + lit + '% lit)';
-}
 
 async function morningJson(url) {
   const r = await fetch(url);
@@ -13370,38 +13355,22 @@ async function morningJson(url) {
 async function journalMorning(date) {
   const hour = date + 'T' + String(MORNING_HOUR).padStart(2, '0') + ':00';
   const day = '&timezone=Europe%2FLondon&start_date=' + date + '&end_date=' + date;
-  const [extras, air, sea] = await Promise.allSettled([
+  const [extras, sea] = await Promise.allSettled([
     callTool('today_extras', { date, format: 'json' }).then(t => JSON.parse(t)),
-    morningJson('https://api.open-meteo.com/v1/forecast?' + ST_HELIER_AT + '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph' + day),
-    morningJson('https://marine-api.open-meteo.com/v1/marine?' + JERSEY_SEA_AT + '&hourly=wave_height,wave_direction,sea_surface_temperature' + day),
+    morningJson('https://marine-api.open-meteo.com/v1/marine?' + JERSEY_SEA_AT + '&hourly=sea_surface_temperature' + day),
   ]);
   const parts = [], missed = [];
   const x = extras.status === 'fulfilled' ? extras.value : null;
   const mins = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
-  const tides = (x && x.tides) || [];
-  if (tides.length) {
-    const t = tides.reduce((a, b) => Math.abs(mins(b.time) - MORNING_HOUR * 60) < Math.abs(mins(a.time) - MORNING_HOUR * 60) ? b : a);
-    parts.push((t.type === 'high' ? 'High' : 'Low') + ' tide ' + t.time + ' (' + Number(t.height_m).toFixed(1) + ' m)');
-  } else missed.push('tide');
-  if (x && x.sun) parts.push('Sunrise ' + x.sun.sunrise, 'Sunset ' + x.sun.sunset); else missed.push('sun');
-  parts.push(moonPhase(new Date(date + 'T07:00:00')));
-  const at = (res, keys) => {
-    const h = res.status === 'fulfilled' && res.value && res.value.hourly;
-    const i = h && h.time ? h.time.indexOf(hour) : -1;
-    if (i < 0) return null;
-    const out = keys.map(k => (h[k] || [])[i]);
-    return out.every(n => typeof n === 'number') ? out : null;
-  };
-  const s = at(sea, ['wave_height', 'wave_direction']);
-  if (s) parts.push('Sea ' + seaWord(s[0]).toLowerCase() + ', ' + s[0].toFixed(1) + ' m from the ' + compassPoint(s[1]));
-  else missed.push('sea');
+  const tide = ((x && x.tides) || []).filter(t => mins(t.time) >= MORNING_TIDE_FROM * 60)
+    .sort((a, b) => mins(a.time) - mins(b.time))[0];
+  if (tide) parts.push((tide.type === 'high' ? 'High' : 'Low') + ' tide ' + tide.time + ' (' + Number(tide.height_m).toFixed(1) + ' m)');
+  else missed.push('tide');
   // The water's temperature at 7am, for the swim (Stewart, 19 Nov 2026, v187).
-  const sst = at(sea, ['sea_surface_temperature']);
-  if (sst) parts.push('Sea temp ' + Math.round(sst[0]) + '°C');
+  const h = sea.status === 'fulfilled' && sea.value && sea.value.hourly;
+  const sst = h && h.time ? (h.sea_surface_temperature || [])[h.time.indexOf(hour)] : null;
+  if (typeof sst === 'number') parts.push('Sea temp ' + Math.round(sst) + '°C');
   else missed.push('sea temperature');
-  const w = at(air, ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m']);
-  if (w) parts.push('Wind ' + compassPoint(w[1]) + ' ' + Math.round(w[0]) + ' mph, gusts ' + Math.round(w[2]));
-  else missed.push('wind');
   const line = 'Morning: ' + parts.join(' · ');
   return {
     line,
