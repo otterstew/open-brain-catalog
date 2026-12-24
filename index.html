@@ -5228,7 +5228,8 @@ async function loadTopicHeadings() {
 function headingGroups(counts) {
   const groups = new Map();
   counts.forEach((v, norm) => {
-    const h = topicHeadings.get(norm);
+    // Null when no headings came back: every tag then sits under one group.
+    const h = topicHeadings && topicHeadings.get(norm);
     const name = h ? h.heading : 'No heading yet';
     if (!groups.has(name)) groups.set(name, { heading: name, placed: !!h, suggested: false, tags: [] });
     const g = groups.get(name);
