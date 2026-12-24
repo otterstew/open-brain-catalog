@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Usage</title>
+<!-- Usage dashboard (24 Dec 2026). Holds no figures: they come from the
+     usage-dashboard function, behind the archive key kept in this browser.
+     This page is served publicly, so nothing private may be written into it.
+     Look: design/usage/DESIGN.md. Tests: node tests/usage_page_test.js -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
+<style>
+/* usage-design:start v1.0 */
+:root{
+  --bg:#F7F8FC;--surface:#E3E5F1;--ink:#0D1030;--ink-2:#53577A;--mark:#666C99;--accent:#2A2FD0;--on-accent:#FFFFFF;--limit:#C2185B;
+  --font:'Archivo',system-ui,sans-serif;--t-xs:12px;--t-s:14px;--t-m:16px;--t-l:28px;--t-xl:clamp(44px,8vw,64px);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--s7:56px;--tap:44px;--strip:64px;--bar:10px;--cols:140px;--page:960px;--fast:.15s;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C0E24;--surface:#1E2145;--ink:#EEF0FF;--ink-2:#A6AACF;--mark:#8086BD;--accent:#8E95FF;--on-accent:#0C0E24;--limit:#FF7BAC;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0E24;--surface:#1E2145;--ink:#EEF0FF;--ink-2:#A6AACF;--mark:#8086BD;--accent:#8E95FF;--on-accent:#0C0E24;--limit:#FF7BAC;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 var(--t-m)/1.5 var(--font);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.u-page{max-width:var(--page);margin:0 auto;padding:var(--s5) var(--s4) var(--s7);display:grid;gap:var(--s7)}
+.u-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3)}
+.u-title{font-size:var(--t-l);font-weight:700;font-stretch:78%;line-height:1.1}
+.u-head{font-size:var(--t-m);font-weight:600}
+.u-note{color:var(--ink-2);font-size:var(--t-s);max-width:62ch}
+.u-tabs{display:flex;flex-wrap:wrap}
+.u-tab,.u-btn{min-height:var(--tap);padding:0 var(--s4);border:0;background:none;font-size:var(--t-s);font-weight:500;color:var(--ink-2);cursor:pointer;transition:background var(--fast)}
+.u-tab:hover,.u-btn:hover{background:var(--surface);color:var(--ink)}
+.u-tab[aria-selected="true"],.u-btn--main{background:var(--accent);color:var(--on-accent)}
+.u-btn--main:hover{background:var(--accent);color:var(--on-accent);text-decoration:underline}
+.u-btn:disabled{opacity:.4;cursor:default;background:none}
+.u-btn[aria-busy="true"]{opacity:.6}
+.u-step{display:flex;align-items:center;gap:var(--s1);margin-left:calc(-1*var(--s4))}
+.u-figures{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5)}
+.u-figure strong{display:block;font-size:var(--t-xl);line-height:1;font-weight:700;font-stretch:78%;letter-spacing:-.01em;margin-bottom:var(--s2)}
+.u-figure span{display:block;color:var(--ink-2);font-size:var(--t-s);max-width:26ch}
+.u-figure--limit strong{color:var(--limit)}
+.u-stack{display:grid;gap:var(--s5)}
+.u-strip{display:flex;height:var(--strip);gap:2px}
+.u-strip i{background:var(--mark);color:var(--bg);min-width:2px;display:flex;align-items:flex-end;padding:var(--s2);font-style:normal;font-size:var(--t-s);font-weight:600;overflow:hidden}
+.u-strip i:empty{padding:0}
+.u-strip i.is-on{background:var(--accent);color:var(--on-accent)}
+.u-row{display:grid;grid-template-columns:minmax(0,220px) 1fr 76px 48px;gap:var(--s4);align-items:center;width:100%;min-height:var(--tap);padding:var(--s1) 0;border:0;background:none;text-align:left;cursor:pointer}
+.u-row:hover .u-name{text-decoration:underline}
+.u-row[aria-pressed="true"] .u-name{font-weight:600}
+.u-name{overflow-wrap:anywhere;font-size:var(--t-m)}
+.u-track i{display:block;height:var(--bar);background:var(--mark);min-width:2px}
+.u-row[aria-pressed="true"] .u-track i{background:var(--accent)}
+.u-num{text-align:right;font-size:var(--t-s)}
+.u-num--quiet{color:var(--ink-2)}
+.u-cols{display:flex;align-items:flex-end;gap:var(--s2)}
+.u-col{flex:1;min-width:0;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:var(--s1);font-size:var(--t-xs);color:var(--ink-2);min-height:calc(var(--cols) + 44px)}
+.u-col b{font-weight:500;text-align:center;color:var(--limit);min-height:18px}
+.u-stem{display:flex;flex-direction:column;gap:2px;min-height:2px;background:none}
+.u-stem i{background:var(--mark)}
+.u-stem i.is-on{background:var(--accent)}
+.u-col span{text-align:center;line-height:1.25;padding-top:var(--s1);border-top:2px solid transparent}
+.u-col[aria-pressed="true"] span{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.u-col:hover span{color:var(--ink)}
+.u-table{width:100%;border-collapse:collapse;font-size:var(--t-s)}
+.u-table th,.u-table td{padding:var(--s2) 0 var(--s2) var(--s3);text-align:right;font-weight:400}
+.u-table th:first-child,.u-table td:first-child{text-align:left;padding-left:0}
+.u-table thead th{color:var(--ink-2)}
+.u-scroll{overflow-x:auto}
+.u-more summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;font-weight:600}
+.u-more summary::before{content:"+";width:var(--s5);font-weight:500}
+.u-more[open] summary::before{content:"\2212"}
+.u-field{display:grid;gap:var(--s2);max-width:420px}
+.u-input{min-height:var(--tap);padding:0 var(--s3);border:1px solid var(--ink-2);background:var(--bg);width:100%}
+.u-error{color:var(--limit);font-size:var(--t-s);font-weight:500}
+.u-tip{position:fixed;z-index:2;pointer-events:none;background:var(--ink);color:var(--bg);padding:var(--s2) var(--s3);font-size:var(--t-s);line-height:1.4;max-width:260px}
+[hidden]{display:none!important}
+@media (max-width:620px){
+  .u-page{gap:var(--s6);padding-top:var(--s4)}
+  .u-figures{grid-template-columns:1fr 1fr}.u-figure:first-child{grid-column:1/-1}
+  .u-row{grid-template-columns:minmax(0,1fr) auto 40px;gap:var(--s1) var(--s3);padding:var(--s2) 0}
+  .u-track{grid-column:1/-1;grid-row:2}
+  .u-cols{gap:var(--s1)}.u-col:nth-last-child(n+8){display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* usage-design:end */
+</style>
+</head>
+<body>
+<main class="u-page" id="app"><p class="u-note" role="status">Loading your figures…</p></main>
+<div class="u-tip" id="tip" hidden></div>
+<script>
+'use strict';
+const API = 'https://uftlxeahciewiitclkbu.supabase.co/functions/v1/usage-dashboard';
+const KEY = 'openbrain.accessKey', TZ = 'Europe/Jersey', H5 = 5 * 3600, WEEK = 7 * 86400;
+const UNPLACED = 'Not matched to an app';
+
+// ---------------------------------------------------------------- periods (seconds since 1970)
+// A 5-hour window with a known reset time ends there. The rest are worked out:
+// a window opens at the first use after the last one shut, on a 10-minute step.
+function fiveHourWindows(times, resets) {
+  const known = [];
+  for (const end of [...new Set(resets)].sort((a, b) => a - b)) {
+    const last = known[known.length - 1];
+    known.push({ start: Math.max(end - H5, last ? last.end : -Infinity), end, known: true });
+  }
+  const guessed = [];
+  for (const t of [...new Set(times)].sort((a, b) => a - b)) {
+    if (known.some(w => w.start <= t && t < w.end)) continue;
+    const last = guessed[guessed.length - 1];
+    if (last && t < last.end) continue;
+    const next = known.find(w => w.start > t);
+    guessed.push({ start: t, end: Math.min(t + H5, next ? next.start : Infinity), known: false });
+  }
+  return known.concat(guessed).sort((a, b) => a.start - b.start);
+}
+const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const dayOf = t => dayFmt.format(t * 1000);
+function dayStart(day) {              // midnight in Jersey, summer or winter
+  const utc = Date.parse(day + 'T00:00:00Z') / 1000;
+  return dayOf(utc - 3600) === day ? utc - 3600 : utc;
+}
+const nextDay = day => new Date(Date.parse(day + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+function days(first, last) {
+  const out = [];
+  for (let d = dayOf(first); d <= dayOf(last); d = nextDay(d)) out.push({ start: dayStart(d), end: dayStart(nextDay(d)), known: true });
+  return out;
+}
+function weeks(first, last, resets) {  // from one weekly reset to the next; Monday to Sunday if none is known
+  let anchor = resets.length ? Math.max(...resets) : null;
+  if (anchor === null) { let d = dayOf(first); while (new Date(d + 'T12:00:00Z').getUTCDay() !== 1) d = new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10); anchor = dayStart(d); }
+  const out = [];
+  for (let s = anchor + WEEK * Math.floor((first - anchor) / WEEK); s <= last; s += WEEK) out.push({ start: s, end: s + WEEK, known: resets.length > 0 });
+  return out;
+}
+
+// ---------------------------------------------------------------- figures
+const TOKENS = ['input', 'output', 'write5', 'write1', 'read'];
+function unpack(d) {
+  const sessions = new Map(d.sessions.map(([id, source, title, task]) => [id, { source, title, task }]));
+  return {
+    rows: d.buckets.map(([sid, at, app, model, messages, input, output, write5, write1, read, cost]) => {
+      const s = sessions.get(sid) || {};
+      return { sid, at, app, model, messages, input, output, write5, write1, read, cost: cost === null ? null : Number(cost), task: s.task || null, title: s.title || null };
+    }),
+    limits: d.limits.map(([kind, at, resets, used, hit]) => ({ kind, at, resets, used: used === null ? null : Number(used), hit })),
+    murmur: d.murmur.map(([day, turns, chats, minutes]) => ({ day, turns, chats, minutes })),
+    sent: d.sent || {},
+  };
+}
+function total(rows) {
+  const t = { messages: 0, cost: 0, unpriced: 0 }; for (const k of TOKENS) t[k] = 0;
+  for (const r of rows) { t.messages += r.messages; for (const k of TOKENS) t[k] += r[k]; if (r.cost === null) t.unpriced += r.messages; else t.cost += r.cost; }
+  return t;
+}
+const SPLITS = {
+  app: ['Apps', r => r.app],
+  model: ['Models', r => r.model.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-(\d+)$/, ' $1').replace(/^./, c => c.toUpperCase())],
+  task: ['Tasks', r => r.task],
+  session: ['Sessions', r => r.sid],
+};
+function split(rows, by) {
+  const groups = new Map();
+  for (const r of rows) { const k = SPLITS[by][1](r); if (k === null) continue; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  return [...groups].map(([key, g]) => ({ key, name: by === 'session' ? g[0].title || 'Untitled session' : key, app: g[0].app, ...total(g) }))
+    .sort((a, b) => b.cost - a.cost || (a.name < b.name ? -1 : 1));
+}
+
+// ---------------------------------------------------------------- words
+const fmt = o => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...o });
+const time = fmt({ hour: '2-digit', minute: '2-digit' }), short = fmt({ day: 'numeric', month: 'short' }), full = fmt({ weekday: 'short', day: 'numeric', month: 'short' });
+const clock = t => time.format(t * 1000), date = t => short.format(t * 1000), longDate = t => full.format(t * 1000);
+const money = c => c === 0 ? '$0' : c < 0.005 ? 'under 1¢' : '$' + c.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const bigMoney = c => c >= 1000 ? '$' + Math.round(c).toLocaleString('en-GB') : money(c);
+const share = (c, of) => !of ? '0%' : c / of < 0.005 ? '<1%' : Math.round(c / of * 100) + '%';
+const count = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'bn' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'm' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+const span = { five: p => `${longDate(p.start)}, ${clock(p.start)} to ${clock(p.end)}`, day: p => longDate(p.start), week: p => `${longDate(p.start)} to ${longDate(p.end)}` };
+const label = { five: p => [date(p.start), clock(p.start)], day: p => [date(p.start)], week: p => [date(p.start)] };
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f);
+    else if (k === 'style') Object.assign(e.style, v);
+    else if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+  return e;
+}
+const app = document.getElementById('app'), tip = document.getElementById('tip');
+function tipFor(text) {
+  const show = e => { tip.textContent = text; tip.hidden = false; const b = e.currentTarget.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, b.left + b.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(8, b.top - tip.offsetHeight - 6) + 'px'; };
+  const hide = () => { tip.hidden = true; };
+  return { mouseenter: show, mouseleave: hide, focus: show, blur: hide };
+}
+
+// ---------------------------------------------------------------- state and page
+let data = null;
+const view = { kind: 'week', at: null, by: 'app', pick: null, all: false };
+const now = () => Math.floor((window.NOW || Date.now()) / 1000);
+
+function periods(kind) {
+  const t = data.rows.map(r => r.at), first = t.length ? t.reduce((a, b) => Math.min(a, b)) : now(), last = Math.max(now(), first);
+  const resets = k => data.limits.filter(l => l.kind === k).map(l => l.resets);
+  if (kind === 'day') return days(first, last);
+  if (kind === 'week') return weeks(first, last, resets('week'));
+  return fiveHourWindows(t, resets('five_hour')).filter(w => w.start <= last);
+}
+const inside = p => data.rows.filter(r => r.at >= p.start && r.at < p.end);
+const wasHit = (p, kind) => kind !== 'day' && data.limits.some(l => l.hit && l.kind === (kind === 'week' ? 'week' : 'five_hour') && l.resets === p.end);
+
+// Anthropic's own percentage. Only shown for a window that's still open.
+function reading(kind, name) {
+  const got = data.limits.filter(l => l.kind === kind && l.used !== null && l.resets > now()).sort((a, b) => a.at - b.at).pop();
+  if (!got) return el('div', { class: 'u-figure' }, el('strong', {}, '–'), el('span', {}, `of the ${name} limit. No reading since the last reset.`));
+  const pct = Math.round(got.used * 100);
+  return el('div', { class: 'u-figure' + (pct >= 90 ? ' u-figure--limit' : '') }, el('strong', {}, pct + '%'),
+    el('span', {}, `of the ${name} limit at ${dayOf(got.at) === dayOf(now()) ? '' : date(got.at) + ', '}${clock(got.at)}. Resets ${kind === 'week' ? longDate(got.resets) + ', ' : ''}${clock(got.resets)}.`));
+}
+function tabs(name, items, current, pick) {
+  const list = el('div', { class: 'u-tabs', role: 'tablist', 'aria-label': name });
+  items.forEach(([id, text]) => list.append(el('button', { class: 'u-tab', role: 'tab', 'data-id': id, 'aria-selected': String(id === current), tabindex: id === current ? 0 : -1, on: {
+    click: () => pick(id),
+    keydown: e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = items.findIndex(x => x[0] === id); const to = items[(i + d + items.length) % items.length][0]; pick(to); app.querySelector(`[aria-label="${name}"] [data-id="${to}"]`).focus(); },
+  } }, text)));
+  return list;
+}
+
+function render() {
+  tip.hidden = true;
+  const all = periods(view.kind);
+  let i = view.at === null ? all.length - 1 : all.findIndex(p => p.start === view.at);
+  if (i < 0) i = all.length - 1;
+  const p = all[i];
+  if (!p) { app.replaceChildren(el('h1', { class: 'u-title' }, 'Usage'), el('p', { class: 'u-note' }, 'No figures yet. They arrive when the collector next runs on the Mac.')); return; }
+  const rows = inside(p), sum = total(rows), groups = split(rows, view.by), open = p.start <= now() && now() < p.end;
+  const picked = groups.find(g => g.key === view.pick) || groups[0];
+  const go = n => { view.at = all[n].start; render(); };
+  const set = (k, v) => { view[k] = v; if (k === 'kind') view.at = null; if (k === 'by') { view.pick = null; view.all = false; } render(); };
+  const word = { five: 'in this 5-hour window', day: 'on this day', week: 'in this week' }[view.kind];
+
+  const top = groups.slice(0, 4), restCost = groups.slice(4).reduce((a, g) => a + g.cost, 0), most = groups.length ? groups[0].cost : 0;
+  const shown = view.all ? groups : groups.slice(0, 12);
+  const recent = all.slice(Math.max(0, Math.min(i - 9, all.length - 14)), Math.max(i + 1, Math.min(all.length, Math.max(0, Math.min(i - 9, all.length - 14)) + 14)));
+  const cells = recent.map(q => { const r = inside(q); return { q, all: total(r).cost, mine: picked ? total(r.filter(x => SPLITS[view.by][1](x) === picked.key)).cost : 0 }; });
+  const high = Math.max(...cells.map(c => c.all), 0.01);
+  const px = c => Math.round(c / high * 140) + 'px';
+
+  app.replaceChildren(
+    el('header', { class: 'u-bar' }, el('h1', { class: 'u-title' }, 'Usage'),
+      tabs('Period', [['five', '5-hour'], ['day', 'Day'], ['week', 'Week']], view.kind, v => set('kind', v))),
+    el('section', { class: 'u-stack', 'aria-label': 'Summary' },
+      el('div', { class: 'u-step' },
+        el('button', { class: 'u-btn', 'aria-label': 'Earlier', disabled: i === 0, on: { click: () => go(i - 1) } }, '←'),
+        el('strong', { class: 'u-head', id: 'period' }, span[view.kind](p)),
+        el('button', { class: 'u-btn', 'aria-label': 'Later', disabled: i === all.length - 1, on: { click: () => go(i + 1) } }, '→')),
+      el('div', { class: 'u-figures' },
+        el('div', { class: 'u-figure' }, el('strong', { id: 'cost' }, bigMoney(sum.cost)), el('span', {}, `on your Mac ${open ? 'so far ' : ''}${word}, at API list prices. Not a bill.`)),
+        reading('five_hour', '5-hour'), reading('week', 'weekly')),
+      wasHit(p, view.kind) && el('p', { class: 'u-error' }, `You hit the ${view.kind === 'week' ? 'weekly' : '5-hour'} limit ${word}.`),
+      view.kind === 'five' && !p.known && el('p', { class: 'u-note' }, 'The start and end of this window are worked out from when you started working. No reset time was recorded.')),
+    el('section', { class: 'u-stack', 'aria-label': 'Where it went' },
+      tabs('Show by', Object.entries(SPLITS).map(([k, v]) => [k, v[0]]), view.by, v => set('by', v)),
+      groups.length > 0 && el('div', { class: 'u-strip', 'aria-hidden': 'true' },
+        top.filter(g => g.cost > 0).map(g => el('i', { class: g === picked ? 'is-on' : '', style: { flex: String(g.cost) }, on: tipFor(`${g.name}: ${money(g.cost)}`) }, g.cost / sum.cost >= 0.12 && share(g.cost, sum.cost))),
+        restCost > 0 && el('i', { style: { flex: String(restCost) }, on: tipFor(`Everything else: ${money(restCost)}`) }, restCost / sum.cost >= 0.12 && share(restCost, sum.cost))),
+      groups.length ? el('div', { id: 'rows' }, shown.map(g => el('button', { class: 'u-row', 'data-key': g.key, 'aria-pressed': String(g === picked), on: { click: () => { view.pick = g.key; render(); app.querySelector(`[data-key="${CSS.escape(g.key)}"]`).focus({ preventScroll: true }); } } },
+          el('span', { class: 'u-name' }, g.name, view.by === 'session' && el('span', { class: 'u-note' }, ' ' + g.app)),
+          el('span', { class: 'u-track' }, el('i', { style: { width: (most ? g.cost / most * 100 : 0) + '%' } })),
+          el('span', { class: 'u-num' }, money(g.cost)), el('span', { class: 'u-num u-num--quiet' }, share(g.cost, sum.cost)))))
+        : el('p', { class: 'u-note' }, view.by === 'task' && rows.length ? `No scheduled task ran on your Mac ${word}.` : `Nothing used on your Mac ${word}.`),
+      groups.length > 12 && el('button', { class: 'u-btn', style: { justifySelf: 'start' }, on: { click: () => set('all', !view.all) } }, view.all ? 'Show the top 12' : `Show all ${groups.length}`),
+      el('p', { class: 'u-note' }, 'This is work done on your Mac only. Project threads, cloud tasks and chats use the same limits but aren’t in this breakdown, so it can look small in a week when you hit the limit.')),
+    el('section', { class: 'u-stack', 'aria-label': 'Over time' },
+      el('h2', { class: 'u-head' }, `${{ five: '5-hour windows', day: 'Days', week: 'Weeks' }[view.kind]}${picked ? `, ${picked.name} marked` : ''}`),
+      el('div', { class: 'u-cols', id: 'cols' }, cells.map(c => el('button', { class: 'u-col', 'aria-pressed': String(c.q.start === p.start), 'aria-label': `${span[view.kind](c.q)}: ${money(c.all)}${wasHit(c.q, view.kind) ? ', limit hit' : ''}`,
+          on: { click: () => { view.at = c.q.start; render(); }, ...tipFor(`${span[view.kind](c.q)}: ${money(c.all)}${picked ? `. ${picked.name}: ${money(c.mine)}` : ''}`) } },
+        el('b', {}, wasHit(c.q, view.kind) ? 'limit' : ''),
+        el('div', { class: 'u-stem' }, c.all - c.mine > 0.0001 && el('i', { style: { height: px(c.all - c.mine) } }), c.mine > 0 && el('i', { class: 'is-on', style: { height: px(c.mine) } })),
+        el('span', {}, label[view.kind](c.q).flatMap((x, n) => n ? [el('br'), x] : [x])))))),
+    el('details', { class: 'u-more' }, el('summary', {}, 'Tokens and messages'),
+      el('div', { class: 'u-scroll' }, el('table', { class: 'u-table', id: 'tokens' },
+        el('thead', {}, el('tr', {}, [SPLITS[view.by][0], 'Messages', 'Output', 'Input', 'Cache written', 'Cache read', 'List price'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, groups.concat(view.by === 'task' ? [] : [{ name: 'Total', ...sum }]).map(g => el('tr', {}, [g.name, g.messages.toLocaleString('en-GB'), count(g.output), count(g.input), count(g.write5 + g.write1), count(g.read), money(g.cost)].map(x => el('td', {}, x))))))),
+      sum.unpriced > 0 && el('p', { class: 'u-error' }, `${sum.unpriced} messages used a model with no price listed, so they’re missing from the dollar figures.`)),
+    murmurPart(p),
+    el('details', { class: 'u-more' }, el('summary', {}, 'How this is worked out'),
+      el('div', { class: 'u-stack' }, [
+        'Dollars are what the same tokens would cost at API list prices. They weigh a costly token against a cheap one. How your plan’s limits weigh them isn’t published, so a share here isn’t a share of your limit.',
+        'The limit percentages are Anthropic’s own, and are only as fresh as the time shown beside them.',
+        'The logs don’t name an app. It’s worked out from the scheduled task, the files being edited, the folder and the session title, so a session that switches topic can be credited to the wrong app.',
+        'Each message is counted once. Small background calls, such as naming a session, aren’t logged as messages and aren’t counted.',
+      ].map(t => el('p', { class: 'u-note' }, t)))),
+    el('footer', { class: 'u-bar' }, el('p', { class: 'u-note', id: 'sent' }, data.sent.mac ? `Mac figures sent ${longDate(Date.parse(data.sent.mac) / 1000)}, ${clock(Date.parse(data.sent.mac) / 1000)}.` : ''),
+      el('button', { class: 'u-btn', id: 'forget', on: { click: () => { try { localStorage.removeItem(KEY); } catch (_) {} unlock(); } } }, 'Forget the key on this device')));
+}
+
+// Murmur bills to its own keys, not the plan. Audio length and tokens aren't
+// recorded, so the cost is a rough guess: each minute with a clip in it at
+// $0.0015 (speech to text) and half a cent for each reply from the AI.
+function murmurPart(p) {
+  const got = data.murmur.filter(m => { const t = dayStart(m.day); return t < p.end && dayStart(nextDay(m.day)) > p.start; });
+  return el('section', { class: 'u-stack', id: 'murmur', 'aria-label': 'Murmur' }, el('h2', { class: 'u-head' }, 'Murmur, billed separately'),
+    got.length ? el('div', { class: 'u-scroll' }, el('table', { class: 'u-table' }, el('thead', {}, el('tr', {}, ['Day', 'Clips sent', 'Reached the AI', 'Minutes with sound', 'Rough cost'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, got.map(m => el('tr', {}, [longDate(dayStart(m.day) + 43200), m.turns.toLocaleString('en-GB'), String(m.chats), String(m.minutes), money(m.minutes * 0.0015 + m.chats * 0.005)].map(x => el('td', {}, x))))))) : el('p', { class: 'u-note' }, 'Murmur wasn’t used in this period.'),
+    el('p', { class: 'u-note' }, 'Whole days, and it doesn’t use your plan’s limits. The cost is a guess, because Murmur doesn’t record how long it listened.'));
+}
+
+function unlock(problem) {
+  const input = el('input', { class: 'u-input', id: 'key', type: 'password', autocomplete: 'current-password', required: true });
+  app.replaceChildren(el('h1', { class: 'u-title' }, 'Usage'), el('form', { class: 'u-field', on: { submit: e => { e.preventDefault(); load(input.value.trim()); } } },
+    el('label', { for: 'key' }, 'Your access key'), input, problem && el('p', { class: 'u-error', role: 'alert' }, problem),
+    el('div', {}, el('button', { class: 'u-btn u-btn--main' }, 'Show my usage'))));
+  input.focus();
+}
+async function load(key) {
+  if (!key) return unlock();
+  app.replaceChildren(el('h1', { class: 'u-title' }, 'Usage'), el('p', { class: 'u-note', role: 'status' }, 'Loading your figures…'));
+  let res;
+  try { res = await fetch(API + '?days=400', { headers: { 'x-brain-key': key } }); }
+  catch (_) { return failed('Couldn’t reach the server. Check your connection.', key); }
+  if (res.status === 401) { try { localStorage.removeItem(KEY); } catch (_) {} return unlock('That key wasn’t accepted.'); }
+  if (!res.ok) return failed('The server couldn’t give the figures just now.', key);
+  try { data = unpack(await res.json()); } catch (_) { return failed('The figures came back in a form this page can’t read.', key); }
+  try { localStorage.setItem(KEY, key); } catch (_) {}
+  render();
+}
+function failed(text, key) {
+  app.replaceChildren(el('h1', { class: 'u-title' }, 'Usage'), el('p', { class: 'u-error', role: 'alert' }, text), el('div', {}, el('button', { class: 'u-btn u-btn--main', on: { click: () => load(key) } }, 'Try again')));
+}
+let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch (_) {}
+load(saved);
+</script>
+</body>
+</html>
