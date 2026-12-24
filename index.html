@@ -2925,6 +2925,39 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .more-screen .more-group { margin: var(--s5, 20px) 0 var(--s2, 8px); }
   .more-screen .more-out { margin-left: auto; color: var(--ink-3); }
   .settings-version { margin-top: var(--s4); }
+  /* System health (24 Dec 2026): what needs a look first, everything else folded. */
+  .sys-status { margin: var(--s2) 0 var(--s5); color: var(--ink-2); line-height: 1.5; }
+  .sys-status b { display: block; color: var(--ink); font-weight: 600; font-size: 1.125rem; }
+  .sys-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  .sys-list > li { background: var(--paper); border-radius: var(--r-xs); }
+  .sys-list > li:first-child { border-top-left-radius: var(--r-md); border-top-right-radius: var(--r-md); }
+  .sys-list > li:last-child { border-bottom-left-radius: var(--r-md); border-bottom-right-radius: var(--r-md); }
+  .sys-problem { display: flex; gap: var(--s3); padding: var(--s4); }
+  .sys-problem .o-dot { margin-top: 7px; }
+  .sys-problem__main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .sys-problem__title { font-weight: 600; margin: 0; font-size: 1rem; line-height: 1.4; }
+  .sys-problem__words { margin: var(--s1) 0 var(--s2); color: var(--ink-2); line-height: 1.5; }
+  .sys-screen .o-meta { font-family: var(--sans); font-size: var(--t-sm); }
+  .sys-screen summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--s3); list-style: none; }
+  .sys-screen summary::-webkit-details-marker { display: none; }
+  .sys-screen summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 var(--s1) 0 auto; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .sys-screen details[open] > summary::after { transform: rotate(225deg); }
+  .sys-screen summary:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; border-radius: var(--r-xs); }
+  .sys-problem summary { color: var(--ink-3); font-size: var(--t-sm); }
+  .sys-problem summary::after { margin-left: 0; }
+  .sys-group { margin-top: var(--s4); }
+  .sys-group > summary { font-weight: 600; padding: 0 var(--s4) 0 0; }
+  .sys-group > summary .o-num { color: var(--ink-3); font-weight: 400; }
+  .sys-check > summary { padding: var(--s2) var(--s4); }
+  .sys-check__main { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+  .sys-check__main .o-meta { display: block; }
+  .sys-check__body { padding: 0 var(--s4) var(--s4) calc(var(--s4) + 9px + var(--s3)); overflow-wrap: anywhere; }
+  .sys-check__body p { margin: 0 0 var(--s3); line-height: 1.5; color: var(--ink-2); }
+  .sys-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin: 0; font-size: var(--t-sm); }
+  .sys-facts dt { color: var(--ink-3); } .sys-facts dd { margin: 0; }
+  .sys-key { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); line-height: 1.5; color: var(--ink-2); }
+  .sys-key .o-dot { margin-top: 7px; } .sys-key b { color: var(--ink); }
+  .sys-screen .o-dot--paused { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
   .more-screen .o-stone.is-soon { opacity: .6; cursor: default; }
   .section-stays > .today-sub:first-child { margin-top: 0; }
   .section-stays .o-task > .o-btn { flex: none; align-self: center; }
@@ -6410,6 +6443,7 @@ function returnToList() {
 const SCREEN_SHOWS = {
   more: () => showMoreScreen(),
   settings: () => showSettingsScreen(),
+  system: () => showSystemScreen(),
   books: () => showBooksScreen(),
   // The Inbox and the Morning plan were taken out (16 Nov 2026); an old Back
   // entry for either opens Today instead.
@@ -14261,6 +14295,7 @@ function openSharedNote() {
 
 function openFromLink() {
   if (openSharedNote()) return;
+  if (openSystemLink()) return;
   if (location.hash !== '#tasks') return;
   history.replaceState(history.state, '', location.pathname + location.search);
   setViewMode('tasks');
@@ -14280,6 +14315,8 @@ const MORE_ITEMS = [
   // 11 Dec 2026: Books, every book read, year by year.
   ['books', 'ph-books', 'Books', 'What you have read, year by year'],
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
+  // 24 Dec 2026: System health, moved here from AI Desk.
+  ['system', 'ph-pulse', 'System health', 'Whether everything that runs by itself is working'],
 ];
 // Each app keeps its own key on each device; these links carry none.
 const MORE_APPS = [
@@ -14311,7 +14348,7 @@ function moreStonesHtml(items) {
 
 function moreItemsShown(list) {
   return list.filter(([id]) => {
-    if (id === 'plan' || id === 'books' || SECTION_SCREENS[id]) return true;
+    if (id === 'plan' || id === 'books' || id === 'system' || SECTION_SCREENS[id]) return true;
     if (id === 'speakNote') return !!micButtonHtml();
     if (id === 'recordNote') return CAN_RECORD;
     const el = document.getElementById(id);
@@ -14335,10 +14372,166 @@ function showMoreScreen() {
       ${moreStonesHtml([['settings', 'ph-gear-six', 'Settings', 'Colours, refresh and lock']])}
     </div>`;
   wireMoreButtons();
+  sayHealthOnMore();
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('more');
 }
+
+// ---------- System health (24 Dec 2026, Stewart: moved here from AI Desk) ----------
+// Not notes, but the current state of the system health check, read from its own
+// server function with the same key: one row per scheduled job, server function and
+// website. The checks themselves run elsewhere (supabase/functions/system-health
+// and the Mac's Monday task); this only shows them and can ask for a fresh run.
+const HEALTH_URL = MCP_URL.replace('open-brain-mcp', 'system-health');
+const HEALTH_STATUS = {
+  fail:    { label: 'Failing', dot: 'fail', means: 'Broken: it failed, ran empty, or missed its time while the Mac was on.' },
+  warn:    { label: 'Needs a look', dot: 'warn', means: 'Working, but something is off: running late, stuck, or waiting for you.' },
+  waiting: { label: 'Waiting for the Mac', dot: '', means: 'Missed its time because the Mac or the Claude app was off, or Claude’s usage limit was reached. It catches up by itself.' },
+  unknown: { label: 'Not checked', dot: '', means: 'There is nothing to judge it by yet.' },
+  late:    { label: 'Ran late', dot: 'ok', means: 'Ran, but late, because the Mac was off at its time.' },
+  ok:      { label: 'Working', dot: 'ok', means: 'Working.' },
+  paused:  { label: 'Paused', dot: 'paused', means: 'Switched off on purpose.' },
+};
+let healthData = null, healthAt = 0;
+
+async function loadHealth(runFirst) {
+  const ask = async (url, method) => {
+    let res;
+    try { res = await fetch(url, { method, headers: { 'x-brain-key': mcpAccessKey } }); }
+    catch (_) { throw new Error('the health check could not be reached'); }
+    if (!res.ok) throw new Error('the health check answered HTTP ' + res.status);
+    return res.json();
+  };
+  if (runFirst) {
+    const ran = await ask(HEALTH_URL + '/run', 'POST');
+    if (ran && ran.ok === false) throw new Error(ran.error || 'the check did not finish');
+  }
+  const h = await ask(HEALTH_URL, 'GET');
+  // Security checks are counted but never spelled out on a screen that may be
+  // shared at work (Stewart, 26 Nov 2026). The details stay in Open Brain.
+  const isSec = c => c.app === 'Security' || String(c.check_id || '').startsWith('security:');
+  const bad = c => c.status === 'fail' || c.status === 'warn';
+  const all = h.checks || [];
+  healthData = { cloud: h.cloud, mac: h.mac, checks: all.filter(c => !isSec(c)), security: all.filter(c => isSec(c) && bad(c)).length };
+  healthData.open = healthData.checks.filter(bad).length + healthData.security;
+  healthAt = Date.now();
+}
+
+const healthSummary = () => !healthData.checks.length ? 'No checks yet'
+  : !healthData.open ? 'Everything is working'
+  : healthData.open === 1 ? 'One thing needs a look' : healthData.open + ' things need a look';
+
+// The line under System health in More says how things stand, as the dot in AI
+// Desk's menu used to. If it can't be read the plain description stays.
+async function sayHealthOnMore() {
+  const sub = main.querySelector('[data-go="system"] .o-stone__sub');
+  if (!sub) return;
+  if (healthData) sub.textContent = healthSummary();
+  if (healthData && Date.now() - healthAt < 5 * 60000) return;
+  try { await loadHealth(false); sub.textContent = healthSummary(); } catch (_) {}
+}
+
+function healthWhen(iso) {
+  return iso ? new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'never';
+}
+const healthDotHtml = s => `<span class="o-dot${HEALTH_STATUS[s].dot ? ' o-dot--' + HEALTH_STATUS[s].dot : ''}" aria-hidden="true"></span>`;
+const healthKind = c => HEALTH_STATUS[c.status] ? c.status : 'unknown';
+
+function healthProblemHtml(c) {
+  // A problem's detail is plain words, then the technical part (forDesk in health.ts).
+  const [words, tech] = String(c.detail || '').split(' Technical detail, for Claude: ');
+  return `<li class="sys-problem">${healthDotHtml(c.status)}<div class="sys-problem__main">
+      <h2 class="sys-problem__title">${escapeHtml(c.name)}</h2>
+      <p class="sys-problem__words">${escapeHtml(words)}</p>
+      <span class="o-meta">${HEALTH_STATUS[c.status].label} since ${healthWhen(c.status_since)}</span>
+      ${tech ? `<details><summary>Technical detail, for Claude</summary><p class="sys-problem__words">${escapeHtml(tech)}</p></details>` : ''}
+    </div></li>`;
+}
+
+function healthCheckHtml(c) {
+  const k = healthKind(c);
+  const task = String(c.check_id).startsWith('task:');
+  const facts = [
+    ['Status', `${HEALTH_STATUS[k].label} since ${healthWhen(c.status_since)}`],
+    ['Last worked', healthWhen(c.last_ok_at)],
+    ['Checked', healthWhen(c.checked_at) + (c.half === 'mac' ? ' (on the Mac)' : ' (in the cloud)')],
+  ];
+  if (task) facts.push(['Needs the Mac?', c.needs_mac === null ? 'No: it could run in the cloud.' : 'Yes: ' + c.needs_mac]);
+  return `<li><details class="sys-check"><summary>${healthDotHtml(k)}<span class="sys-check__main">${escapeHtml(c.name)}<span class="o-meta">${escapeHtml(c.app)}</span></span></summary>
+      <div class="sys-check__body"><p>${escapeHtml(c.detail)}</p><dl class="sys-facts">${facts.map(([t, d]) => `<dt>${t}</dt><dd>${escapeHtml(d)}</dd>`).join('')}</dl></div></details></li>`;
+}
+
+function healthBodyHtml() {
+  const h = healthData;
+  const byName = (a, b) => a.app.localeCompare(b.app) || a.name.localeCompare(b.name);
+  const of = (...ks) => h.checks.filter(c => ks.includes(healthKind(c))).sort(byName);
+  const problems = [...of('fail'), ...of('warn')];
+  const group = (title, list) => list.length ? `<details class="sys-group"><summary>${title} <span class="o-num">${list.length}</span></summary><ul class="sys-list">${list.map(healthCheckHtml).join('')}</ul></details>` : '';
+  const security = h.security ? `<li class="sys-problem">${healthDotHtml('warn')}<div class="sys-problem__main">
+      <h2 class="sys-problem__title">${h.security === 1 ? 'A security item needs a look' : h.security + ' security items need a look'}</h2>
+      <p class="sys-problem__words">The details aren’t shown here. Tell Claude: “show me the open security items and explain them simply”.</p></div></li>` : '';
+  return `${h.open ? `<ul class="sys-list">${problems.map(healthProblemHtml).join('')}${security}</ul>` : ''}
+    ${group('Waiting for the Mac', of('waiting'))}
+    ${group('Not checked', of('unknown'))}
+    ${group('Working', of('ok', 'late'))}
+    ${group('Paused', of('paused'))}
+    <details class="sys-group"><summary>How this works</summary>
+      <p class="section-lead">This covers the Mac’s scheduled tasks, the server’s jobs and functions, the websites and GitHub. The cloud half checks every hour. The Mac half reports on Mondays when the Claude app is open, so a Mac problem you’ve fixed can stay here until the next Monday. New problems also come to you on Telegram.</p>
+      <div class="sys-key">${['fail', 'warn', 'waiting', 'late', 'ok', 'paused'].map(k => `${healthDotHtml(k)}<span><b>${HEALTH_STATUS[k].label}.</b> ${HEALTH_STATUS[k].means}</span>`).join('')}</div>
+    </details>`;
+}
+
+function showSystemScreen() {
+  if (!confirmLeavingEdit()) return;
+  selectedIndex = null;
+  editingId = null;
+  closeReference();
+  recordScreen('system');
+  main.innerHTML = `
+    <div class="more-screen section-screen sys-screen" data-section="system">
+      <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+      <div class="meet-head">
+        <h1 class="more-title"><em>System health</em></h1>
+        <button type="button" class="o-btn sys-run"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i> <span>Check now</span></button>
+      </div>
+      <p class="sys-status" role="status"></p>
+      <div class="sys-body"></div>
+    </div>`;
+  const screen = main.querySelector('.sys-screen');
+  const status = screen.querySelector('.sys-status'), run = screen.querySelector('.sys-run');
+  const draw = () => {
+    status.innerHTML = `<b>${healthSummary()}</b>Cloud checked ${healthWhen(healthData.cloud && healthData.cloud.ran_at)}. Mac reported ${healthWhen(healthData.mac && healthData.mac.ran_at)}.`;
+    screen.querySelector('.sys-body').innerHTML = healthBodyHtml();
+  };
+  const load = async (runFirst) => {
+    run.disabled = true;
+    run.lastElementChild.textContent = runFirst ? 'Checking…' : 'Check now';
+    try { await loadHealth(runFirst); draw(); }
+    catch (err) {
+      // An older answer may still be below, so say the news is not new.
+      status.innerHTML = `<b>Couldn’t check</b>${escapeHtml(err.message.replace(/^./, c => c.toUpperCase()))}.${healthData ? ' Below is what it said ' + healthWhen(healthAt) + '.' : ' Press Check now to try again.'}`;
+    }
+    run.disabled = false;
+    run.lastElementChild.textContent = 'Check now';
+  };
+  if (healthData) draw(); else status.textContent = 'Reading the health check…';
+  run.addEventListener('click', () => load(true));
+  wireMoreButtons();
+  load(false);
+  main.scrollTop = 0;
+  app.classList.add('detail-open');
+  syncNav('more');
+}
+
+// The Telegram messages link here (#health), also when the app is already open.
+function openSystemLink() {
+  if (location.hash !== '#health' || !mcpAccessKey) return false;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  showSystemScreen();
+  return true;
+}
+window.addEventListener('hashchange', openSystemLink);
 
 // One of the other apps, inside this one (9 Dec 2026). Each keeps its own
 // design and its own key on this device: they share thewishingstream.com, so
@@ -14395,6 +14588,7 @@ function wireMoreButtons() {
     if (id === 'more') { showMoreScreen(); return; }
     if (id === 'settings') { showSettingsScreen(); return; }
     if (id === 'books') { showBooksScreen(); return; }
+    if (id === 'system') { showSystemScreen(); return; }
     if (id === 'modeTasks') { openAllTasks(); return; }
     if (/^mode/.test(id)) {
       // Journal or Lists: the drawer shows it; on a computer the More screen clears.
