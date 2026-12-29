@@ -9,6 +9,13 @@
      usage-dashboard function, behind the archive key kept in this browser.
      This page is served publicly, so nothing private may be written into it.
      Look: design/usage/DESIGN.md. Tests: node tests/usage_page_test.js -->
+<script>
+/* Follow the colours chosen in Sea Glass (same site, same storage), before first paint. */
+(function () {
+  var t = null; try { t = localStorage.getItem('ob-theme'); } catch (e) {}
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
 <style>
 /* usage-design:start v1.0 */

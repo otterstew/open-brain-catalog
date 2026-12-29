@@ -14318,6 +14318,9 @@ const MORE_ITEMS = [
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
   // 24 Dec 2026: System health, moved here from AI Desk.
   ['system', 'ph-pulse', 'System health', 'Whether everything that runs by itself is working'],
+  // 29 Dec 2026: the usage dashboard, its own page on this site, opened inside
+  // this one as the apps are. It reads the key this device already keeps.
+  ['usage', 'ph-gauge', 'Usage dashboard', 'Where the tokens go: by 5 hours, day and week', './usage.html'],
 ];
 // Each app keeps its own key on each device; these links carry none.
 const MORE_APPS = [
@@ -14349,7 +14352,7 @@ function moreStonesHtml(items) {
 
 function moreItemsShown(list) {
   return list.filter(([id]) => {
-    if (id === 'plan' || id === 'books' || id === 'system' || SECTION_SCREENS[id]) return true;
+    if (id === 'plan' || id === 'books' || id === 'system' || id === 'usage' || SECTION_SCREENS[id]) return true;
     if (id === 'speakNote') return !!micButtonHtml();
     if (id === 'recordNote') return CAN_RECORD;
     const el = document.getElementById(id);
@@ -14538,7 +14541,7 @@ window.addEventListener('hashchange', openSystemLink);
 // design and its own key on this device: they share thewishingstream.com, so
 // the browser gives the framed page the same storage it has in its own tab.
 function showAppScreen(key) {
-  const a = MORE_APPS.find(x => x[0] === key);
+  const a = [...MORE_ITEMS, ...MORE_APPS].find(x => x[0] === key);
   if (!a || !a[4]) { showMoreScreen(); return; }
   if (!confirmLeavingEdit()) return;
   recordScreen('app-' + key);
@@ -17992,7 +17995,7 @@ document.querySelectorAll('#notesRow [data-notes-mic]').forEach(b => {
 });
 
 // Whatever replaces the More screen (a note, a list) takes "More" off.
-new MutationObserver(() => { if (navOverride && !main.querySelector('.more-screen, .inbox-screen, .today-screen, .plan-screen')) syncNav(); })
+new MutationObserver(() => { if (navOverride && !main.querySelector('.more-screen, .app-screen, .inbox-screen, .today-screen, .plan-screen')) syncNav(); })
   .observe(main, { childList: true });
 // The bar's height, so the page above it ends where the bar begins.
 (() => {
