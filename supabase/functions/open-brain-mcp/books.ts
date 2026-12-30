@@ -513,3 +513,35 @@ export function hitMatches(hit: SearchHit | null, seenTitle: string): boolean {
   if (!a.size || !b.size) return normTitle(hit.title) === normTitle(seenTitle);
   return [...b].some((w) => a.has(w));
 }
+
+// ---------- Reading days: the streak and the log (30 Dec 2026) ----------
+// The same rules as Health's habits, so there is one set to know: weeks start
+// on Monday; the first missed day in a week is a free pass, which neither adds
+// to the run nor ends it; a second miss in that week starts the count again.
+// Today counts once he says he read, and is never a miss before it is over.
+// Counting starts on the first day logged as read.
+export type ReadingDay = { day: string; read: boolean; title: string | null; wanted_id: string | null };
+export type ReadingRun = { today: string; streak: number; best: number; passes: string[]; days: ReadingDay[] };
+
+const nextDay = (iso: string): string => {
+  const d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+export function readingRun(rows: ReadingDay[], today: string): ReadingRun {
+  const days = [...rows].filter((r) => r.day <= today).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+  const read = new Set(days.filter((d) => d.read).map((d) => d.day));
+  const passes: string[] = [];
+  let run = 0, best = 0, misses = 0;
+  const first = days.find((d) => d.read)?.day;
+  for (let d = first; d && d <= today; d = nextDay(d)) {
+    if (new Date(d + "T12:00:00Z").getUTCDay() === 1) misses = 0;
+    if (read.has(d)) { run++; if (run > best) best = run; continue; }
+    if (d === today) break;
+    misses++;
+    if (misses > 1) run = 0;
+    else if (run > 0) passes.push(d);
+  }
+  return { today, streak: run, best, passes, days };
+}

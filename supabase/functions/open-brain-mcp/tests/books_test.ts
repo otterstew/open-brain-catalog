@@ -1,7 +1,7 @@
 // Tests for books read: facts from a note, matching a spoken title, the year view.
 //   deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
-import { hitFromGoogle, hitFromOpenLibrary, hitMatches, parseSeenBook, addRead, checkRead, ordinal, readingNow, readsOf, readWords, sortReads, withReads, appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
+import { type ReadingDay, readingRun, hitFromGoogle, hitFromOpenLibrary, hitMatches, parseSeenBook, addRead, checkRead, ordinal, readingNow, readsOf, readWords, sortReads, withReads, appendNotes, bookFrom, checkWanted, RECENT_SECTION, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, fromGoogleBooks, fromOpenLibrary, isbn13, withCover, booksAsText, booksByYear, bookTopics, checkDay, checkRating, findBook, firstLineFacts, newBookContent, normTitle } from "../books.ts";
 
 let pass = 0, fail = 0;
 function eq(label: string, got: unknown, want: unknown) {
@@ -149,6 +149,23 @@ eq("match: shared word", hitMatches({ title: "Piranesi", author: null, year: nul
 eq("match: subtitle ignored", hitMatches({ title: "Being You: A New Science of Consciousness", author: null, year: null, isbn: null, source: "x" }, "Being You"), true);
 eq("match: unrelated", hitMatches({ title: "Cooking for One", author: null, year: null, isbn: null, source: "x" }, "The Light Eaters"), false);
 eq("match: none", hitMatches(null, "Dune"), false);
+
+
+// Reading days: weeks from Monday, first miss free, second starts again.
+const R = (...days: string[]): ReadingDay[] => days.map((day) => ({ day, read: true, title: null, wanted_id: null }));
+const run = (rows: ReadingDay[], today: string) => { const r = readingRun(rows, today); return [r.streak, r.best, r.passes]; };
+// 4 Jan 2027 is a Monday.
+eq("no days", run([], "2027-01-06"), [0, 0, []]);
+eq("three in a row", run(R("2027-01-04", "2027-01-05", "2027-01-06"), "2027-01-06"), [3, 3, []]);
+eq("today not answered is no miss", run(R("2027-01-04", "2027-01-05"), "2027-01-06"), [2, 2, []]);
+eq("first miss is free, and adds nothing", run(R("2027-01-04", "2027-01-06"), "2027-01-06"), [2, 2, ["2027-01-05"]]);
+eq("second miss in the week starts again", run(R("2027-01-04", "2027-01-07"), "2027-01-07"), [1, 1, ["2027-01-05"]]);
+eq("a new week has its own pass", run(R("2027-01-04", "2027-01-05", "2027-01-06", "2027-01-08", "2027-01-09", "2027-01-10", "2027-01-12"), "2027-01-12"), [7, 7, ["2027-01-07", "2027-01-11"]]);
+eq("best is kept after a break", run(R("2027-01-04", "2027-01-05", "2027-01-06", "2027-01-10"), "2027-01-10"), [1, 3, ["2027-01-07"]]);
+eq("a day marked not read is a miss", run([...R("2027-01-04", "2027-01-06"), { day: "2027-01-05", read: false, title: null, wanted_id: null }], "2027-01-06"), [2, 2, ["2027-01-05"]]);
+eq("today marked not read is still not over", run([...R("2027-01-04"), { day: "2027-01-05", read: false, title: null, wanted_id: null }], "2027-01-05"), [1, 1, []]);
+eq("days to come are ignored", run(R("2027-01-04", "2027-01-09"), "2027-01-05"), [1, 1, []]);
+eq("nothing counts before the first day read", run([{ day: "2027-01-04", read: false, title: null, wanted_id: null }, ...R("2027-01-06")], "2027-01-06"), [1, 1, []]);
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) Deno.exit(1);

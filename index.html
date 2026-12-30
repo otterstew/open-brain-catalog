@@ -4061,6 +4061,417 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     .card-row-type::before { display: none; }
     .card-row-meta > span:not(:last-child)::after { content: "·"; margin-left: 6px; color: var(--ink-3); }
   }
+
+/* FAMILY LOOK START */
+/* ── The family look (30 Dec 2026, Night tide v2.0) ──
+   Shared with Health, Money, Trips and Wishing Stream: one softly tinted panel
+   per subject, 28px corners, no lines or shadows. It covers the calendar,
+   meetings, Books, More, Settings, System health and Statistics. Notes, Today,
+   Lists and the rest keep the look above: the tokens are set on .fam only. */
+.fam, .main:has(.fam) {
+  --ground: light-dark(#f0f3f3,#0f171b); --side: light-dark(#dfe7e7,#0a1114); --paper: light-dark(#ffffff,#1a282e);
+  --stone: light-dark(#e3eaea,#26373e); --stone-2: light-dark(#d3dcdd,#2f4149); --edge: light-dark(#728189,#7f9399);
+  --ink: light-dark(#13202a,#e2ebeb); --ink-2: light-dark(#46545c,#a9b8ba); --ink-3: light-dark(#55636b,#9cacaf); --on-ink: light-dark(#f0f3f3,#0f171b);
+  --teal: light-dark(#0e6b6a,#4fc1b8); --accent: var(--teal); --accent-deep: var(--teal); --accent-mark: var(--teal); --on-accent: light-dark(#ffffff,#0a1114);
+  --accent-tint: light-dark(#d6e7e6,#21403f);
+  --blue: light-dark(#2563d9,#6ea0ff); --violet: light-dark(#6a3fd0,#a98bff); --sand: light-dark(#c99a1e,#d9b04a); --orange: light-dark(#b34d08,#ff9d4d);
+  --gold: light-dark(#7d5c00,#d9b04a); --gold-tint: light-dark(#f6ecd2,#3a321f);
+  --ok: light-dark(#146c3d,#4fcf86); --warn: light-dark(#8a4b00,#f0b35c); --fail: light-dark(#b3261e,#f2897f);
+  --ok-text: var(--ok); --warn-text: var(--warn); --fail-text: var(--fail);
+  --ok-tint: light-dark(#dcefe4,#1a382a); --warn-tint: light-dark(#f7ead4,#3a2f1a); --fail-tint: light-dark(#fbe3e1,#3d2322);
+  --track: light-dark(rgb(19 32 42 / .11),rgb(226 235 235 / .14));
+  --r-ctl: 14px; --r-btn: 18px; --r-panel: 28px;
+}
+.main:has(.fam) { background: var(--ground); }
+.fam { font-family: var(--sans); color: var(--ink); line-height: 1.4; }
+.fam h1, .fam h2, .fam h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.015em; }
+.fam .more-title { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.fam .more-title em { font-style: normal; font-weight: inherit; color: inherit; }
+.fam .o-meta, .fam .o-num, .fam .o-dateline { font-family: var(--sans); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.fam .o-meta, .fam .o-dateline { font-size: 14px; color: var(--ink-2); }
+.fam .section-lead { font-size: 14px; line-height: 1.5; margin: 6px 0 20px; }
+
+/* The panel, and its light wash. A wash names a subject; it never means good or bad. */
+.fam-p { --wash: var(--teal); --wash-n: light-dark(0%,0%); background: color-mix(in oklab, var(--wash) var(--mix, 0%), var(--paper)); border-radius: var(--r-panel); padding: 18px 20px; margin: 0 0 12px; min-width: 0; }
+.fam [data-wash="teal"] { --wash: var(--teal); --mix: 16%; }
+.fam [data-wash="blue"] { --wash: var(--blue); --mix: 11%; }
+.fam [data-wash="violet"] { --wash: var(--violet); --mix: 11%; }
+.fam [data-wash="sand"] { --wash: var(--sand); --mix: 15%; }
+.fam-p__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.fam-p__head h2, .fam h2.fam-h { font-size: 19px; line-height: 1.25; margin: 0; }
+.fam-p__head > span, .fam-p__head > .o-meta { font-size: 14px; color: var(--ink-2); font-weight: 400; }
+
+/* One choice from a few */
+.fam-seg { display: flex; gap: 2px; background: var(--track); border-radius: var(--r-btn); padding: 4px; }
+.fam-seg > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 500 15px/1.2 var(--sans); cursor: pointer; white-space: nowrap; }
+.fam-seg > button:is([aria-pressed="true"],[aria-selected="true"]) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.fam-seg--soft > button:is([aria-pressed="true"],[aria-selected="true"]) { background: var(--paper); color: var(--ink); }
+.fam-seg > button .o-num { font-size: 13px; font-weight: 400; color: inherit; }
+
+/* Buttons and fields inside these screens */
+.fam .o-btn { border-radius: var(--r-ctl); font-family: var(--sans); min-height: 44px; }
+.fam .o-btn:not(.o-btn--quiet):not(.o-btn--primary) { background: var(--stone); border-color: transparent; color: var(--ink); }
+.fam .fam-p .o-btn:not(.o-btn--quiet):not(.o-btn--primary) { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.fam .o-btn--primary, .fam .compose-save { background: var(--accent); border-color: transparent; color: var(--on-accent); border-radius: var(--r-ctl); }
+.fam .compose-save, .fam .confirm-cancel { min-height: 44px; border-radius: var(--r-ctl); font-family: var(--sans); }
+.fam .big-add { background: var(--accent); color: var(--on-accent); border-radius: var(--r-btn); font-weight: 600; font-size: 16px; min-height: 48px; padding: 0 20px; }
+.fam .big-add:hover { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+.fam :is(.o-field,.note-make-field) { background: var(--ground); border: 1px solid transparent; box-shadow: none; border-radius: var(--r-ctl); padding: 11px 14px; font-size: 16px; color: var(--ink); }
+.fam :is(input[type=date],input[type=time],input[type=number]) { background: var(--ground); border: 1px solid transparent; border-radius: 12px; min-height: 44px; padding: 5px 10px; font: 16px/1.2 var(--sans); color: var(--ink); }
+.fam .note-make-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+.fam :is(button,a,input,textarea,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fam .own-back, .fam .meet-back { color: var(--accent); margin: 0 0 4px -10px; font-weight: 500; }
+
+/* Rows: an icon in its own soft square, a name, a line about it */
+.fam-rows { list-style: none; margin: 0; padding: 0; }
+.fam-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink); font: 16px/1.3 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.fam-row > span:not(.fam-ic) { flex: 1; min-width: 0; }
+.fam-row small { display: block; font-size: 14px; color: var(--ink-2); margin-top: 1px; }
+.fam-row > i.ph { font-size: 18px; color: var(--ink-3); flex: none; }
+.fam-ic { --c: var(--teal); flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: var(--c); background: color-mix(in oklab, var(--c) 15%, transparent); }
+.fam-ic i { font-size: 22px; }
+@media (hover: hover) { .fam-row:hover b, .fam-row:hover .fam-row__t { color: var(--accent); } }
+
+/* ── Calendar: a colour tile for each event. The colour says which calendar. ── */
+.fam [data-cal] { --c: var(--teal); }
+.fam [data-cal="work"] { --c: var(--blue); }
+.fam [data-cal="bill"] { --c: var(--orange); }
+.fam .cal-tabs.o-tabs { display: flex; gap: 2px; max-width: 420px; background: var(--track); border-radius: var(--r-btn); padding: 4px; margin: 0 0 20px; }
+.fam .cal-tabs .o-tab { flex: 1; flex-direction: row; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 14px; font: 500 15px/1.2 var(--sans); color: var(--ink); }
+.fam .cal-tabs .o-tab i, .fam .cal-tabs .o-tab[data-cal-tab] i { font-size: 20px; color: inherit; }
+.fam .cal-tabs .o-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.fam.cal-screen { max-width: 1240px; }
+.fam .cal-head { gap: 12px 20px; }
+.fam .cal-tools { gap: 6px; }
+.fam .cal-tools .fam-seg { min-width: 176px; }
+.fam .cal-tools .o-btn { min-width: 44px; justify-content: center; }
+.fam .cal-add-btn { margin-left: 6px; }
+.fam .cal-range { margin: 4px 0 16px; }
+.fam .cal-range:empty { margin-bottom: 12px; }
+.fam .cal-add, .fam .meet-newform { background: var(--paper); border-radius: var(--r-panel); padding: 18px 20px; margin-bottom: 12px; }
+.fam .cal-ev, .fam .cal-ev.is-allday, .fam .cal-ev.is-allday.is-bill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; padding: 11px 14px; border-radius: 16px; background: color-mix(in oklab, var(--c) 20%, var(--paper)); color: var(--ink); font-size: 16px; line-height: 1.3; }
+.fam .cal-ev__title { flex: 1; min-width: 0; font-weight: 600; }
+.fam .cal-ev__time { font-size: 14px; color: var(--ink); }
+.fam .cal-ev__where, .fam .cal-ev.is-bill[data-bill-state] .cal-ev__where { font-size: 14px; color: var(--ink-2); }
+.fam .cal-ev.is-bill[data-bill-state="overdue"] .cal-ev__where { color: var(--ink); font-weight: 600; }
+.fam .cal-ev[data-meet-ev]:hover { box-shadow: none; background: color-mix(in oklab, var(--c) 28%, var(--paper)); }
+.fam .cal-evs { gap: 6px; }
+.fam .cal-empty { font-size: 14px; color: var(--ink-2); padding: 2px 4px; }
+.fam .cal-day__name, .fam .cal-month__dow span { font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.fam .cal-day__num { font-variant-numeric: tabular-nums; font-weight: 700; }
+.fam .cal-day.is-today .cal-day__num { background: none; color: inherit; padding: 0; }
+.fam .cal-day__rel { margin-left: auto; font-size: 14px; color: var(--ink-2); }
+.cal-strip, .cal-earlier { display: none; }
+.fam .cal-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 16px 4px 0; font-size: 14px; color: var(--ink-2); }
+.fam .cal-key span { display: inline-flex; align-items: center; gap: 7px; }
+.fam .cal-key i, .fam .cal-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.fam .cal-key i { width: 14px; height: 10px; border-radius: 4px; }
+.fam .cal-dots { display: flex; justify-content: center; gap: 3px; height: 8px; }
+.fam .cal-dots i { width: 6px; height: 6px; }
+@media (min-width: 861px) {
+  .fam .cal-week { gap: 8px; }
+  .fam .cal-day { background: var(--paper); border-radius: 22px; padding: 14px 10px 10px; min-height: 300px; }
+  .fam .cal-day.is-today { background: color-mix(in oklab, var(--teal) 18%, var(--paper)); }
+  .fam .cal-day.is-past { opacity: 1; }
+  .fam .cal-day.is-past .cal-day__num { color: var(--ink-2); }
+  .fam .cal-day__head { display: grid; grid-template-columns: 1fr auto; padding: 0 4px 12px; gap: 0; }
+  .fam .cal-day__name { grid-column: 1; }
+  .fam .cal-day__rel { grid-column: 2; }
+  .fam .cal-day__rel:not(.is-today) { display: none; }
+  .fam .cal-day__num { grid-column: 1; font-size: 25px; line-height: 1.15; }
+  .fam .cal-ev, .fam .cal-ev.is-allday, .fam .cal-ev.is-allday.is-bill { background: color-mix(in oklab, var(--c) 28%, var(--paper)); padding: 9px 10px; border-radius: 13px; font-size: 15px; }
+  .fam .cal-ev__title { flex: 1 0 100%; }
+}
+@media (max-width: 860px) {
+  .fam .cal-week { display: flex; flex-direction: column; gap: 14px; }
+  .fam .cal-day { display: block; scroll-margin-top: 12px; }
+  .fam .cal-day, .fam .cal-day.is-today { background: none; }
+  .fam .cal-day.is-past { opacity: 1; }
+  .fam .cal-day__head { flex-direction: row; gap: 5px; align-items: baseline; padding: 0 4px 7px; min-height: 36px; }
+  .fam .cal-day__name, .fam .cal-day__num { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .fam .cal-week.is-now .cal-day.is-past { order: 3; }
+  .fam .cal-week.is-now .cal-earlier { display: block; order: 2; margin: 14px 4px 0; font-size: 19px; }
+  .fam .cal-strip { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); margin: 0 0 18px; }
+  .cal-strip button { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; padding: 4px 0; border-radius: 14px; font: 14px/1.2 var(--sans); color: var(--ink-2); cursor: pointer; }
+  .cal-strip b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; font-size: 17px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cal-strip .is-today b { background: var(--accent); color: var(--on-accent); }
+}
+/* The month */
+.fam .cal-month__dow, .fam .cal-month__grid { gap: 5px; }
+.fam .cal-month__dow span { padding: 0 8px 4px; }
+.fam .cal-cell { border-radius: 14px; padding: 8px; min-height: 104px; gap: 4px; background: var(--paper); }
+.fam .cal-cell.is-today { background: color-mix(in oklab, var(--teal) 18%, var(--paper)); }
+.fam .cal-cell.is-out { background: transparent; }
+.fam .cal-cell:hover { box-shadow: inset 0 0 0 1.5px var(--stone-2); }
+.fam .cal-cell.is-picked { box-shadow: inset 0 0 0 2px var(--accent); }
+.fam .cal-cell__num { font-size: 15px; font-weight: 600; }
+.fam .cal-cell.is-out .cal-cell__num { font-weight: 400; }
+.fam .cal-cell.is-today .cal-cell__num { background: none; color: inherit; padding: 0; }
+.fam .cal-cell__ev, .fam .cal-cell__ev.is-bill { font-size: 13px; padding: 3px 7px; border-radius: 7px; background: color-mix(in oklab, var(--c) 28%, var(--paper)); color: var(--ink); }
+.fam .cal-cell__more { font-size: 13px; color: var(--ink-2); }
+.fam .cal-picked { max-width: 640px; margin-top: 22px; scroll-margin: 12px; }
+.fam .cal-picked__head { margin: 0 4px 8px; gap: 12px; }
+.fam .cal-picked__head h2 { font-size: 19px; margin: 0; }
+.fam .cal-picked__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fam .cal-picked .cal-ev__title { flex: 1; }
+@media (max-width: 700px) {
+  .fam .cal-month__dow span { padding: 0; text-align: center; }
+  .fam .cal-month__grid { gap: 2px 0; }
+  .fam .cal-cell, .fam .cal-cell.is-today, .fam .cal-cell.is-out { background: none; box-shadow: none; min-height: 58px; padding: 2px 0; align-items: center; gap: 2px; }
+  .fam .cal-cell__num, .fam .cal-cell.is-today .cal-cell__num { display: grid; place-items: center; align-self: center; width: 42px; height: 42px; border-radius: 14px; font-size: 17px; }
+  .fam .cal-cell.is-today .cal-cell__num { background: var(--accent); color: var(--on-accent); }
+  .fam .cal-cell.is-picked .cal-cell__num { box-shadow: inset 0 0 0 2px var(--accent); }
+  .fam .cal-cell.is-today.is-picked .cal-cell__num { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--accent); }
+  .fam .cal-cell__evs { display: none; }
+  .fam .cal-tools { width: 100%; }
+  .fam .cal-tools .fam-seg { flex: 1; min-width: 150px; }
+  .fam .cal-head { position: relative; }
+  .fam .cal-add-btn { position: absolute; right: 0; top: -6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-ctl); font-size: 15px; }
+  .fam .cal-tools [data-cal-step="0"] { padding: 0 10px; }
+}
+
+/* ── Meetings ── */
+.fam .meet-screen { max-width: 760px; }
+.fam .meet-head { margin: 0; }
+.fam .meet-day { margin-bottom: 18px; }
+.fam .meet-day__name { font-size: 17px; margin: 0 4px 7px; }
+.fam .meet-list { gap: 6px; }
+.fam .meet-row, .fam .meet-row.is-work { background: color-mix(in oklab, var(--c) 20%, var(--paper)); border-radius: 16px; min-height: 50px; padding: 11px 14px; gap: 12px; font-size: 16px; }
+.fam .meet-row:hover { background: color-mix(in oklab, var(--c) 28%, var(--paper)); }
+.fam .meet-row:hover .meet-row__title { color: inherit; }
+.fam .meet-row__main { flex: 1; }
+.fam .meet-row__title { font-weight: 600; }
+.fam .meet-row__time { order: 2; width: auto; font-size: 14px; color: var(--ink); }
+.fam .meet-row__marks .o-chip { font: 500 13px/1.3 var(--sans); padding: 2px 9px; border-radius: 9px; }
+.fam .meet-past > .more { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 4px 4px; font: 600 16px/1.3 var(--sans); color: var(--accent); }
+.fam .meet-hero { background: color-mix(in oklab, var(--c) 20%, var(--paper)); border-radius: var(--r-panel); padding: 22px 20px 20px; margin: 0 0 12px; }
+.fam .meet-hero .meet-title { margin: 0 0 6px; }
+.fam .meet-hero .o-dateline { margin: 0; font-size: 16px; color: var(--ink); line-height: 1.4; }
+.fam .meet-sec { margin: 0 0 12px; background: var(--paper); border-radius: var(--r-panel); padding: 18px 20px; }
+.fam .meet-h { font-size: 19px; line-height: 1.25; margin: 0 0 10px; }
+.fam .meet-sec :is(.o-field,.meet-transcript,.meet-prepedit) { background: var(--ground); }
+.fam .meet-keep { background: var(--gold-tint); border-radius: 18px; padding: 12px 16px; }
+.fam .meet-keep__label, .fam .meet-prepedit__label { font: 600 14px/1.3 var(--sans); }
+.fam .meet-card { background: var(--ground); border-radius: 18px; padding: 12px 16px; }
+.fam .meet-card__head { font-size: 16px; }
+.fam .meet-notes, .fam .meet-transcript p, .fam .meet-transcript__edit { font-family: var(--read); font-size: 17px; line-height: 1.55; }
+.fam .meet-transcript { border-radius: 18px; }
+.fam .meet-prepedit { border-radius: 18px; }
+.fam .meet-prepedit__card { background: var(--paper); border-radius: 14px; padding: 10px; }
+.fam .meet-rec__warn { background: var(--warn-tint); border-radius: 18px; }
+.fam .meet-rec__go.is-listening { background: var(--fail-tint) !important; color: var(--fail); }
+.fam .meet-actions .o-task { background: none; border: 0; padding-inline: 0; }
+.fam .meet-actions .o-task__title { font-size: 16px; }
+.fam .meet-file { margin: 0 0 12px; background: color-mix(in oklab, var(--teal) 16%, var(--paper)); border-radius: var(--r-panel); padding: 18px 20px; }
+.fam .meet-file__what { color: var(--ink); font-size: 15px; line-height: 1.45; }
+.fam .section-links { gap: 8px; margin-top: 16px; }
+
+/* ── Books ── */
+.fam [hidden] { display: none !important; }
+.fam .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.book-cover__t { display: none; }
+.fam .book-cover { border-radius: 8px; container-type: inline-size; }
+.fam .book-cover.is-empty { background: var(--bc, #35566b); align-items: flex-end; justify-content: flex-start; padding: 9%; color: #fff; }
+.fam .book-cover.is-empty i { display: none; }
+.fam .book-cover__t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font: 500 clamp(9px, 12cqi, 18px)/1.14 var(--read); overflow-wrap: anywhere; text-align: left; }
+.fam.books-screen { max-width: 760px; }
+.fam .meet-head { margin-bottom: 16px; }
+.fam .meet-head + .section-lead { margin-top: -8px; }
+.books-home button.fam-p { display: block; width: 100%; border: 0; font: 16px/1.4 var(--sans); color: var(--ink); text-align: left; cursor: pointer; }
+.books-home .fam-p__head b { font-size: 19px; }
+.books-home .fam-p__head > span { font-size: 14px; color: var(--ink-2); }
+.books-today__top { display: flex; align-items: center; gap: 18px; }
+.books-today__top .book-cover { width: 84px; height: 126px; border-radius: 10px; }
+.books-today__top h2 { font-size: 22px; line-height: 1.2; margin: 0; }
+.books-today__top p { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.books-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; max-width: 420px; margin: 18px 0; text-align: center; font-size: 13px; color: var(--ink-2); }
+.books-week > span > i { display: grid; place-items: center; aspect-ratio: 1; margin-top: 4px; border-radius: 13px; background: var(--track); font-style: normal; }
+.books-week > .is-read > i { background: var(--accent); color: var(--on-accent); font-size: 20px; }
+.books-week > .is-pass > i { background: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.books-week > .is-today:not(.is-read) > i { box-shadow: inset 0 0 0 2px var(--accent); }
+.books-week > .is-pass:not(.is-today) > i { box-shadow: none; border: 2px dashed var(--accent); }
+.fam .books-read, .fam .books-undo { width: 100%; max-width: 420px; justify-content: center; }
+.books-today__say:empty { display: none; }
+.fam .books-none { margin: 12px 0 0; }
+.books-link { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
+.books-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.books-pick button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--track); color: var(--ink); font: 500 15px/1.2 var(--sans); cursor: pointer; }
+.books-pick button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.books-shelf__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 460px; }
+.books-shelf__row .book-cover { width: 100%; height: auto; aspect-ratio: 2/3; }
+.books-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.books-duo--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.books-duo .fam-p > span { display: block; font-size: 14px; color: var(--ink-2); }
+.books-duo .fam-p > b { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.books-duo--three .fam-p { padding: 16px; }
+.fam .books-tolog { padding: 10px 20px; }
+/* The reading log */
+.books-log__nav { display: inline-flex; gap: 6px; }
+.fam .books-log__nav .o-btn { width: 44px; padding: 0; justify-content: center; }
+.fam .books-log__nav .o-btn:disabled { opacity: .35; }
+.books-log .fam-p__head { align-items: center; }
+.books-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 460px; text-align: center; font-size: 13px; color: var(--ink-2); }
+.books-month button, .books-month .is-ahead { display: grid; place-items: center; aspect-ratio: 5/7; min-height: 44px; width: 100%; padding: 0; border: 0; border-radius: 10px; background: var(--track); color: var(--ink); font: 500 15px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.books-month .is-ahead { background: none; color: var(--ink-3); }
+.books-month button { cursor: pointer; }
+.books-month .is-read { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.books-month .is-read.has-book { background: var(--bc); color: #fff; }
+.books-month .is-pass { background: none; border: 2px dashed var(--accent); }
+.books-month .is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.fam .books-month .is-picked { outline: 3px solid var(--accent); outline-offset: 2px; }
+.books-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 0; font-size: 14px; color: var(--ink-2); }
+.books-key span { display: inline-flex; align-items: center; gap: 7px; }
+.books-key i { flex: none; width: 14px; height: 14px; border-radius: 5px; }
+.books-key .is-plain { background: var(--accent); }
+.books-key .is-pass { border: 2px dashed var(--accent); }
+.books-dayedit__opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.fam .books-dayedit__opts .o-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.fam .books-dayedit p:empty { display: none; }
+@media (min-width: 900px) {
+  .fam.books-screen[data-tab="home"] { max-width: 960px; }
+  .books-home { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 12px; align-items: start; }
+  .books-today { grid-row: span 3; }
+}
+/* The library */
+.fam .book-tabs { margin: 0 0 16px; border: 0; }
+.fam .book-tab { border: 0; margin: 0; padding: 0 10px; min-height: 44px; color: var(--ink); }
+.fam .book-tab[aria-selected="true"] { color: var(--on-accent); }
+.fam .book-tab .o-num { color: inherit; font-size: 13px; }
+.fam .book-year { margin-bottom: 26px; }
+.fam .book-year__name { font-size: 19px; margin: 0 4px 10px; font-weight: 700; }
+.fam .book-year__sum { font-size: 14px; }
+.fam .book-tools { gap: 8px; margin-bottom: 20px; }
+.fam .book-tools__group { gap: 6px; }
+.fam .book-seg { background: var(--track) !important; }
+.fam .book-seg[aria-pressed="true"] { background: var(--ink) !important; color: var(--on-ink) !important; box-shadow: none; }
+.fam .book-year:not(.book-undated) .book-list:has([data-book]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
+.fam [data-book].book-row { --c: var(--sand); background: color-mix(in oklab, var(--c) 14%, var(--paper)); border-radius: 24px; padding: 14px; gap: 4px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; min-width: 0; }
+.fam [data-book].book-row:nth-child(4n+2) { --c: var(--teal); }
+.fam [data-book].book-row:nth-child(4n+3) { --c: var(--violet); }
+.fam [data-book].book-row:nth-child(4n) { --c: var(--blue); }
+.fam [data-book] .book-row__open { flex: 1 1 auto; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; }
+.fam [data-book] .book-cover { width: 100%; height: auto; aspect-ratio: 2/3; border-radius: 10px; }
+.fam .book-row__title { font: 600 15px/1.3 var(--sans); }
+.fam .book-row__by { font-size: 14px; }
+.fam .book-row__facts { gap: 2px 10px; padding-left: 0; }
+.fam .book-row__facts .book-stars { flex-basis: 100%; margin: 0 -8px; }
+.fam .book-row__date, .fam .book-row__links, .fam .book-row__again { font-size: 13px; color: var(--ink-2); }
+.fam .book-star { color: var(--ink-3); }
+.fam .book-star.is-on, .fam .book-star:hover { color: var(--gold); }
+.fam .book-undated .book-list, .fam .want-body .book-list { gap: 8px; }
+.fam .book-undated .book-row, .fam .want-row { background: var(--paper) !important; border-radius: 24px; padding: 14px; gap: 10px; }
+.fam .book-undated .book-row__open { flex-direction: row; align-items: center; }
+.fam .book-undated .book-cover, .fam .want-row .book-cover { width: 52px; height: 78px; flex: none; aspect-ratio: auto; border-radius: 8px; }
+.fam .book-undated .book-row__facts { gap: 8px 12px; }
+.fam .want-row__why { font-size: 14px; }
+.fam .want-row__acts { align-self: stretch; gap: 6px; }
+.fam .book-now { margin: 0 0 20px; }
+.fam .book-now__name { font-size: 19px; margin: 0 4px 10px; font-weight: 700; }
+.fam .book-now__one { background: color-mix(in oklab, var(--teal) 16%, var(--paper)); border-radius: var(--r-panel); padding: 18px 20px; gap: 18px; }
+.fam .book-now__one .book-row__title { font-size: 19px; }
+.fam .book-now__one .book-cover { width: 84px; height: 126px; border-radius: 10px; }
+.fam .book-coverall__one { background: var(--paper); border-radius: var(--r-panel); padding: 18px 20px; }
+.fam .book-coverall__name { font: 600 16px/1.3 var(--sans); }
+.fam .book-log__notes { font-family: var(--read); font-size: 17px; }
+@media (max-width: 600px) {
+  .fam .book-now__acts .o-btn { padding-inline: 12px; }
+}
+
+/* ── More and Settings ── */
+.fam.more-screen:not(.section-screen) .more-title { margin-bottom: 16px; }
+.fam .o-stones { display: block; background: none; padding: 0; margin: 0; }
+.fam .o-stone, .fam .o-stone:is(:first-child,:last-child,:only-child) { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 7px 0; margin: 0; border: 0; box-shadow: none; border-radius: 14px; background: none; color: var(--ink); text-align: left; }
+.fam .o-stone:hover { background: none; }
+.fam .o-stone:hover .o-stone__title { color: var(--accent); }
+.fam.more-screen .o-stone > i:first-child { --c: var(--teal); flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; font-size: 23px; color: var(--c); background: color-mix(in oklab, var(--c) 15%, transparent); }
+.fam.more-screen .o-stone[data-c="blue"] > i:first-child { --c: var(--blue); }
+.fam.more-screen .o-stone[data-c="violet"] > i:first-child { --c: var(--violet); }
+.fam.more-screen .o-stone[data-c="sand"] > i:first-child { --c: var(--gold); }
+.fam .o-stone__title { font: 500 16px/1.3 var(--sans); }
+.fam .o-stone__sub { font: 14px/1.35 var(--sans); color: var(--ink-2); }
+.fam.more-screen .more-out { font-size: 18px; color: var(--ink-3); }
+.fam .set-colours__what { margin: -6px 0 12px; }
+.fam .settings-version { margin: 16px 6px; }
+
+/* ── System health: the answer first ── */
+.fam .sys-status { background: color-mix(in oklab, var(--teal) 16%, var(--paper)); border-radius: var(--r-panel); padding: 20px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.fam .sys-status b { font-size: 19px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+.fam .sys-status b .sys-big { display: block; font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+.fam .sys-body > .sys-list { gap: 12px; margin-bottom: 12px; }
+.fam .sys-body > .sys-list > li, .fam .sys-body > .sys-list > li:is(:first-child,:last-child) { background: var(--paper); border-radius: var(--r-panel); padding: 18px 20px; }
+.fam .sys-problem__title { font-size: 17px; }
+.fam .sys-problem__words { font-size: 16px; }
+.fam .sys-groups { background: var(--paper); border-radius: var(--r-panel); padding: 8px 20px; }
+.fam .sys-group { margin: 0; }
+.fam .sys-group > summary { min-height: 52px; padding: 0; font-size: 16px; font-weight: 500; gap: 8px; }
+.fam .sys-group > summary .o-num { margin-left: auto; font-size: 16px; color: var(--ink-2); }
+.fam .sys-group > summary::after { margin: 0 4px 0 6px; }
+.fam .sys-group > summary:not(:has(.o-num))::after { margin-left: auto; }
+.fam .sys-group .sys-list { gap: 0; margin: 0 0 10px; }
+.fam .sys-group .sys-list > li, .fam .sys-group .sys-list > li:is(:first-child,:last-child) { background: none; border-radius: 0; }
+.fam .sys-check > summary { padding: 8px 0; font-size: 16px; }
+.fam .sys-check__body { padding: 0 0 14px 21px; }
+.fam .sys-group > .section-lead { margin-top: 0; }
+.fam .sys-key { padding-bottom: 14px; font-size: 14px; }
+.fam .sys-facts { font-size: 14px; }
+
+/* ── Statistics ── */
+.stats.fam { --tile-bg: var(--paper); }
+.fam .stats-board { background: none; }
+.fam .stats-inner, .fam .stats-inner:has(.stats-board) { max-width: 1180px; padding-top: 24px; }
+.fam .stats-head { align-items: center; margin-bottom: 16px; }
+.fam .stats-head h2 { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+.fam .stats-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.fam .stats-card, .fam .stats-board > .board-main { background: var(--paper); border: 0; border-radius: var(--r-panel); padding: 18px 20px; margin: 0; }
+.fam .stats-figs { background: color-mix(in oklab, var(--teal) 16%, var(--paper)); }
+.fam .stats-card h3, .fam .home-graph-head h3 { font-size: 19px; line-height: 1.25; margin: 0 0 12px; }
+.fam .stats-card .hint, .fam .home-graph-head .hint { font: 400 14px/1.4 var(--sans); color: var(--ink-2); letter-spacing: 0; text-transform: none; }
+.fam .home-graph-more { font: 500 15px/1.3 var(--sans); min-height: 44px; }
+.fam .stats-tiles { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 14px 12px; margin: 0; }
+.fam .stats-tiles div:nth-child(n) { background: none; padding: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.fam .stats-tiles .n { font: 700 26px/1.15 var(--sans); letter-spacing: -.02em; color: var(--ink); margin: 0; }
+.fam .stats-tiles .k { font: 14px/1.3 var(--sans); color: var(--ink-2); }
+.fam :is(.bars .track,.meter,.stack) { background: var(--track); border: 0; border-radius: 6px; }
+.fam .bars .fill, .fam .meter-fill { background: var(--accent); border-radius: 6px; }
+.fam .bars .track { height: 10px; }
+.fam .bars li { font-size: 15px; padding: 4px 0; }
+.fam :is(.bars .t,.hubs button) { color: var(--ink); font-size: 15px; }
+.fam :is(.bars .v,.hubs span,.axis-label,.legend,.note-line,.meter-label) { font-family: var(--sans); font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.fam .chart .bar { fill: var(--accent); }
+.fam .chart .axis { stroke: var(--stone-2); }
+.fam .stats-more { margin-top: 12px; }
+.fam .stats-more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px; border-radius: var(--r-btn); background: var(--paper); font-weight: 600; font-size: 16px; cursor: pointer; list-style: none; }
+.fam .stats-more > summary::-webkit-details-marker { display: none; }
+.fam .stats-more > summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fam .stats-more[open] > summary { margin-bottom: 12px; }
+.fam .stats-more[open] > summary::after { transform: rotate(225deg); }
+.fam .stats-board .board-tile { max-height: none; }
+.fam .stats-board .board-tile::after { display: none; }
+@media (min-width: 860px) {
+  .fam .stats-board { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .fam .stats-board > .board-main { grid-column: 1; grid-row: 1 / span 2; }
+  .fam .stats-board > .board-main ~ .stats-card { grid-column: 2; grid-row: auto; }
+  .fam .stats-more .stats-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fam .board-main .home-graph-canvas { height: 560px; }
+}
+
+/* Finishing touches */
+.fam .o-btn { text-decoration: none; font-size: 15px; }
+.fam .o-btn--sm { padding-inline: 14px; }
+.fam .cal-tools [data-cal-step] { background: var(--stone); color: var(--ink); padding-inline: 12px; }
+.fam .compose-save, .fam .confirm-cancel { font-size: 15px; font-weight: 600; }
+.fam .cal-day__num, .fam .cal-cell__num, .fam .cal-strip b { font-variant-numeric: normal; }
+@media (max-width: 700px) { .fam .cal-cell.is-picked, .fam .cal-cell.is-today.is-picked { box-shadow: none; } }
+/* The week and the month take the whole page on a computer; the notes list comes back with Notes. */
+@media (min-width: 761px) { .app:has(.cal-screen) > .drawer { display: none; } .app:has(.cal-screen) > .main { grid-column: 2 / -1; } }
+.fam .book-cover.is-empty { padding: 11px; }
+.fam .books-shelf__row .book-cover.is-empty, .fam .book-now__one .book-cover.is-empty, .books-today__top .book-cover.is-empty { padding: 7px; }
+.fam .book-undated .book-cover.is-empty, .fam .want-row .book-cover.is-empty, .fam .book-log__cover .book-cover.is-empty { padding: 5px; }
+.fam .o-btn, .fam .o-btn:hover { border-color: transparent; }
+.fam .o-stone__sub { white-space: normal; }
+.fam #statsClose { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-ctl); background: var(--stone); color: var(--ink); font: 600 15px/1 var(--sans); }
+.fam .book-undated .book-cover__t, .fam .want-row .book-cover__t { display: none; }
+/* FAMILY LOOK END */
 </style>
 </head>
 <body>
@@ -4154,10 +4565,10 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   </div>
 </div>
 
-<div class="stats" id="statsPanel" hidden>
+<div class="stats fam" id="statsPanel" hidden>
   <div class="stats-inner">
     <div class="stats-head">
-      <h2>The shape of the archive</h2>
+      <h2>Statistics</h2>
       <button class="import-btn ghost" id="statsClose" type="button">Close</button>
     </div>
     <div class="stats-body" id="statsBody"></div>
@@ -6445,7 +6856,9 @@ const SCREEN_SHOWS = {
   more: () => showMoreScreen(),
   settings: () => showSettingsScreen(),
   system: () => showSystemScreen(),
-  books: () => showBooksScreen(),
+  books: () => showBooksScreen('home'),
+  'books-library': () => showBooksScreen(booksTab === 'home' || booksTab === 'log' ? 'read' : booksTab),
+  'books-log': () => showBooksScreen('log'),
   // The Inbox and the Morning plan were taken out (16 Nov 2026); an old Back
   // entry for either opens Today instead.
   inbox: () => showTodayScreen(),
@@ -8933,12 +9346,15 @@ document.getElementById('lockBtn').addEventListener('click', lockArchive);
     btn.title = LABEL[mode] + ' (tap to change)';
     btn.setAttribute('aria-label', LABEL[mode]);
   }
-  btn.addEventListener('click', () => {
-    mode = NEXT[mode];
+  // Settings picks one directly (30 Dec 2026); the button still steps through.
+  btn.colours = () => mode;
+  btn.setColours = next => {
+    mode = LABEL[next] ? next : 'auto';
     try { mode === 'auto' ? localStorage.removeItem('ob-theme') : localStorage.setItem('ob-theme', mode); } catch (e) {}
     shareColours(mode);
     apply();
-  });
+  };
+  btn.addEventListener('click', () => btn.setColours(NEXT[mode]));
   apply();
 })();
 
@@ -12154,20 +12570,14 @@ function openStats() {
     + (statsShowHidden ? 'Counting everything, the ' + nHid + ' hidden ' + (nHid === 1 ? 'tag' : 'tags') + ' included'
                        : 'Leaving out ' + hiddenNotes + ' ' + (hiddenNotes === 1 ? 'note' : 'notes') + ' under your ' + nHid + ' hidden ' + (nHid === 1 ? 'tag' : 'tags'))
     + '</span><button type="button" class="o-chip" data-stats-hidden aria-pressed="' + statsShowHidden + '">' + (statsShowHidden ? 'Leave hidden out' : 'Show hidden') + '</button></div>' : '';
-  // Two stacks, one each side of the graph: a tile is as tall as what it
-  // shows, and the one below moves up to meet it (6 Nov 2026), rather than
-  // rows lined up across the page leaving empty space in the shorter tile.
-  // Each tile keeps its colour wherever it lands: sea, moss, ochre, teal, blossom, heather.
-  const TILE_TINTS = ['sea', 'moss', 'ochre', 'teal', 'blossom', 'heather'];
-  const boardTiles = [completeness(f), weeksChart(f), typeChart(f), topicsChart(f), hubsList(f), coverageCard(f)]
-    .filter(Boolean)
-    .map((html, i) => html.replace('<div class="stats-card"', '<div data-tint="' + TILE_TINTS[i % 6] + '" class="stats-card"'));
-  const stack = side => '<div class="board-stack board-stack--' + side + '">' +
-    boardTiles.filter((_, i) => i % 2 === (side === 'left' ? 0 : 1)).join('') + '</div>';
-  statsBody.innerHTML = hidBar + tileRow(f) + '<div class="stats-board">' + stack('left') +
-    homeGraphCard(f, 'stats-graph board-main', false) + stack('right') + '</div>';
+  // 30 Dec 2026: the map of notes first, then the figures, the weeks and the
+  // tags. The smaller charts are one tap further in, under More charts.
+  const fold = [completeness(f), typeChart(f), hubsList(f), coverageCard(f)].filter(Boolean).join('');
+  statsBody.innerHTML = hidBar + '<div class="stats-board">' + homeGraphCard(f, 'stats-graph board-main', false) +
+    '<div class="stats-card stats-figs">' + tileRow(f) + '</div>' + weeksChart(f) + topicsChart(f) + '</div>' +
+    '<details class="stats-more"><summary>More charts</summary><div class="stats-board">' + fold + '</div></details>';
   statsPanel.hidden = false;
-  statsBody.querySelectorAll('.board-stack > .stats-card').forEach(wireBoardTile);
+  statsBody.querySelectorAll('.stats-more .stats-card').forEach(wireBoardTile);
   // The fade at a tile's foot says "there's more": only where there is.
   const markClipped = () => statsBody.querySelectorAll('.board-tile:not(.is-full)').forEach(t =>
     t.classList.toggle('is-clipped', t.scrollHeight > t.clientHeight + 2));
@@ -14314,7 +14724,7 @@ const MORE_ITEMS = [
   // into its tabs and Calendar has its own place in the bar and rail, so
   // More keeps the apps, Statistics and Settings.
   // 11 Dec 2026: Books, every book read, year by year.
-  ['books', 'ph-books', 'Books', 'What you have read, year by year'],
+  ['books', 'ph-books', 'Books', 'Your library, streak and reading log'],
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
   // 24 Dec 2026: System health, moved here from AI Desk.
   ['system', 'ph-pulse', 'System health', 'Whether everything that runs by itself is working'],
@@ -14330,22 +14740,25 @@ const MORE_APPS = [
   ['health', 'ph-heartbeat', 'Health', 'Food, exercise and the sunrise swims', 'https://health.thewishingstream.com/'],
 ];
 const SETTINGS_ITEMS = [
-  ['themeBtn', 'ph-circle-half', 'Colours', 'Follow the device, or always light or dark, in every app'],
   ['refreshBtn', 'ph-arrows-clockwise', 'Refresh', 'Fetch the archive again'],
   ['lockBtn', 'ph-lock', 'Lock', 'Forget the access key on this device'],
 ];
 
+// The square behind each icon takes a colour from the family; it only helps the
+// eye find a row and means nothing else (30 Dec 2026).
+const MORE_COLOUR = { trips: 'blue', money: 'sand', health: 'violet', books: 'violet', statsBtn: 'blue', usage: 'sand' };
+
 function moreStonesHtml(items) {
   return `<div class="o-stones">${items.map(([id, icon, label, sub, url]) => {
     const inner = `<i class="ph ${icon}" aria-hidden="true"></i>
-          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : id === 'themeBtn' ? ((document.getElementById('themeBtn').title || '').replace(/^Colours:\s*/, '').replace(/^./, c => c.toUpperCase()) || sub) : sub)}</span></span>`;
+          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : sub)}</span></span>`;
     // Apps open inside this one, with Back to More (9 Dec 2026, Stewart).
     if (url) return `
-        <button type="button" class="o-stone" data-app="${escapeAttr(id)}">${inner}<i class="ph ph-caret-right more-out" aria-hidden="true"></i></button>`;
+        <button type="button" class="o-stone" data-c="${MORE_COLOUR[id] || 'teal'}" data-app="${escapeAttr(id)}">${inner}<i class="ph ph-caret-right more-out" aria-hidden="true"></i></button>`;
     if (url === '') return `
         <div class="o-stone is-soon" aria-disabled="true">${inner}</div>`;
     return `
-        <button type="button" class="o-stone" data-go="${id}">${inner}${id === 'settings' ? '<i class="ph ph-caret-right more-out" aria-hidden="true"></i>' : ''}</button>`;
+        <button type="button" class="o-stone" data-c="${MORE_COLOUR[id] || 'teal'}" data-go="${id}">${inner}${id === 'settings' ? '<i class="ph ph-caret-right more-out" aria-hidden="true"></i>' : ''}</button>`;
   }).join('')}
       </div>`;
 }
@@ -14367,13 +14780,11 @@ function showMoreScreen() {
   closeReference();
   recordScreen('more');
   main.innerHTML = `
-    <div class="more-screen">
-      <h1 class="more-title"><em>More</em></h1>
-      ${moreStonesHtml(moreItemsShown(MORE_ITEMS))}
-      <div class="today-sub more-group">Apps</div>
-      ${moreStonesHtml(MORE_APPS)}
-      <div class="today-sub more-group">This device</div>
-      ${moreStonesHtml([['settings', 'ph-gear-six', 'Settings', 'Colours, refresh and lock']])}
+    <div class="more-screen fam">
+      <h1 class="more-title">More</h1>
+      <section class="fam-p"><div class="fam-p__head"><h2>Apps</h2></div>${moreStonesHtml(MORE_APPS)}</section>
+      <section class="fam-p"><div class="fam-p__head"><h2>This archive</h2></div>${moreStonesHtml(moreItemsShown(MORE_ITEMS))}</section>
+      <section class="fam-p">${moreStonesHtml([['settings', 'ph-gear-six', 'Settings', 'Colours, refresh and lock']])}</section>
     </div>`;
   wireMoreButtons();
   sayHealthOnMore();
@@ -14476,6 +14887,7 @@ function healthBodyHtml() {
       <h2 class="sys-problem__title">${h.security === 1 ? 'A security item needs a look' : h.security + ' security items need a look'}</h2>
       <p class="sys-problem__words">The details aren’t shown here. Tell Claude: “show me the open security items and explain them simply”.</p></div></li>` : '';
   return `${h.open ? `<ul class="sys-list">${problems.map(healthProblemHtml).join('')}${security}</ul>` : ''}
+    <div class="sys-groups">
     ${group('Waiting for the Mac', of('waiting'))}
     ${group('Not checked', of('unknown'))}
     ${group('Working', of('ok', 'late'))}
@@ -14483,7 +14895,7 @@ function healthBodyHtml() {
     <details class="sys-group"><summary>How this works</summary>
       <p class="section-lead">This covers the Mac’s scheduled tasks, the server’s jobs and functions, the websites and GitHub. The cloud half checks every hour. The Mac half reports on Mondays when the Claude app is open, so a Mac problem you’ve fixed can stay here until the next Monday. New problems also come to you on Telegram.</p>
       <div class="sys-key">${['fail', 'warn', 'waiting', 'late', 'ok', 'paused'].map(k => `${healthDotHtml(k)}<span><b>${HEALTH_STATUS[k].label}.</b> ${HEALTH_STATUS[k].means}</span>`).join('')}</div>
-    </details>`;
+    </details></div>`;
 }
 
 function showSystemScreen() {
@@ -14493,10 +14905,10 @@ function showSystemScreen() {
   closeReference();
   recordScreen('system');
   main.innerHTML = `
-    <div class="more-screen section-screen sys-screen" data-section="system">
+    <div class="more-screen section-screen sys-screen fam" data-section="system">
       <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
       <div class="meet-head">
-        <h1 class="more-title"><em>System health</em></h1>
+        <h1 class="more-title">System health</h1>
         <button type="button" class="o-btn sys-run"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i> <span>Check now</span></button>
       </div>
       <p class="sys-status" role="status"></p>
@@ -14505,7 +14917,10 @@ function showSystemScreen() {
   const screen = main.querySelector('.sys-screen');
   const status = screen.querySelector('.sys-status'), run = screen.querySelector('.sys-run');
   const draw = () => {
-    status.innerHTML = `<b>${healthSummary()}</b>Cloud checked ${healthWhen(healthData.cloud && healthData.cloud.ran_at)}. Mac reported ${healthWhen(healthData.mac && healthData.mac.ran_at)}.`;
+    // The answer in one line, with the count big: "3 things need a look. 41 are working."
+    const well = healthData.checks.filter(c => ['ok', 'late'].includes(healthKind(c))).length;
+    const n = healthData.open;
+    status.innerHTML = `<b>${n ? `<span class="sys-big">${n} thing${n === 1 ? '' : 's'}</span> need${n === 1 ? 's' : ''} a look. ${well} ${well === 1 ? 'is' : 'are'} working.` : healthSummary()}</b>Cloud checked ${healthWhen(healthData.cloud && healthData.cloud.ran_at)}. Mac reported ${healthWhen(healthData.mac && healthData.mac.ran_at)}.`;
     screen.querySelector('.sys-body').innerHTML = healthBodyHtml();
   };
   const load = async (runFirst) => {
@@ -14562,15 +14977,22 @@ function showAppScreen(key) {
 
 function showSettingsScreen() {
   if (!confirmLeavingEdit()) return;
+  const themeBtn = document.getElementById('themeBtn');
   recordScreen('settings');
   main.innerHTML = `
-    <div class="more-screen settings-screen">
+    <div class="more-screen settings-screen fam">
       <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
-      <h1 class="more-title"><em>Settings</em></h1>
-      ${moreStonesHtml(moreItemsShown(SETTINGS_ITEMS))}
+      <h1 class="more-title">Settings</h1>
+      <section class="fam-p"><div class="fam-p__head"><h2 id="setColours">Colours</h2><span>In every app</span></div>
+        <div class="fam-seg" role="group" aria-labelledby="setColours">${[['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']].map(([k, w]) => `<button type="button" data-colours="${k}" aria-pressed="${themeBtn.colours() === k}">${w}</button>`).join('')}</div></section>
+      <section class="fam-p">${moreStonesHtml(moreItemsShown(SETTINGS_ITEMS))}</section>
       <p class="o-meta settings-version" id="settingsVersion"></p>
     </div>`;
   wireMoreButtons();
+  main.querySelectorAll('[data-colours]').forEach(b => b.addEventListener('click', () => {
+    themeBtn.setColours(b.dataset.colours);
+    main.querySelectorAll('[data-colours]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
   // Which version this device is running (9 Dec 2026): the service worker's
   // cache is named after it, so a phone showing an old number needs a reload.
   try {
@@ -14591,7 +15013,7 @@ function wireMoreButtons() {
     const id = b.dataset.go;
     if (id === 'more') { showMoreScreen(); return; }
     if (id === 'settings') { showSettingsScreen(); return; }
-    if (id === 'books') { showBooksScreen(); return; }
+    if (id === 'books') { showBooksScreen('home'); return; }
     if (id === 'system') { showSystemScreen(); return; }
     if (id === 'modeTasks') { openAllTasks(); return; }
     if (/^mode/.test(id)) {
@@ -15408,7 +15830,21 @@ function withBookCover(content, path) {
 }
 const bookCoverHtml = b => b.cover
   ? `<span class="book-cover"><img data-photo="${escapeAttr(b.cover)}" alt="" loading="lazy"></span>`
-  : `<span class="book-cover is-empty" aria-hidden="true"><i class="ph ph-book"></i></span>`;
+  : `<span class="book-cover is-empty" aria-hidden="true"${b.title ? ` style="--bc:${bookColour(b.title)}"` : ''}><i class="ph ph-book"></i><span class="book-cover__t">${escapeHtml(b.title || '')}</span></span>`;
+// A book with no cover gets a plain one in its own colour (30 Dec 2026), and
+// the reading log uses the same colour for the days he read it. Books in the
+// log take colours in the order they first appear there, so two read side by
+// side never match; the rest take theirs from the title.
+const BOOK_COLOURS = ['#35566b', '#7a4a2c', '#3f6b57', '#5b2d35', '#4b4a78', '#7b5a14', '#1f6a72', '#6a3f63'];
+function bookColour(title) {
+  const key = normBookTitle(title);
+  const logged = [];
+  for (const d of (readingDays ? readingDays.days : [])) if (d.read && d.title) { const k = normBookTitle(d.title); if (!logged.includes(k)) logged.push(k); }
+  const at = logged.indexOf(key);
+  if (at >= 0) return BOOK_COLOURS[at % BOOK_COLOURS.length];
+  let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return BOOK_COLOURS[h % BOOK_COLOURS.length];
+}
 // Reads (11 Dec 2026, evening, Stewart: "a lot of the older books I've read, I
 // can't remember when I read them" and "a read again bit, because you do
 // revisit books"). A note's metadata reads lists every time he read it: a day,
@@ -15482,22 +15918,27 @@ let booksLogOpen = false;
 // books too instead of having it tagged under standard notes"). The list is
 // the server's books_wanted, not notes; "Finished it" opens Log a book with
 // the line filled in, and logging it takes the line off the list.
-let booksTab = (() => { try { return localStorage.getItem('ob.booksTab') === 'want' ? 'want' : 'read'; } catch (_) { return 'read'; } })();
+// 30 Dec 2026: Books opens on its own first page ('home': did you read today,
+// then the way in to everything else). The library has three parts, reading,
+// read and want; 'log' is the reading log.
+let booksTab = 'home';
 let booksPrefill = null;
 let wantCache = null;
 let booksLogMode = 'done';   // 'done' (finished it) or 'reading' (Reading now)
-const booksTabsHtml = n => `<div class="book-tabs" role="tablist" aria-label="Books">
+const booksTabsHtml = n => `<div class="fam-seg book-tabs" role="tablist" aria-label="Library">
+      <button type="button" role="tab" class="book-tab" data-book-tab="reading" aria-selected="${booksTab === 'reading'}">Reading</button>
       <button type="button" role="tab" class="book-tab" data-book-tab="read" aria-selected="${booksTab === 'read'}">Read</button>
       <button type="button" role="tab" class="book-tab" data-book-tab="want" aria-selected="${booksTab === 'want'}">Want to read${n ? ` <span class="o-num">${n}</span>` : ''}</button>
     </div>`;
+const booksBackHtml = '<button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-books-go="home"><i class="ph ph-caret-left" aria-hidden="true"></i> Books</button>';
 function wireBookTabs(screen) {
   screen.querySelectorAll('[data-book-tab]').forEach(b => b.addEventListener('click', () => {
     if (booksTab === b.dataset.bookTab) return;
     booksTab = b.dataset.bookTab;
-    try { localStorage.setItem('ob.booksTab', booksTab); } catch (_) {}
-    if (booksTab === 'read') bookScanStop();
+    bookScanStop();
     drawBooks();
   }));
+  screen.querySelectorAll('[data-books-go]').forEach(b => b.addEventListener('click', () => { bookScanStop(); showBooksScreen(b.dataset.booksGo); }));
 }
 const wantCount = () => wantCache ? wantCache.sections.reduce((n, s) => n + s.books.length, 0) : 0;
 async function loadWant() {
@@ -15580,9 +16021,9 @@ function drawWant(screen, said) {
       <div class="book-covers want-row__covers" hidden></div>
     </li>`;
   screen.innerHTML = `
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+    ${booksBackHtml}
     <div class="meet-head">
-      <h1 class="more-title"><em>Books</em></h1>
+      <h1 class="more-title">Library</h1>
       <button type="button" class="big-add want-new"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button>
     </div>
     ${booksTabsHtml(flat.length)}
@@ -15610,7 +16051,6 @@ function drawWant(screen, said) {
       ? wantCache.sections.map(sec => `<section class="book-year"><h2 class="book-year__name"><span>${escapeHtml(sec.name)}</span><span class="book-year__sum o-meta">${sec.books.length}</span></h2><ul class="book-list">${sec.books.map(row).join('')}</ul></section>`).join('')
       : '<p class="o-meta">Nothing on the list. Add a book, or tell Marvin.</p>')
       : '<p class="o-meta">Reading the list…</p>'}</div>`;
-  screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
   wireBookTabs(screen);
   if (!wantCache) {
     loadWant().then(() => { if (main.querySelector('.books-screen') === screen && booksTab === 'want') drawWant(screen, said); })
@@ -15635,8 +16075,7 @@ function drawWant(screen, said) {
     try {
       await callTool('start_reading', { id: b.id });
       await loadWant();
-      booksTab = 'read';
-      try { localStorage.setItem('ob.booksTab', booksTab); } catch (_) {}
+      booksTab = 'reading';
       drawBooks('Moved “' + b.title + '” to Reading now.');
       main.scrollTop = 0;
     } catch (err) { btn.disabled = false; sayEl.textContent = 'Not started — ' + err.message; }
@@ -15714,27 +16153,223 @@ function drawWant(screen, said) {
 // many stars. Kept on the device.
 let booksOrder = (() => { try { return localStorage.getItem('ob.booksOrder') === 'rating' ? 'rating' : 'year'; } catch (_) { return 'year'; } })();
 let booksStars = 'all';   // all | 5 | 4 | none
-function showBooksScreen() {
+function showBooksScreen(tab) {
   if (!confirmLeavingEdit()) return;
+  if (tab) booksTab = tab;
   selectedIndex = null;
   editingId = null;
   closeReference();
-  recordScreen('books');
-  main.innerHTML = '<div class="more-screen section-screen books-screen" data-section="books"></div>';
+  recordScreen(booksTab === 'home' ? 'books' : booksTab === 'log' ? 'books-log' : 'books-library');
+  main.innerHTML = '<div class="more-screen section-screen books-screen fam" data-section="books"></div>';
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('more');
   drawBooks();
 }
 
+// ---------- The days he read (30 Dec 2026): the streak and the reading log ----------
+// Stewart, of Fable: "I like the book library the streak, log". One line a day
+// on the server (reading_days); it also works out the run, by the rules his
+// Health habits use, and both tools answer with the same thing. A server
+// without them leaves the question and the log off the page.
+let readingDays = null, readingDaysOff = false;
+function keepReadingDays(text) {
+  const r = JSON.parse(text);
+  if (!r || !Array.isArray(r.days)) throw new Error('the reading days did not come back');
+  readingDays = r; readingDaysOff = false;
+}
+async function loadReadingDays() {
+  try { keepReadingDays(await callTool('reading_days', {})); }
+  catch (err) { if (!readingDays) readingDaysOff = true; throw err; }
+}
+const readDayOf = iso => readingDays ? readingDays.days.find(d => d.day === iso) : null;
+const runWords = () => !readingDays ? '' : readingDays.streak ? readingDays.streak + ' day' + (readingDays.streak === 1 ? '' : 's') + ' in a row' : readingDays.days.some(d => d.read) ? 'A new count starts with your next day' : 'Your count starts today';
+let readingPick = null;   // which of the books on the go "I read today" means
+
+function drawBooksHome(screen, said) {
+  const g = booksGrouped(), today = todayISO(), year = today.slice(0, 4);
+  const read = [], seen = new Set();
+  [...g.years.flatMap(y => y.rows.map(e => e.b)), ...g.before].forEach(b => { if (!seen.has(b.id)) { seen.add(b.id); read.push(b); } });
+  const total = read.length + g.undated.length;
+  const thisYear = (g.years.find(y => y.year === year) || { rows: [] }).rows.length;
+  const shelf = [...read, ...g.undated].slice(0, 4);
+  screen.innerHTML = `
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+    <div class="meet-head">
+      <h1 class="more-title">Books</h1>
+      <button type="button" class="big-add book-new"><i class="ph ph-plus" aria-hidden="true"></i> Log a book</button>
+    </div>
+    ${said ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
+    <div class="books-home">
+      <section class="fam-p books-today" data-wash="teal" aria-live="polite"><p class="o-meta">Looking…</p></section>
+      <button type="button" class="fam-p books-shelf" data-wash="violet" data-books-go="read">
+        <span class="fam-p__head"><b>Library</b><span>${total} book${total === 1 ? '' : 's'}</span></span>
+        ${shelf.length ? `<span class="books-shelf__row">${shelf.map(b => bookCoverHtml(b)).join('')}</span>` : '<span class="o-meta">Books you finish collect here.</span>'}
+      </button>
+      <div class="books-duo">
+        <button type="button" class="fam-p" data-wash="sand" data-books-go="read"><span>Read in ${year}</span><b>${thisYear}</b></button>
+        <button type="button" class="fam-p" data-wash="blue" data-books-go="want"><span>Want to read</span><b class="books-want">${wantCache ? wantCount() : '…'}</b></button>
+      </div>
+      <button type="button" class="fam-p books-tolog" data-books-go="log" hidden><span class="fam-row"><span class="fam-ic"><i class="ph ph-calendar-dots" aria-hidden="true"></i></span><span>Reading log<small></small></span><i class="ph ph-caret-right" aria-hidden="true"></i></span></button>
+    </div>`;
+  screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
+  wireBookTabs(screen);
+  screen.querySelector('.book-new').addEventListener('click', () => { booksLogMode = 'done'; booksLogOpen = true; showBooksScreen('read'); });
+  const here = () => main.querySelector('.books-screen') === screen && booksTab === 'home';
+  const draw = () => {
+    if (!here()) return;
+    const n = screen.querySelector('.books-want'); if (n) n.textContent = wantCache ? wantCount() : '…';
+    drawReadToday(screen);
+    const log = screen.querySelector('.books-tolog');
+    log.hidden = !readingDays;
+    if (readingDays) { const m = readingDays.days.filter(d => d.read && d.day.slice(0, 7) === today.slice(0, 7)).length; log.querySelector('small').textContent = m + ' day' + (m === 1 ? '' : 's') + ' read this month, best run ' + readingDays.best; }
+  };
+  draw();
+  // Both are read afresh on the way in, so a day logged by voice shows.
+  loadWant().then(draw).catch(() => { if (here() && !wantCache) { screen.querySelector('.books-want').textContent = '?'; wantCache = null; } });
+  loadReadingDays().then(draw, draw);
+}
+
+function drawReadToday(screen) {
+  const box = screen.querySelector('.books-today');
+  const on = wantCache ? wantCache.reading || [] : [];
+  if (!readingDays && !readingDaysOff) { box.innerHTML = '<p class="o-meta">Looking…</p>'; return; }
+  const today = readingDays ? readingDays.today : todayISO();
+  const mine = readDayOf(today), did = !!(mine && mine.read);
+  const byTitle = t => t && on.find(x => normBookTitle(x.title) === normBookTitle(t));
+  const book = (did && byTitle(mine.title)) || on.find(x => x.id === readingPick) || byTitle((readingDays ? [...readingDays.days].reverse() : []).filter(d => d.read && d.title).map(d => d.title)[0]) || on[0] || null;
+  const shown = did ? (mine.title ? book && byTitle(mine.title) || { title: mine.title } : null) : book;
+  const monday = mondayOf(today);
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const d = isoAdd(monday, i), r = readDayOf(d), pass = readingDays && readingDays.passes.includes(d);
+    const words = d > today ? 'still to come' : r && r.read ? 'read' : d === today ? 'not yet' : pass ? 'free pass' : 'not read';
+    return `<span class="${d > today ? 'is-ahead' : r && r.read ? 'is-read' : pass ? 'is-pass' : ''}${d === today ? ' is-today' : ''}"><span aria-hidden="true">${escapeHtml(calDayName(d, { weekday: 'narrow' }))}</span><i title="${words}">${r && r.read ? '<i class="ph ph-check" aria-hidden="true"></i>' : ''}</i><span class="sr-only">${escapeHtml(calDayName(d, { weekday: 'long' }))}, ${words}</span></span>`;
+  }).join('');
+  const picks = !did && on.length > 1 ? `<div class="books-pick" role="group" aria-label="Which book">${on.map(x => `<button type="button" data-pick-book="${escapeAttr(x.id)}" aria-pressed="${!!book && book.id === x.id}">${escapeHtml(x.title)}</button>`).join('')}</div>` : '';
+  const none = wantCache && !on.length ? '<p class="o-meta books-none">Nothing on the go. <button type="button" class="books-link" data-start-book>Start a book</button></p>' : '';
+  if (!readingDays) {   // the server can't keep days yet: show what he is reading, without the question
+    box.innerHTML = `<div class="books-today__top">${book ? bookCoverHtml(book) : ''}<div><h2>${book ? escapeHtml(book.title) : 'Reading now'}</h2>${book && book.author ? `<p>${escapeHtml(book.author)}</p>` : ''}</div></div>${none}`;
+  } else {
+    box.innerHTML = `
+      <div class="books-today__top">${shown ? bookCoverHtml(shown) : ''}<div><h2>${did ? 'You read today' : 'Did you read today?'}</h2><p>${runWords()}</p></div></div>
+      ${picks}
+      <div class="books-week">${week}</div>
+      ${did ? '<button type="button" class="o-btn books-undo">Undo</button>' : '<button type="button" class="big-add books-read">I read today</button>'}
+      <p class="o-meta books-today__say" role="status"></p>${none}`;
+  }
+  const say = box.querySelector('.books-today__say');
+  const send = async (btn, args) => {
+    btn.disabled = true;
+    try { keepReadingDays(await callTool('log_reading_day', args)); if (main.contains(box)) drawBooks(); }
+    catch (err) { btn.disabled = false; if (say) say.textContent = 'Not saved: ' + err.message; }
+  };
+  box.querySelectorAll('[data-pick-book]').forEach(b => b.addEventListener('click', () => { readingPick = b.dataset.pickBook; drawReadToday(screen); const again = box.querySelector(`[data-pick-book="${CSS.escape(readingPick)}"]`); if (again) again.focus(); }));
+  const go = box.querySelector('.books-read');
+  if (go) go.addEventListener('click', () => send(go, Object.assign({ day: todayISO(), read: true }, book ? { title: book.title, wanted_id: book.id } : {})));
+  const undo = box.querySelector('.books-undo');
+  if (undo) undo.addEventListener('click', () => send(undo, { day: today, read: false }));
+  const start = box.querySelector('[data-start-book]');
+  if (start) start.addEventListener('click', () => { showBooksScreen('reading'); const sc = main.querySelector('.books-screen'); if (sc && sc._startBook) sc._startBook(); });
+}
+
+let logMonth = null, logDay = null;   // YYYY-MM shown, and the day being changed
+function drawReadingLog(screen) {
+  if (!readingDays) {
+    screen.innerHTML = booksBackHtml + `<h1 class="more-title">Reading log</h1><p class="o-meta">${readingDaysOff ? 'The reading log can’t be read just now.' : 'Reading the log…'}</p>`;
+    wireBookTabs(screen);
+    if (!readingDaysOff) loadReadingDays().then(() => drawBooks(), () => drawBooks());
+    return;
+  }
+  const today = readingDays.today, thisMonth = today.slice(0, 7);
+  if (!logMonth || logMonth > thisMonth) logMonth = thisMonth;
+  const first = logMonth + '-01', lead = isoDow(first);
+  const firstLogged = readingDays.days.length ? readingDays.days[0].day.slice(0, 7) : thisMonth;
+  const books = new Map();   // title to colour, for the key
+  let cells = '', count = 0, passes = 0, noTitle = false;
+  for (let d = first; d.slice(0, 7) === logMonth; d = isoAdd(d, 1)) {
+    const r = readDayOf(d), did = !!(r && r.read), pass = readingDays.passes.includes(d);
+    let style = '';
+    if (did) { count++; if (r.title) { const c = bookColour(r.title); books.set(r.title, c); style = `--bc:${c}`; } else noTitle = true; }
+    if (pass) passes++;
+    const words = did ? 'read' + (r.title ? ' ' + r.title : '') : pass ? 'free pass' : d === today ? 'today, not yet' : 'not read';
+    cells += d > today ? `<span class="is-ahead">${+d.slice(8)}</span>`
+      : `<button type="button" class="${did ? 'is-read' + (r.title ? ' has-book' : '') : pass ? 'is-pass' : ''}${d === today ? ' is-today' : ''}${d === logDay ? ' is-picked' : ''}" style="${style}" data-log-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + words)}">${+d.slice(8)}</button>`;
+  }
+  const monthName = calDayName(first, logMonth.slice(0, 4) === today.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' });
+  const key = [...books].map(([t, c]) => `<span><i style="background:${c}"></i>${escapeHtml(t)}</span>`).join('') + (noTitle ? '<span><i class="is-plain"></i>Read, no book said</span>' : '') + (passes ? '<span><i class="is-pass"></i>Free pass</span>' : '');
+  screen.innerHTML = `
+    ${booksBackHtml}
+    <h1 class="more-title">Reading log</h1>
+    <p class="section-lead">Tap a day to change it. The first day you miss in a week is a free pass.</p>
+    <div class="books-log">
+    <section class="fam-p" data-wash="teal">
+      <div class="fam-p__head"><h2>${escapeHtml(monthName)}</h2><span class="books-log__nav">
+        <button type="button" class="o-btn" data-log-step="-1" aria-label="Month before"${logMonth <= firstLogged && logMonth <= isoAdd(thisMonth + '-01', -1).slice(0, 7) ? ' disabled' : ''}><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+        <button type="button" class="o-btn" data-log-step="1" aria-label="Month after"${logMonth === thisMonth ? ' disabled' : ''}><i class="ph ph-caret-right" aria-hidden="true"></i></button></span></div>
+      <div class="books-month"><span aria-hidden="true">M</span><span aria-hidden="true">T</span><span aria-hidden="true">W</span><span aria-hidden="true">T</span><span aria-hidden="true">F</span><span aria-hidden="true">S</span><span aria-hidden="true">S</span>${'<span></span>'.repeat(lead)}${cells}</div>
+      ${key ? `<div class="books-key">${key}</div>` : ''}
+    </section>
+    <section class="fam-p books-dayedit" aria-live="polite"${logDay ? '' : ' hidden'}></section>
+    <div class="books-duo books-duo--three">
+      <div class="fam-p" data-wash="violet"><span>In a row</span><b>${readingDays.streak}</b></div>
+      <div class="fam-p" data-wash="blue"><span>Days read</span><b>${count}</b></div>
+      <div class="fam-p" data-wash="sand"><span>Best run</span><b>${readingDays.best}</b></div>
+    </div></div>`;
+  wireBookTabs(screen);
+  screen.querySelectorAll('[data-log-step]').forEach(b => b.addEventListener('click', () => {
+    logMonth = isoAdd(first, +b.dataset.logStep < 0 ? -1 : 31).slice(0, 7); logDay = null; drawReadingLog(screen);
+  }));
+  screen.querySelectorAll('[data-log-day]').forEach(b => b.addEventListener('click', () => {
+    logDay = b.dataset.logDay === logDay ? null : b.dataset.logDay;
+    const at = b.dataset.logDay; drawReadingLog(screen);
+    const again = screen.querySelector(`[data-log-day="${at}"]`); if (again) again.focus();
+    const ed = screen.querySelector('.books-dayedit'); if (logDay) ed.scrollIntoView({ block: 'nearest' });
+  }));
+  if (logDay) drawLogDay(screen.querySelector('.books-dayedit'));
+  if (!wantCache) loadWant().then(() => { if (logDay && main.contains(screen) && booksTab === 'log') drawLogDay(screen.querySelector('.books-dayedit')); }).catch(() => {});
+}
+// Change one day: which book, some other reading, or not at all.
+function drawLogDay(box) {
+  if (!box) return;
+  const day = logDay, r = readDayOf(day), did = !!(r && r.read);
+  const near = d => Math.abs(new Date(d) - new Date(day)) < 45 * 86400000;
+  const list = [];
+  const put = (title, id) => { if (title && !list.some(x => normBookTitle(x.title) === normBookTitle(title))) list.push({ title, id: id || null }); };
+  if (did && r.title) put(r.title, r.wanted_id);
+  (wantCache ? wantCache.reading || [] : []).forEach(b => put(b.title, b.id));
+  [...readingDays.days].reverse().filter(d => d.read && d.title && near(d.day)).forEach(d => put(d.title, d.wanted_id));
+  booksGrouped().years.flatMap(y => y.rows).filter(e => e.read.length === 10 && e.read >= day && near(e.read)).forEach(e => put(e.b.title));
+  const opt = (on, attr, words) => `<button type="button" class="o-btn" aria-pressed="${on}" ${attr}>${words}</button>`;
+  box.innerHTML = `<h2 class="fam-h">${escapeHtml(calDayName(day, { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
+    <div class="books-dayedit__opts">${list.slice(0, 8).map((b, i) => opt(did && !!r.title && normBookTitle(r.title) === normBookTitle(b.title), `data-day-book="${i}"`, 'Read ' + escapeHtml(b.title))).join('')}
+      ${opt(did && !r.title, 'data-day-book="other"', list.length ? 'Read something else' : 'I read')}
+      ${opt(!!r && !r.read, 'data-day-book="no"', 'Didn’t read')}</div>
+    <p class="o-meta" role="status"></p>`;
+  box.querySelectorAll('[data-day-book]').forEach(b => b.addEventListener('click', async () => {
+    const k = b.dataset.dayBook, pick = list[+k];
+    box.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    try {
+      keepReadingDays(await callTool('log_reading_day', Object.assign({ day, read: k !== 'no' }, pick ? Object.assign({ title: pick.title }, pick.id ? { wanted_id: pick.id } : {}) : {})));
+      logDay = null;
+      if (main.contains(box)) drawBooks();
+    } catch (err) {
+      box.querySelectorAll('button').forEach(x => { x.disabled = false; });
+      box.querySelector('[role=status]').textContent = 'Not saved: ' + err.message;
+    }
+  }));
+}
+
 function drawBooks(said) {
   const screen = main.querySelector('.books-screen');
   if (!screen) return;
+  screen.dataset.tab = booksTab;
+  if (booksTab === 'home') { drawBooksHome(screen, said); return; }
+  if (booksTab === 'log') { drawReadingLog(screen); return; }
   if (booksTab === 'want') { drawWant(screen, said); return; }
   if (!wantCache) loadWant().then(() => {
     const t = main.querySelector('.books-screen [data-book-tab="want"]');
-    if (t && booksTab === 'read') t.innerHTML = 'Want to read' + (wantCount() ? ` <span class="o-num">${wantCount()}</span>` : '');
-    if (main.querySelector('.books-screen') === screen && booksTab === 'read') drawReadingNow(screen);
+    if (t && booksTab !== 'want') t.innerHTML = 'Want to read' + (wantCount() ? ` <span class="o-num">${wantCount()}</span>` : '');
+    if (main.querySelector('.books-screen') === screen && (booksTab === 'read' || booksTab === 'reading')) drawReadingNow(screen);
   }).catch(() => { const n = screen.querySelector('.book-now__body'); if (n) n.innerHTML = '<p class="o-meta">Could not read what you’re reading just now.</p>'; });
   const g = booksGrouped();
   const today = todayISO();
@@ -15799,13 +16434,13 @@ function drawBooks(said) {
   const titles = allThoughts.filter(isBookNote).map(bookOf).filter(b => !b.want);
   const coverless = titles.filter(b => !b.cover);
   screen.innerHTML = `
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+    ${booksBackHtml}
     <div class="meet-head">
-      <h1 class="more-title"><em>Books</em></h1>
+      <h1 class="more-title">Library</h1>
       <button type="button" class="big-add book-new" aria-expanded="${booksLogOpen}"><i class="ph ph-plus" aria-hidden="true"></i> Log a book</button>
     </div>
     ${booksTabsHtml(wantCount())}
-    <p class="section-lead">${read ? `${read} book${read === 1 ? '' : 's'} read, year by year.` : 'Every book you finish, year by year.'} Open one to write about it and link it to other books and ideas. Or tell Marvin: “I’ve finished Dune, four stars.”</p>
+    <p class="section-lead"${booksTab === 'read' ? '' : ' hidden'}>${read ? `${read} book${read === 1 ? '' : 's'} read, year by year.` : 'Every book you finish, year by year.'} Open one to write about it and link it to other books and ideas. Or tell Marvin: “I’ve finished Dune, four stars.”</p>
     <form class="meet-newform note-make book-log" ${booksLogOpen ? '' : 'hidden'} data-mode="${booksLogMode}">
       <div class="book-tools__group book-log__mode" role="group" aria-label="Finished, or reading now">
         <button type="button" class="o-btn o-btn--sm book-seg" data-log-mode="done" aria-pressed="${booksLogMode === 'done'}">I’ve finished it</button>
@@ -15860,10 +16495,11 @@ function drawBooks(said) {
       </div>
     </form>
     ${said && !booksLogOpen ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
-    <div class="book-now" role="region" aria-label="Reading now">
+    <div class="book-now" role="region" aria-label="Reading now"${booksTab === 'reading' ? '' : ' hidden'}>
       <h2 class="book-now__name"><span>Reading now</span><span class="book-now__n o-meta"></span></h2>
       <div class="book-now__body"><p class="o-meta">Looking…</p></div>
     </div>
+    <div class="book-readpart"${booksTab === 'read' ? '' : ' hidden'}>
     ${coverless.length ? `<div class="book-coverall">
       <button type="button" class="o-btn o-btn--sm book-coverall__go"><i class="ph ph-image" aria-hidden="true"></i> Find covers for ${coverless.length} book${coverless.length === 1 ? '' : 's'}</button>
       <div class="book-coverall__list" hidden></div>
@@ -15871,9 +16507,9 @@ function drawBooks(said) {
     ${tools}
     ${none}
     ${years || (read || g.undated.length ? '' : '<p class="o-meta">Nothing logged yet.</p>')}
-    ${undated}`;
+    ${undated}
+    </div>`;
 
-  screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
   wireBookTabs(screen);
   const allGo = screen.querySelector('.book-coverall__go');
   if (allGo) allGo.addEventListener('click', () => {
@@ -15908,7 +16544,7 @@ function drawBooks(said) {
   screen.querySelectorAll('[data-book-open]').forEach(b => b.addEventListener('click', () => {
     const t = findThought(b.dataset.bookOpen);
     if (!t) return;
-    noteReturn = { id: t.id, label: '← Books', go: () => showBooksScreen() };
+    noteReturn = { id: t.id, label: '← Books', go: () => showBooksScreen(booksTab === 'home' ? 'read' : booksTab) };
     if (viewMode !== 'notes') setViewMode('notes');
     selectThought(t);
   }));
@@ -16105,6 +16741,7 @@ function drawBooks(said) {
         booksLogOpen = false;
         booksLogMode = 'done';
         await loadWant();
+        booksTab = 'reading';
         if (main.querySelector('.books-screen')) drawBooks(r.already ? '“' + r.title + '” is already under Reading now.' : 'Reading “' + r.title + '”' + (r.again ? ' again' : '') + '. Enjoy it.');
       } catch (err) {
         form.querySelectorAll('button, input, textarea, select').forEach(x => x.disabled = false);
@@ -16131,6 +16768,7 @@ function drawBooks(said) {
       booksLogOpen = false;
       wantCache = null;
       await loadAll();
+      booksTab = 'read';
       if (main.querySelector('.books-screen')) drawBooks(String(res).replace(/\s*id: [\w-]+\s*$/, '').replace(/\.$/, '') + '.');
     } catch (err) {
       form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = false);
@@ -16391,7 +17029,7 @@ function wireBookStrip(t, readsOnly) {
     if (toggle && document.getElementById('linkPicker')?.style.display === 'none') toggle.click();
     toggle?.scrollIntoView({ block: 'center' });
   });
-  strip.querySelector('#bookStripAll').addEventListener('click', () => showBooksScreen());
+  strip.querySelector('#bookStripAll').addEventListener('click', () => showBooksScreen('read'));
   strip.querySelector('#bookStripFind').addEventListener('click', () => {
     bookCoverPicker(strip.querySelector('.book-strip__covers'), bookOf(findThought(t.id) || t), () => refreshAndReselect(t.id));
   });
@@ -16734,7 +17372,7 @@ function showMeetingsScreen(openKey, fromCal, day) {
   meetPending = fromCal || null;
   meetDay = day || null;
   recordScreen('meetings');
-  main.innerHTML = `<div class="more-screen section-screen" data-section="meetings">${calTabsHtml('meetings')}<div class="meet-screen"></div></div>`;
+  main.innerHTML = `<div class="more-screen section-screen fam" data-section="meetings">${calTabsHtml('meetings')}<div class="meet-screen"></div></div>`;
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('meetings');
@@ -16768,8 +17406,8 @@ function drawMeetingList(screen) {
       meetRec && meetRec.key === m.key ? '<span class="o-chip o-chip--fail">Recording</span>' : '',
       d && d.noteId ? '<span class="o-chip o-chip--ok">Filed</span>' : (d && ((d.notes || '').trim() || (d.actions || []).length || (d.transcript || '').trim()) ? '<span class="o-chip o-chip--warn">Notes not filed</span>' : ''),
     ].join('');
-    return `<li><button type="button" class="meet-row${m.calendar === 'work' ? ' is-work' : ''}" data-meet="${escapeAttr(m.key)}">
-      <span class="meet-row__time o-num">${escapeHtml(m.time || '—')}</span>
+    return `<li><button type="button" class="meet-row${m.calendar === 'work' ? ' is-work' : ''}" data-cal="${calKind(m)}" data-meet="${escapeAttr(m.key)}">
+      <span class="meet-row__time o-num">${escapeHtml(m.time || '')}</span>
       <span class="meet-row__main"><span class="meet-row__title">${escapeHtml(m.title)}</span>${marks ? `<span class="meet-row__marks">${marks}</span>` : ''}</span>
     </button></li>`;
   };
@@ -16935,14 +17573,17 @@ function drawMeeting(screen, m) {
     d.partSeq = cur.partSeq || 0;
     return meetPutDraft(m.key, Object.assign(d, { title: m.title, date: m.date, time: m.time, until: m.until, calendar: m.calendar, adhoc: !!m.adhoc, work: d.work || m.calendar === 'work' }));
   };
-  const when = [calDayName(m.date, { weekday: 'long', day: 'numeric', month: 'long' }), m.time ? m.time + (m.until ? '–' + m.until : '') : '', m.where].filter(Boolean).join(' · ');
+  const when = [calDayName(m.date, { weekday: 'long', day: 'numeric', month: 'long' }) + (m.time ? ', ' + m.time + (m.until ? ' to ' + m.until : '') : ''),
+    [m.calendar === 'work' ? 'Work' : '', m.where].filter(Boolean).join(', ')].filter(Boolean);
   const p = m.prep;
   // Prep is read, not edited, so bold shows as bold, without its marks.
   const words = s => s.split('\n').map(l => l.trim() ? `<p>${escapeHtml(l.replace(/^\s*[-*•]\s+/, '• ')).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|[.,;:!?]|$)/g, '$1<em>$2</em>')}</p>` : '').join('');
   screen.innerHTML = `
     <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back"><i class="ph ph-caret-left" aria-hidden="true"></i> ${meetDay ? escapeHtml(meetDayLabel(meetDay)) : 'All meetings'}</button>
-    <h1 class="more-title meet-title">${escapeHtml(m.title)}</h1>
-    <p class="o-dateline">${escapeHtml(when)}</p>
+    <header class="meet-hero" data-cal="${calKind(m)}">
+      <h1 class="more-title meet-title">${escapeHtml(m.title)}</h1>
+      <p class="o-dateline">${when.map(escapeHtml).join('<br>')}</p>
+    </header>
     <section class="meet-sec meet-prep">
       <h2 class="meet-h">Prep</h2>
       ${p ? `
@@ -17454,6 +18095,8 @@ const calCache = new Map();
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const isoDow = iso => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7;   // Monday 0
 const mondayOf = iso => isoAdd(iso, -isoDow(iso));
+// Which calendar a tile's colour stands for: teal home, blue work, orange a bill.
+const calKind = e => e.calendar === 'work' ? 'work' : e.calendar === 'bill' ? 'bill' : 'home';
 const calDayName = (iso, opts) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, opts));
 
 function calSpan() {
@@ -17484,12 +18127,12 @@ function showCalendarScreen() {
   closeReference();
   if (!calAnchor) calAnchor = todayISO();
   main.innerHTML = `
-    <div class="more-screen section-screen cal-screen" data-section="calendar">
+    <div class="more-screen section-screen cal-screen fam" data-section="calendar">
       ${calTabsHtml('calendar')}
       <div class="cal-head">
-        <h1 class="more-title"><em>Calendar</em></h1>
+        <h1 class="more-title cal-title">Calendar</h1>
         <div class="cal-tools">
-          <span class="lh-views cal-views" role="group" aria-label="Show">
+          <span class="fam-seg fam-seg--soft cal-views" role="group" aria-label="Show">
             <button type="button" data-cal-view="week" aria-pressed="${calView === 'week'}">Week</button>
             <button type="button" data-cal-view="month" aria-pressed="${calView === 'month'}">Month</button>
           </span>
@@ -17532,9 +18175,13 @@ async function drawCalendar(force) {
   if (!screen) return;
   const { start, days } = calSpan();
   const last = isoAdd(start, days - 1);
+  // The month is the title (30 Dec 2026). A week that spans two takes the month
+  // most of it is in, which is its Thursday's; the days sit underneath.
+  const titleDay = calView === 'week' ? isoAdd(start, 3) : calAnchor;
+  screen.querySelector('.cal-title').textContent = calDayName(titleDay, titleDay.slice(0, 4) === todayISO().slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' });
   screen.querySelector('.cal-range').textContent = calView === 'week'
-    ? `${calDayName(start, { day: 'numeric', month: 'short' })} – ${calDayName(last, { day: 'numeric', month: 'short', year: 'numeric' })}`
-    : calDayName(calAnchor, { month: 'long', year: 'numeric' });
+    ? `${calDayName(start, start.slice(0, 7) === last.slice(0, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'long' })} to ${calDayName(last, { day: 'numeric', month: 'long' })}`
+    : '';
   const body = screen.querySelector('.cal-body');
   const note = screen.querySelector('.cal-note');
   const key = start + '/' + days;
@@ -17563,47 +18210,81 @@ async function drawCalendar(force) {
   const evKey = e => meetKey(new Date(e.start).toLocaleDateString('en-CA'), hhmm(e.start), e.title);
   const billMoney = b => b.amount ? ({ GBP: '£', EUR: '€' }[b.currency] || b.currency + ' ') + (b.amount / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
   const billState = b => b.status === 'paid' ? 'Paid' + (b.paid_on && b.paid_on !== b.date ? ' ' + calDayName(b.paid_on, { day: 'numeric', month: 'short' }) : '') : b.status === 'overdue' ? 'Not seen paid' : 'Due';
-  const billHtml = e => `<li class="cal-ev is-allday is-bill" data-bill-state="${escapeAttr(e.bill.status)}">
+  const billHtml = e => `<li class="cal-ev is-allday is-bill" data-cal="bill" data-bill-state="${escapeAttr(e.bill.status)}">
       <a class="cal-ev__title" href="https://money.thewishingstream.com/#bills" target="_blank" rel="noopener" title="Open Bills in Money"><i class="ph ph-coins" aria-hidden="true"></i> ${escapeHtml(e.title)}</a>${billMoney(e.bill) ? `<span class="cal-ev__time o-num">${escapeHtml(billMoney(e.bill))}</span>` : ''}
       <span class="cal-ev__where">${escapeHtml(billState(e.bill))}</span></li>`;
-  const evHtml = e => e.calendar === 'bill' ? billHtml(e) : `<li class="cal-ev${e.calendar === 'work' ? ' is-work' : ''}${e.all_day ? ' is-allday' : ''}"${e.all_day ? '' : ` data-meet-ev="${escapeAttr(e.id || evKey(e))}" role="button" tabindex="0" title="Open as a meeting: prep, notes and actions"`}>
-      ${e.all_day ? '' : `<span class="cal-ev__time o-num">${escapeHtml(clockOf(e.start))}</span>`}
-      <span class="cal-ev__title">${escapeHtml(e.title)}</span>${e.where ? `<span class="cal-ev__where">${escapeHtml(e.where)}</span>` : ''}</li>`;
+  const evHtml = e => e.calendar === 'bill' ? billHtml(e) : `<li class="cal-ev${e.calendar === 'work' ? ' is-work' : ''}${e.all_day ? ' is-allday' : ''}" data-cal="${calKind(e)}"${e.all_day ? '' : ` data-meet-ev="${escapeAttr(e.id || evKey(e))}" role="button" tabindex="0" title="Open as a meeting: prep, notes and actions"`}>
+      <span class="cal-ev__title">${escapeHtml(e.title)}</span>${e.all_day ? '' : `<span class="cal-ev__time o-num">${escapeHtml(clockOf(e.start))}</span>`}${e.where ? `<span class="cal-ev__where">${escapeHtml(e.where)}</span>` : ''}</li>`;
+  const dots = list => `<span class="cal-dots" aria-hidden="true">${list.slice(0, 3).map(e => `<i data-cal="${calKind(e)}"></i>`).join('')}</span>`;
+  const count = list => list.length ? `, ${list.length} event${list.length > 1 ? 's' : ''}` : ', nothing on';
+  const rel = d => d === today ? 'Today' : d === isoAdd(today, 1) ? 'Tomorrow' : d === isoAdd(today, -1) ? 'Yesterday' : '';
+  const kinds = new Set();
+  const keyHtml = () => kinds.size > 1 ? `<div class="cal-key">${[['home', 'Home'], ['work', 'Work'], ['bill', 'Bill']].filter(k => kinds.has(k[0])).map(k => `<span><i data-cal="${k[0]}"></i>${k[1]}</span>`).join('')}</div>` : '';
   if (calView === 'week') {
-    let html = '<div class="cal-week">';
+    // On the phone: the seven days as a strip, then each day with today first
+    // and the days gone by last. On a computer: seven panels side by side.
+    const now = today >= start && today <= last;
+    let strip = '', html = '';
     for (let i = 0; i < 7; i++) {
       const d = isoAdd(start, i), list = by.get(d) || [];
+      list.forEach(e => kinds.add(calKind(e)));
+      strip += `<button type="button" class="${d === today ? 'is-today' : ''}" data-go-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + count(list))}">${escapeHtml(calDayName(d, { weekday: 'narrow' }))}<b>${escapeHtml(calDayName(d, { day: 'numeric' }))}</b>${dots(list)}</button>`;
       html += `<section class="cal-day${d === today ? ' is-today' : ''}${d < today ? ' is-past' : ''}" data-day="${d}">
         <button type="button" class="cal-day__head" data-open-day="${d}" title="Open this day's meetings">
           <span class="cal-day__name">${escapeHtml(calDayName(d, { weekday: 'short' }))}</span>
-          <span class="cal-day__num o-num">${escapeHtml(calDayName(d, { day: 'numeric' }))}</span></button>
-        <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">—</li>'}</ul>
+          <span class="cal-day__num o-num">${escapeHtml(calDayName(d, { day: 'numeric' }))}</span>${rel(d) ? `<span class="cal-day__rel${d === today ? ' is-today' : ''}">${rel(d)}</span>` : ''}</button>
+        <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">Nothing on</li>'}</ul>
       </section>`;
     }
-    body.innerHTML = html + '</div>';
+    body.innerHTML = `<div class="cal-strip">${strip}</div><div class="cal-week${now ? ' is-now' : ''}">${html}${now && today > start ? '<h2 class="cal-earlier">Earlier this week</h2>' : ''}</div>${keyHtml()}`;
   } else {
     const month = calAnchor.slice(0, 7);
+    if (!calPicked && today.slice(0, 7) === month) calPicked = today;
+    const cells = isoAdd(start, 35).slice(0, 7) === month ? 42 : 35;   // no last row of only next month
     let html = '<div class="cal-month"><div class="cal-month__dow">' +
       ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(n => `<span>${n}</span>`).join('') + '</div><div class="cal-month__grid">';
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < cells; i++) {
       const d = isoAdd(start, i), list = by.get(d) || [];
       const out = d.slice(0, 7) !== month;
-      html += `<button type="button" class="cal-cell${out ? ' is-out' : ''}${d === today ? ' is-today' : ''}${d === calPicked ? ' is-picked' : ''}" data-open-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ', ' + list.length + ' event' + (list.length > 1 ? 's' : '') : ''))}">
+      list.forEach(e => kinds.add(calKind(e)));
+      html += `<button type="button" class="cal-cell${out ? ' is-out' : ''}${d === today ? ' is-today' : ''}${d === calPicked ? ' is-picked' : ''}" data-pick-day="${d}" aria-pressed="${d === calPicked}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + count(list))}">
         <span class="cal-cell__num o-num">${escapeHtml(calDayName(d, { day: 'numeric' }))}</span>
-        <span class="cal-cell__evs">${list.slice(0, 3).map(e => `<span class="cal-cell__ev${e.calendar === 'work' ? ' is-work' : e.calendar === 'bill' ? ' is-bill' : ''}">${e.calendar === 'bill' ? '<i class="ph ph-coins" aria-hidden="true"></i> ' : ''}${escapeHtml(e.title)}</span>`).join('')}${list.length > 3 ? `<span class="cal-cell__more">+${list.length - 3}</span>` : ''}</span>
-        ${list.length ? `<span class="cal-cell__dots" aria-hidden="true">${'<i></i>'.repeat(Math.min(list.length, 4))}</span>` : ''}
+        <span class="cal-cell__evs">${list.slice(0, 3).map(e => `<span class="cal-cell__ev" data-cal="${calKind(e)}">${escapeHtml(e.title)}</span>`).join('')}${list.length > 3 ? `<span class="cal-cell__more">+${list.length - 3} more</span>` : ''}</span>
+        <span class="cal-cell__dots">${dots(list)}</span>
       </button>`;
     }
-    html += '</div></div>';
-    body.innerHTML = html;
+    body.innerHTML = html + `</div></div>${keyHtml()}<section class="cal-picked" aria-live="polite"></section>`;
+    // Tapping a day shows it underneath, instead of leaving the calendar (30 Dec 2026).
+    const box = body.querySelector('.cal-picked');
+    const drawPicked = () => {
+      const d = calPicked, list = d ? by.get(d) || [] : [];
+      box.innerHTML = !d ? '<p class="o-meta">Tap a day to see it here.</p>' : `<div class="cal-picked__head"><h2>${escapeHtml(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>${rel(d) ? `<span class="o-meta">${rel(d)}</span>` : ''}</div>
+        <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">Nothing on</li>'}</ul>
+        <div class="cal-picked__acts"><button type="button" class="o-btn o-btn--sm" data-add-on="${d}"><i class="ph ph-plus" aria-hidden="true"></i> Add to this day</button><button type="button" class="o-btn o-btn--quiet o-btn--sm" data-open-day="${d}">This day’s meetings</button></div>`;
+      wireDay(box);
+    };
+    body.querySelectorAll('[data-pick-day]').forEach(b => b.addEventListener('click', () => {
+      calPicked = b.dataset.pickDay;
+      body.querySelectorAll('[data-pick-day]').forEach(x => { x.classList.toggle('is-picked', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      drawPicked();
+      box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+    drawPicked();
   }
-  // A day, clicked in the week or the month, opens as that day's meetings,
-  // with a way back to this same view (9 Dec 2026).
-  body.querySelectorAll('[data-open-day]').forEach(b => b.addEventListener('click', () => {
+  body.querySelectorAll('[data-go-day]').forEach(b => b.addEventListener('click', () => {
+    const day = body.querySelector(`.cal-day[data-day="${b.dataset.goDay}"]`);
+    if (day) day.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+  wireDay(body.querySelector('.cal-week'));
+  function wireDay(root) {
+  if (!root) return;
+  // A day's name in the week, or its button under the month, opens that day's
+  // meetings, with a way back to this same view (9 Dec 2026).
+  root.querySelectorAll('[data-open-day]').forEach(b => b.addEventListener('click', () => {
     calPicked = b.dataset.openDay;
     showMeetingsScreen(null, null, b.dataset.openDay);
   }));
-  body.querySelectorAll('[data-add-on]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); openCalendarAdd(b.dataset.addOn); }));
+  root.querySelectorAll('[data-add-on]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); openCalendarAdd(b.dataset.addOn); main.scrollTop = 0; }));
   // A timed event opens on the Meetings tab, as that meeting (16 Nov 2026).
   const timed = (data.events || []).filter(e => !e.all_day);
   const openEv = el => {
@@ -17613,10 +18294,11 @@ async function drawCalendar(force) {
     const key = evKey(e);
     showMeetingsScreen(key, { key, title: e.title, date, time: hhmm(e.start), until: hhmm(e.end), where: e.where || '', calendar: e.calendar, prep: null });
   };
-  body.querySelectorAll('[data-meet-ev]').forEach(el => {
+  root.querySelectorAll('[data-meet-ev]').forEach(el => {
     el.addEventListener('click', ev => { ev.stopPropagation(); openEv(el); });
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openEv(el); } });
   });
+  }
 }
 
 // Google Calendar's own add screen, filled in: the way to add while the

@@ -6,7 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-import { hitFromGoogle, hitFromOpenLibrary, hitMatches, IDENTIFY_PROMPT, parseSeenBook, addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
+import { readingRun, type ReadingDay, hitFromGoogle, hitFromOpenLibrary, hitMatches, IDENTIFY_PROMPT, parseSeenBook, addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -2338,6 +2338,67 @@ function buildServer(): McpServer {
         .select("id, title").single();
       if (error) return fail(`Could not start it: ${error.message}`);
       return ok({ id: data.id, title: data.title, again: !!note, moved: false });
+    }
+  );
+
+  // Which days he read (30 Dec 2026): one line a day, for the streak and the
+  // reading log on the Books page. Both tools answer with the same JSON.
+  const readingDaysJson = async () => {
+    // PostgREST answers at most 1,000 rows a time, so read it in pages.
+    const rows: ReadingDay[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("reading_days").select("day, read, title, wanted_id").order("day").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      rows.push(...((data || []) as ReadingDay[]));
+      if (!data || data.length < 1000) break;
+    }
+    return JSON.stringify(readingRun(rows, londonToday()));
+  };
+
+  server.registerTool(
+    "reading_days",
+    {
+      title: "Reading Days",
+      description:
+        "The days Stewart read a book, his reading streak and his best run. Returns JSON {today, streak, best, passes: [days], days: [{day, read, title, wanted_id}]}. The first missed day in a week (Monday first) is a free pass; a second starts the count again. Use for \"what's my reading streak\", \"did I read yesterday\".",
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {},
+    },
+    async () => {
+      try { return { content: [{ type: "text" as const, text: await readingDaysJson() }] }; }
+      catch (err: unknown) { return { content: [{ type: "text" as const, text: `Could not read the reading days: ${(err as Error).message}` }], isError: true }; }
+    }
+  );
+
+  server.registerTool(
+    "log_reading_day",
+    {
+      title: "Log a Reading Day",
+      description:
+        "Say whether Stewart read on a day (\"I read today\", \"I read Emma yesterday\", \"I didn't read on Sunday\"). One line a day: logging a day again changes it. Not for finishing a book: that is log_book. Returns the same JSON as reading_days.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        day: z.string().optional().describe("YYYY-MM-DD; today if left out. Never a day to come"),
+        read: z.boolean().optional().describe("true (default) he read; false he did not"),
+        title: z.string().optional().describe("The book, if he said which. Leave out if he didn't"),
+        wanted_id: z.string().uuid().optional().describe("Its Reading now id, from want_to_read, if known"),
+      },
+    },
+    async ({ day, read, title, wanted_id }) => {
+      const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
+      const today = londonToday();
+      const d = day === undefined ? today : checkDay(day);
+      if (!d || d < "2000-01-01") return fail("The day must be written YYYY-MM-DD.");
+      if (d > today) return fail("That day hasn't come yet.");
+      const did = read !== false;
+      const name = (title || "").trim();
+      if (name.length > 300) return fail("That title is too long.");
+      const { error } = await supabase.from("reading_days").upsert({
+        day: d, read: did, title: did && name ? name : null, wanted_id: did && wanted_id ? wanted_id : null, updated_at: new Date().toISOString(),
+      }, { onConflict: "day" });
+      if (error) return fail(`Could not log the day: ${error.message}`);
+      try { return { content: [{ type: "text" as const, text: await readingDaysJson() }] }; }
+      catch (err: unknown) { return fail(`Logged it, but could not read the days back: ${(err as Error).message}`); }
     }
   );
 
