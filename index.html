@@ -2226,8 +2226,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     display: flex;
     gap: 8px;
   }
-  .journal-row .task-btn { padding: 9px 12px; }
+  .journal-row { align-items: center; margin-bottom: var(--s4); }
   .journal-row #journalToday { flex: 1; }
+  .journal-row #journalTemplateBtn { min-height: 44px; }
 
   .journal-row-sub {
     font-size: 12.5px;
@@ -2243,41 +2244,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
      The drawer shows one of two things: the archive, or the list of what needs
      doing. They share the shell but almost nothing else, because reading and
      doing want different furniture. */
-
-  .mode-row {
-    display: flex;
-    gap: 2px;
-    margin: 0 0 12px;
-    border-bottom: 1px solid var(--stone);
-  }
-
-  .mode-btn {
-    flex: 1;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--ink-3);
-    font-family: var(--mono);
-    font-size: 11px;
-    
-    padding: 7px 4px 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    margin-bottom: -1px;
-  }
-  .mode-btn:hover { color: var(--ink-2); }
-  .mode-btn[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent-mark); }
-  .mode-btn:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: -2px; }
-
-  /* The count only earns its place when there is something waiting. */
-  .mode-n {
-    font-size: 10px;
-    color: var(--fail-text);
-  }
-  .mode-btn[aria-pressed="true"] .mode-n { color: var(--accent-deep); }
 
   .task-group {
     font-family: var(--mono);
@@ -2551,29 +2517,18 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .o-rail__item.is-on i { color: var(--accent-mark); }
   .o-rail__item.is-on .ob-rail__label::after { content: ' · on'; color: var(--ink-3); }
   .drawer-title, .header-actions { display: none !important; }
-  /* Notes, Journal and Tasks are one place: tabs at the top of the list
-     (16 Nov 2026), in place of three items in the rail. */
-  /* Big tabs (16 Nov 2026): a segmented block, each tab an icon over its word. */
-  .drawer .mode-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s1); padding: var(--s1);
-    margin: 0 0 var(--s4); background: var(--stone); border: 0; border-radius: var(--r-md); }
-  .drawer .mode-btn { position: relative; flex-direction: column; gap: 2px; min-height: 60px; margin: 0; padding: var(--s2) var(--s1);
-    border: 0; border-radius: var(--r-sm); font-family: var(--type); font-size: var(--t-sm); color: var(--ink-2); }
-  .drawer .mode-btn i { font-size: 24px; color: var(--sec-ink, var(--ink-2)); }
-  .drawer .mode-btn:hover { color: var(--ink); background: color-mix(in oklab, var(--paper) 50%, transparent); }
-  .drawer .mode-btn[aria-pressed="true"] { color: var(--ink); background: var(--paper); border-bottom-color: transparent; }
-  /* The count of tasks due sits on the Tasks icon, like an app badge, so it
-     stays with the tab however wide the tab is (cards view, 16 Nov 2026). */
-  .drawer .mode-ic { position: relative; display: inline-block; line-height: 0; }
-  .drawer .mode-btn .mode-n { position: absolute; bottom: 55%; left: 70%; white-space: nowrap; font-family: var(--mono); font-size: 11px; line-height: 1;
-    padding: 3px 5px; border-radius: var(--r-sm); background: var(--fail); color: var(--on-ink); }
-  .drawer .mode-btn .mode-n:empty { display: none; }
-  .drawer .mode-btn[aria-pressed="true"] .mode-n { color: var(--on-ink); }
-  .drawer .mode-row[hidden] { display: none; }
-  .mode-btn[data-mode="notes"] { --sec: var(--heather); }
-  .mode-btn[data-mode="journal"] { --sec: var(--moss); }
-  .mode-btn[data-mode="tasks"] { --sec: var(--teal); }
-  .mode-btn[data-mode="lists"] { --sec: var(--sea); }
-  .mode-btn[data-mode] { --sec-ink: color-mix(in oklab, var(--sec) 70%, var(--ink)); }
+  /* Notes | Journal (31 Dec 2026): one switch across the top of the list. */
+  .nj-switch { display: flex; gap: 2px; padding: 4px; margin: 0 0 var(--s4); background: var(--stone); border-radius: var(--r-md); }
+  .nj-switch[hidden], .drawer-back[hidden] { display: none; }
+  .nj-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; border: 0;
+    border-radius: calc(var(--r-md) - 2px); background: none; color: var(--ink-2); font: inherit; font-size: var(--t-md); cursor: pointer; }
+  .nj-btn i { font-size: 20px; }
+  .nj-btn:hover { color: var(--ink); }
+  .nj-btn[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
+  .nj-btn[aria-pressed="true"] i { color: var(--accent-deep); }
+  .nj-btn:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
+  @media (max-width: 760px) { .drawer-title-row { margin-bottom: var(--s3); } }
+  .drawer-back { min-height: 44px; margin: 0 0 var(--s2) calc(-1 * var(--s2)); }
   /* The notes' own buttons, big enough to see at a glance. */
   .notes-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); }
   .notes-row[hidden] { display: none; }
@@ -2599,7 +2554,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .nr-btn i { font-size: 24px; color: var(--ink-2); }
   .nr-btn:hover { background: var(--stone); }
   .nr-btn:hover i { color: var(--accent-mark); }
-  .nr-new:focus-visible, .nr-btn:focus-visible, .mode-btn:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
+  .nr-new:focus-visible, .nr-btn:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
   /* New note / New list: one plain button on paper, no longer a black bar (v176). */
   .nr-add { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s5);
     border: 0; border-radius: var(--r-md); background: var(--paper); color: var(--ink); font: inherit; font-size: var(--t-md); cursor: pointer; }
@@ -2853,50 +2808,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .inbox-status:empty { display: none; }
   .inbox-item.is-busy { opacity: .7; }
   .inbox-empty { padding: var(--s5) 0; max-width: 46ch; }
-  /* Today (5 Nov 2026): tasks beside the hours; on the phone, two tabs. */
-  .today-screen { width: 100%; max-width: 1040px; padding: var(--s4) 0 var(--s8); container-type: inline-size; }
-  /* Too narrow for two columns (a phone, or a small window beside the drawer): tabs instead. */
-  @container (max-width: 700px) {
-    .today-screen .today-tabs { display: flex; }
-    .today-screen .today-grid { display: block; }
-    .today-screen .today-grid[data-show="tasks"] .today-hours, .today-screen .today-grid[data-show="hours"] .today-tasks { display: none; }
-    .today-screen .today-h { display: none; }
-  }
-  .today-screen .o-dateline { margin-bottom: var(--s2); }
-  .today-tabs { display: flex; margin-bottom: var(--s5); }
-  /* Journal is a tab everywhere (9 Dec 2026); on a wide screen To do and
-     Schedule still sit side by side, and Journal takes the page. */
-  .today-journal { display: none; }
-  .today-grid[data-show="journal"] { display: block; }
-  .today-grid[data-show="journal"] .today-tasks, .today-grid[data-show="journal"] .today-hours { display: none; }
-  .today-grid[data-show="journal"] .today-journal { display: block; }
-  .today-journal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
-  .today-journal__head .today-h { display: block !important; margin: 0; }
-  .today-journal__body .note-text { font-family: var(--read); font-size: 17px; line-height: 28px; max-width: 68ch; }
-  /* 9 Dec 2026 (Stewart): one tab, one thing, on a computer too; To do and
-     Schedule no longer sit side by side under each other's tab. */
-  .today-grid { display: block; max-width: 760px; }
-  .today-grid[data-show="tasks"] .today-hours, .today-grid[data-show="hours"] .today-tasks { display: none; }
-  .today-screen .today-tasks > .today-h, .today-screen .today-hours > .today-h { display: none; }
-  .today-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
-  .today-add { background: var(--paper); margin-bottom: var(--s3); }
-  .today-add input { min-height: 36px; }
-  .today-add input#todayAdd { flex: 1; min-width: 0; }
-  .today-add__today { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); white-space: nowrap; cursor: pointer; padding-right: var(--s2); }
-  .today-add__today input { min-height: 0; accent-color: var(--accent); width: 16px; height: 16px; }
-  .today-add__date { background: var(--paper); border: 1px solid var(--stone); border-radius: var(--r-sm); color: var(--ink); padding: 4px 6px; font: inherit; font-size: var(--t-sm); min-height: 32px; }
-  .today-journal__acts { display: inline-flex; align-items: center; gap: var(--s3); }
-  .today-tabs { overflow-x: auto; scrollbar-width: none; }
-  /* 9 Dec 2026 (Stewart): spread out and a little bolder. */
-  .today-tabs { gap: var(--s7); }
-  .today-tabs .o-tab { font-size: var(--t-lg); font-weight: 600; padding: var(--s3) 0; }
-  @media (max-width: 760px) { .today-tabs { gap: var(--s6); } }
-  .today-tasks .o-tasks { margin-bottom: var(--s3); }
-  .today-tasks .o-task.is-done { opacity: .6; transition: opacity .6s; }
-  .today-empty { padding: var(--s3) 0; list-style: none; }
-  .today-allday { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
-  .today-allday:empty { display: none; }
-  /* Sun and tides under the title, Stays above the tasks, Prep over the hours (5 Nov 2026). */
+  /* Sun and tides at the top of the Journal, the stays above To do (31 Dec 2026; both were on Today). */
   .today-sea { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s5); margin: 0 0 var(--s5); font-size: var(--t-sm); color: var(--ink-2); }
   .today-sea__item { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
   .today-sea__item i { align-self: center; font-size: 16px; color: var(--ink-3); }
@@ -2907,16 +2819,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-stays { margin-bottom: var(--s5); }
   .today-stays .o-tasks { margin-top: var(--s1); }
   .today-move-icon { flex: none; width: 20px; font-size: 18px; color: var(--ink-3); margin-top: 1px; text-align: center; }
-  .today-prep { background: var(--paper); border-radius: var(--r-md); padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
-  .today-prep__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-  .today-prep__body { margin: var(--s2) 0 0; }
   .today-prep__list { list-style: none; margin: var(--s2) 0 0; padding: 0; }
   .today-prep__list button { display: flex; justify-content: space-between; gap: var(--s3); width: 100%; padding: var(--s2) 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
   .today-prep__list li + li button { box-shadow: 0 -1px 0 var(--stone); }
   .today-prep__list button:hover .today-prep__title { color: var(--accent-deep, var(--accent)); }
   .today-prep__list .o-meta { flex: none; }
-  .o-day__block[data-prep] { cursor: pointer; }
-  .o-day__block[data-prep]:hover, .o-day__block[data-prep]:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: -1px; }
   .section-lead { max-width: 60ch; color: var(--ink-2); line-height: 1.6; margin: 0 0 var(--s5); }
   .section-links { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); }
   .section-links a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -3198,40 +3105,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .meet-file__what { margin: 0 0 var(--s3); }
   .meet-file__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2) var(--s3); }
   .meet-file__status { margin-right: auto; font-size: var(--t-sm); color: var(--ink-2); }
-  .today-prep__head > span { display: inline-flex; gap: var(--s1); }
-  .today-allday__item { background: var(--stone); border-radius: var(--r-sm); padding: var(--s1) var(--s3); font-size: var(--t-sm); }
-  .today-hours .o-day__block { background: var(--stone); font-size: var(--t-xs); }
-  .today-hours .o-day__block.is-work { background: color-mix(in oklab, var(--stone), var(--paper) 20%); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--stone); }
-  .today-hours .o-day__block small { margin-top: 1px; }
-  .today-cal-note:empty { display: none; }
-  .today-hours .o-day__block.is-plan { background: color-mix(in oklab, var(--heather), var(--paper) 78%); }
-  .today-plan { margin-bottom: var(--s3); }
-  /* The Morning plan (5 Nov 2026): a helper that suggests, Stewart confirms. */
-  .plan-screen { width: 100%; max-width: 720px; padding: var(--s4) 0 var(--s8); }
-  .plan-screen .o-dateline { margin-bottom: var(--s2); }
-  .plan-lede { margin: var(--s2) 0 var(--s6); max-width: 52ch; }
-  .plan-screen section { margin-bottom: var(--s7); }
-  .plan-h { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0 0 var(--s3); }
-  .plan-windows { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
-  .plan-window { display: flex; align-items: center; gap: var(--s2); }
-  .plan-window__x { flex: none; width: 44px; height: 44px; display: inline-grid; place-items: center; border: 0; background: none; color: var(--ink-2); border-radius: var(--r-md); cursor: pointer; font-size: 20px; }
-  .plan-window__x:hover { background: var(--stone); color: var(--ink); }
-  .plan-time { width: 7.5em; flex: 0 1 auto; min-height: 44px; font-family: var(--mono); background: var(--paper); }
-  .plan-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
-  .plan-task { display: flex; align-items: center; gap: var(--s3); background: var(--paper); border-radius: var(--r-md); padding: var(--s2) var(--s3); }
-  .plan-task.is-on { background: color-mix(in oklab, var(--accent), var(--paper) 88%); }
-  .plan-task__pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s3); min-height: 44px; cursor: pointer; }
-  .plan-task__pick input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
-  .plan-task__main { min-width: 0; display: grid; }
-  .plan-task__title { overflow-wrap: anywhere; }
-  .plan-task__mins { flex: none; min-height: 40px; border: 0; border-radius: var(--r-sm); background: var(--stone); color: var(--ink); font: inherit; font-size: var(--t-sm); padding: 0 var(--s2); }
-  .plan-task__mins:disabled { opacity: .45; }
-  .plan-blocks { list-style: none; margin: var(--s3) 0; padding: 0; display: grid; gap: var(--s2); }
-  .plan-blocks li { display: flex; gap: var(--s3); align-items: baseline; }
-  .plan-blocks__time { flex: none; color: var(--ink-2); min-width: 7.5em; }
-  .plan-unfit { margin: 0 0 var(--s3); }
-  .plan-status:empty { display: none; }
-  .today-cal-note { margin-top: var(--s3); }
   .ob-tab-icon { position: relative; display: inline-flex; }
   .ob-tab-n { position: absolute; top: -4px; left: 16px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
     background: var(--accent-mark); color: var(--on-ink); font-size: 10px; line-height: 16px; text-align: center; }
@@ -3283,12 +3156,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     html:has(.wv) .ob-tabbar, html.kb-open .ob-tabbar { display: none; }
     .more-screen { padding: var(--s5) var(--s4) var(--s8); }
     .inbox-screen { padding: var(--s5) var(--s4) var(--s8); }
-    .today-screen { padding: var(--s5) var(--s4) var(--s8); }
-    .today-tabs { display: flex; }
-    .today-grid { display: block; }
-    .today-grid[data-show="tasks"] .today-hours, .today-grid[data-show="hours"] .today-tasks { display: none; }
-    .today-screen .today-h { display: none; }
-    .plan-screen { padding: var(--s5) var(--s4) var(--s8); }
   }
 
   /* ---------- 5 Nov 2026: a quieter front screen ----------
@@ -3640,7 +3507,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
        Tasks, Meetings: teal (One Side's)     Stays: blossom (the Wishing Stream's)
      --sec is the part's colour; --sec-ink the same, nudged towards the ink
      so it reads as text and icons in light and dark. */
-  [data-view="today"], [data-view="plan"], [data-go="today"], [data-go="plan"], .today-screen, .plan-screen { --sec: var(--ochre); }
+  
   [data-view="inbox"], [data-go="inbox"], .inbox-screen, [data-view="calendar"], [data-go="calendar"], [data-section="calendar"] { --sec: var(--sea); }
   [data-view="notes"], [data-go="statsBtn"], [data-go="newBtn"] { --sec: var(--heather); }
   [data-view="journal"], [data-go="modeJournal"], [data-view="money"], [data-go="money"], [data-section="money"] { --sec: var(--moss); }
@@ -3648,7 +3515,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   [data-view="tasks"], [data-go="modeTasks"], [data-view="meetings"], [data-go="meetings"], [data-section="meetings"] { --sec: var(--teal); }
   [data-view="stays"], [data-go="stays"], [data-section="stays"] { --sec: var(--blossom); }
   #statsBtn { --sec: var(--heather); }
-  :is([data-view], [data-go], [data-section], .today-screen, .plan-screen, .inbox-screen, #statsBtn) { --sec-ink: color-mix(in oklab, var(--sec, var(--accent)) 70%, var(--ink)); --sec-tint: color-mix(in oklab, var(--sec, var(--accent)), var(--paper) 84%); }
+  :is([data-view], [data-go], [data-section], .inbox-screen, #statsBtn) { --sec-ink: color-mix(in oklab, var(--sec, var(--accent)) 70%, var(--ink)); --sec-tint: color-mix(in oklab, var(--sec, var(--accent)), var(--paper) 84%); }
 
   /* The menu: every icon in its colour; the open one sits on a tint. */
   .o-rail__item:is([data-view], #statsBtn) i { color: var(--sec-ink); }
@@ -3660,7 +3527,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .more-screen .o-stone[data-go] > i { color: var(--sec-ink, var(--ink-2)); }
 
   /* Each page's one italic word takes its colour. */
-  :is(.today-screen, .plan-screen, .inbox-screen, .section-screen) .more-title em { color: var(--sec-ink); }
+  :is(.inbox-screen, .section-screen) .more-title em { color: var(--sec-ink); }
 
   /* Notes keep their card colour in the list too. */
   .card-row[data-tint="heather"] { --tint: var(--heather); } .card-row[data-tint="sea"] { --tint: var(--sea); } .card-row[data-tint="teal"] { --tint: var(--teal); }
@@ -3676,10 +3543,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .today-sea__item.is-tide.is-next b { color: color-mix(in oklab, var(--sea) 82%, var(--ink)); }
   .today-stays { background: color-mix(in oklab, var(--blossom), var(--paper) 88%); border-radius: var(--r-md); padding: var(--s3) var(--s4) var(--s2); }
   .today-stays .o-task__tick, .section-stays .o-task__tick { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--blossom) 70%, var(--paper)); }
-  .today-prep { background: color-mix(in oklab, var(--teal), var(--paper) 88%); }
-  .today-hours .o-day__block:not(.is-work):not(.is-plan) { background: color-mix(in oklab, var(--sea), var(--paper) 80%); }
-  .today-hours .o-day__block.is-work { background: color-mix(in oklab, var(--teal), var(--paper) 88%); box-shadow: none; }
-  .today-allday__item { background: color-mix(in oklab, var(--ochre), var(--paper) 78%); }
 
   /* Tasks: teal rings, so a list of them has some life. */
   .o-task__tick { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--teal) 65%, var(--paper)); }
@@ -3751,7 +3614,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   }
 
 /* ── Night tide: final overrides (keep last). One accent for every section, fills not tints. ── */
-[data-view],[data-go],[data-section],.mode-btn,#statsBtn{--sec:var(--accent)}
+[data-view],[data-go],[data-section],#statsBtn{--sec:var(--accent)}
 .o-rail__item[data-view]:is(.is-current,[aria-current]){background:var(--stone); color:var(--ink)}
 .o-tabbar [data-view]:is(.is-current,[aria-current]){color:var(--accent-deep)}
 .card-row.selected,.card-row[data-tint].selected{background:var(--stone)}
@@ -3770,7 +3633,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 /* 8 Dec 2026: the round floating new-note button is gone; New note is the + at the top of the list. */
 
 /* ── Ask Claude panel (7 Dec 2026) ── */
-.ob-kbd{margin-left:auto; font:500 11px/1 var(--mono); color:var(--ink-3)}
 .ob-ask{position:fixed; top:0; right:0; bottom:0; width:min(420px,100vw); z-index:30; display:flex; flex-direction:column;
   background:var(--side); color:var(--ink); box-shadow:-1px 0 0 var(--stone)}
 .ob-ask[hidden]{display:none}
@@ -3804,6 +3666,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-ask__steps ol{margin:var(--s1) 0 0; padding-left:1.4em; font:12.5px/1.5 var(--sans); color:var(--ink-2)}
 .ob-ask__filter{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s2) var(--s4) var(--s1); padding:8px 10px; border-radius:var(--r-md);
   background:var(--gold-tint); color:var(--ink); font:12.5px/1.4 var(--sans)}
+.ob-ask__filter[hidden]{display:none}
 .ob-ask__filter i{color:var(--gold); font-size:14px}
 .ob-ask__filter span{flex:1 1 180px; min-width:0}
 .ob-ask__filter button{border:0; background:none; color:var(--accent-deep); font:600 12.5px/1 var(--sans); cursor:pointer; padding:6px 0; min-height:28px}
@@ -3931,18 +3794,17 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .body-link { border-bottom-color: color-mix(in oklab, var(--accent) 40%, transparent); }
 .body-link:hover { border-bottom-color: var(--accent); }
 .card-row.referencing .card-row-body { background: var(--accent-tint); }
-/* Calendar and Today's hours */
+/* Calendar */
 [data-view="calendar"], [data-go="calendar"], [data-section="calendar"], [data-view="lists"], [data-go="modeLists"] { --sec: var(--accent); }
 .cal-tabs .o-tab[data-cal-tab="calendar"] i { color: var(--accent-deep); }
-.cal-ev, .cal-cell__ev, .today-hours .o-day__block:not(.is-work):not(.is-plan) { background: var(--accent-tint); }
-.cal-ev.is-allday, .today-allday__item { background: var(--stone); }
+.cal-ev, .cal-cell__ev { background: var(--accent-tint); }
+.cal-ev.is-allday { background: var(--stone); }
 .cal-cell__dots i { background: var(--accent); }
 .cal-day.is-today .cal-day__num, .cal-cell.is-today .cal-cell__num { background: var(--accent-mark); color: var(--on-ink); }
 .cal-cell.is-today, .cal-day.is-today { background: var(--stone); }
 .cal-add, .meet-transcript { background: var(--stone); }
 .meet-keep { background: var(--gold-tint); }
 /* Lists */
-.mode-btn[data-mode="lists"] { --sec: var(--accent); }
 .lst-row:hover, .lst-row.is-current { background: var(--stone); }
 .lst-row > i, .lst-head .more-title em { color: var(--accent-deep); }
 /* Statistics: plain tiles, teal bars */
@@ -4616,17 +4478,22 @@ a.books-link { display: inline-flex; align-items: center; }
     <!-- 7 Dec 2026 (Night tide v1.0): four front doors — Search, Notes, Today, More.
          Journal, Tasks, Lists, Calendar, Stays, Money, Statistics and this
          device's settings all moved to the More screen. -->
-    <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" title="Notes"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
-    <button type="button" class="o-rail__item" data-go="today" data-view="today" data-also="plan tasks lists journal" title="Today: tasks beside the hours"><i class="ph ph-sun"></i><span class="ob-rail__label">Today</span><span class="o-num ob-rail__n" data-task-n></span></button>
+    <!-- 31 Dec 2026 (Stewart): Today is gone. Journal is the other side of
+         Notes; Lists, with To do inside, is in More. -->
+    <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" data-also="journal" title="Notes and Journal"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
     <button type="button" class="o-rail__item" data-go="calendar" data-view="calendar" data-also="meetings" title="Calendar: the week or month, and meetings"><i class="ph ph-calendar-blank"></i><span class="ob-rail__label">Calendar</span></button>
-    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="stays money" title="Your other apps, statistics and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span></button>
-    <button type="button" class="o-rail__item ob-ask-go" data-ask-open title="Ask about this page, your notes or the web (⌘J)"><i class="ph ph-chat-circle-dots"></i><span class="ob-rail__label">Ask</span><kbd class="ob-kbd">⌘J</kbd></button>
+    <!-- 31 Dec 2026 (Stewart): Health and Books took the places Today and Ask had;
+         Ask is in More (and still ⌘J). -->
+    <button type="button" class="o-rail__item" data-go="health" data-view="health" title="Health: food, exercise and the sunrise swims"><i class="ph ph-heartbeat"></i><span class="ob-rail__label">Health</span></button>
+    <button type="button" class="o-rail__item" data-go="books" data-view="books" title="Books: your library, streak and reading log"><i class="ph ph-books"></i><span class="ob-rail__label">Books</span></button>
+    <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="stays money lists tasks" title="Lists and to do, your other apps, statistics and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span><span class="o-num ob-rail__n" data-task-n></span></button>
     <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
     <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
   </nav>
 
   <div class="drawer">
     <div class="drawer-header">
+      <button type="button" class="o-btn o-btn--quiet o-btn--sm drawer-back" id="drawerBack" hidden><i class="ph ph-caret-left" aria-hidden="true"></i> <span></span></button>
       <div class="drawer-title-row">
         <h1 class="drawer-title">Notes</h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
@@ -4660,14 +4527,16 @@ a.books-link { display: inline-flex; align-items: center; }
         </div>
       </div>
 
-      <!-- The four tabs were taken off the screen on 16 Nov 2026 (v176): they
-           repeated the bar at the bottom. They stay here, hidden, as the
-           controls the rail, the bar and More press. -->
-      <div class="mode-row" id="modeRow" hidden>
-        <button class="mode-btn" id="modeNotes" type="button" data-mode="notes" aria-pressed="true"><i class="ph ph-notebook" aria-hidden="true"></i><span>Notes</span></button>
-        <button class="mode-btn" id="modeJournal" type="button" data-mode="journal" aria-pressed="false"><i class="ph ph-book-open-text" aria-hidden="true"></i><span>Journal</span></button>
-        <button class="mode-btn" id="modeTasks" type="button" data-mode="tasks" aria-pressed="false"><span class="mode-ic"><i class="ph ph-check-square" aria-hidden="true"></i><span class="mode-n" id="modeTasksN"></span></span><span>Tasks</span></button>
-        <button class="mode-btn" id="modeLists" type="button" data-mode="lists" aria-pressed="false"><i class="ph ph-list-bullets" aria-hidden="true"></i><span>Lists</span></button>
+      <!-- Notes and Journal are two sides of one place (31 Dec 2026). To do and
+           Lists are reached from More; their buttons stay hidden as the
+           controls More and the way back press. -->
+      <div class="nj-switch" id="modeRow" role="group" aria-label="Notes or Journal">
+        <button class="nj-btn" id="modeNotes" type="button" data-mode="notes" aria-pressed="true"><i class="ph ph-notebook" aria-hidden="true"></i>Notes</button>
+        <button class="nj-btn" id="modeJournal" type="button" data-mode="journal" aria-pressed="false"><i class="ph ph-book-open-text" aria-hidden="true"></i>Journal</button>
+      </div>
+      <div hidden>
+        <button id="modeTasks" type="button" aria-pressed="false">To do <span id="modeTasksN"></span></button>
+        <button id="modeLists" type="button" aria-pressed="false">Lists</button>
       </div>
 
       <!-- Search stays folded away until asked for: the rail's Search on a
@@ -4693,8 +4562,8 @@ a.books-link { display: inline-flex; align-items: center; }
       </div>
 
       <div class="journal-row" id="journalRow" hidden>
-        <button class="task-btn" id="journalToday" type="button">Today’s entry</button>
-        <button class="task-btn ghost" id="journalTemplateBtn" type="button"
+        <button class="nr-add" id="journalToday" type="button"><i class="ph ph-pencil-simple" aria-hidden="true"></i>Today’s entry</button>
+        <button class="o-btn o-btn--quiet" id="journalTemplateBtn" type="button"
                 title="The headings every new entry starts with">Template</button>
       </div>
 
@@ -4789,14 +4658,14 @@ a.books-link { display: inline-flex; align-items: center; }
 <nav class="o-tabbar ob-tabbar" id="tabbar" aria-label="Sections">
   <!-- 7 Dec 2026 (Night tide v1.0): four places — Notes, Today, Search, More —
        and one new-note button in thumb reach. -->
-  <button type="button" data-go="modeNotes" data-view="notes"><i class="ph ph-notebook"></i>Notes</button>
-  <button type="button" data-go="today" data-view="today" data-also="plan tasks lists journal"><i class="ph ph-sun"></i>Today</button>
+  <button type="button" data-go="modeNotes" data-view="notes" data-also="journal"><i class="ph ph-notebook"></i>Notes</button>
   <!-- 9 Dec 2026: Calendar in the bar, out of More (Stewart). -->
   <button type="button" data-go="calendar" data-view="calendar" data-also="meetings"><i class="ph ph-calendar-blank"></i>Calendar</button>
-  <!-- 9 Dec 2026: Journal left the bar again; it is a tab in Today (and in More). -->
-  <!-- 8 Dec 2026: Claude moved here from a floating button over the page. -->
-  <button type="button" data-ask-open aria-label="Ask"><i class="ph ph-chat-circle-dots"></i>Ask</button>
-  <button type="button" data-go="more" data-view="more" data-also="stays money"><i class="ph ph-dots-three-circle"></i>More</button>
+  <!-- 31 Dec 2026: Today left the bar; Journal is the switch at the top of Notes. -->
+  <!-- 31 Dec 2026 (Stewart): Health and Books in place of Today and Ask, which is in More. -->
+  <button type="button" data-go="health" data-view="health"><i class="ph ph-heartbeat"></i>Health</button>
+  <button type="button" data-go="books" data-view="books"><i class="ph ph-books"></i>Books</button>
+  <button type="button" data-go="more" data-view="more" data-also="stays money lists tasks"><i class="ph ph-dots-three-circle"></i>More</button>
 </nav>
 
 <script>
@@ -6876,11 +6745,11 @@ const SCREEN_SHOWS = {
   books: () => showBooksScreen('home'),
   ...Object.fromEntries(['read', 'reading', 'want', 'log', 'add', 'form'].map(t => ['books-' + t, () => showBooksScreen(t)])),
   'books-library': () => showBooksScreen('read'),
-  // The Inbox and the Morning plan were taken out (16 Nov 2026); an old Back
-  // entry for either opens Today instead.
-  inbox: () => showTodayScreen(),
-  today: () => showTodayScreen(),
-  plan: () => showTodayScreen(),
+  // Screens since taken out (the Inbox and Morning plan 16 Nov, Today 31 Dec
+  // 2026): an old Back entry for one opens the notes.
+  inbox: () => setViewMode('notes'),
+  today: () => setViewMode('notes'),
+  plan: () => setViewMode('notes'),
 };
 
 function recordScreen(id) {
@@ -6900,7 +6769,7 @@ function restoreNav(state) {
     else if (SECTION_SCREENS[state.screen]) showSectionScreen(state.screen);
     return;
   }
-  if (state.view !== viewMode || main.querySelector('.more-screen, .inbox-screen, .today-screen, .plan-screen, .section-screen')) setViewMode(state.view);
+  if (state.view !== viewMode || main.querySelector('.more-screen, .inbox-screen, .section-screen')) setViewMode(state.view);
   if (state.view === 'tasks') {
     if (!state.task) { showTaskEmptyState(); return; }
     const open = () => {
@@ -6953,13 +6822,13 @@ function restoreNav(state) {
 // A Back button on every page reached from another (9 Dec 2026, Stewart:
 // "I need a back button... to go back to the previous page you're on"). It
 // steps back through the same history the browser's own Back uses. Not on the
-// top pages (Today, More, an empty notes page) or where a page has its own.
+// top pages (Health, Books, More, an empty notes page) or where a page has its own.
 const pageBack = document.createElement('button');
 pageBack.type = 'button';
 pageBack.className = 'o-btn o-btn--quiet o-btn--sm page-back';
 pageBack.innerHTML = '<i class="ph ph-caret-left" aria-hidden="true"></i> Back';
 pageBack.addEventListener('click', () => {
-  // A note opened from Today goes back to Today, edited or not (9 Dec 2026).
+  // A note opened from a book goes back to it, edited or not.
   if (noteReturn && (editingId === noteReturn.id || selectedIndex === noteReturn.id)) {
     const r = noteReturn;
     if (!confirmLeavingEdit()) return;
@@ -6972,8 +6841,8 @@ pageBack.addEventListener('click', () => {
 function placePageBack() {
   const st = history.state && history.state.ob ? history.state : null;
   const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : b.getClientRects().length > 0);
-  const skip = !st || !st.depth || !main.firstElementChild || own
-    || main.querySelector('.empty-state, .today-screen, .more-screen:not(.section-screen) > .more-title');
+  const skip = !st || !st.depth || !main.firstElementChild || own || /^(books|app-health)$/.test(st.screen || '')
+    || main.querySelector('.empty-state, .more-screen:not(.section-screen) > .more-title');
   if (skip) { if (pageBack.parentNode) pageBack.remove(); return; }
   if (main.firstElementChild !== pageBack) main.prepend(pageBack);
 }
@@ -8862,14 +8731,11 @@ function wireCleanButton(card, focusEl) {
 }
 const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
 
-let composeReturn = null;
-// A note opened from somewhere other than a list (a journal entry from Today,
-// 9 Dec 2026): its back button returns there instead of to the notes.
+// A note opened from somewhere other than a list (a book's own page): its back button returns there instead of to the notes.
 let noteReturn = null;
 let taskOpenedElsewhere = false;
 function showComposer(prefill, parentId, opts) {
   opts = opts || {};
-  const returnTo = composeReturn; composeReturn = null;
   selectedIndex = null;
   editingId = null;
   closeReference();
@@ -9115,14 +8981,14 @@ function showComposer(prefill, parentId, opts) {
     if (savedId) {
       if (editorFlush === flushHere) editorFlush = null;
       auto.flush().catch(err => autosaveFailed('a note', err));
-      if (returnTo) returnTo(); else showEmptyState();
+      showEmptyState();
       return;
     }
     if (snapshot() !== original && textEl.value.trim() && !confirm('Throw away this new note?')) return;
     if (editorFlush === flushHere) editorFlush = null;
     clearDraft();
     rescueDrop(rescueKey);
-    if (returnTo) returnTo(); else showEmptyState();
+    showEmptyState();
   });
 
   // Done: file it (if not already), then open the note.
@@ -12973,22 +12839,33 @@ async function loadTasks(keepSelection) {
   }
 }
 
-const taskDueWords = () => { const n = document.getElementById('modeTasksN'); return n ? n.textContent : ''; };
 function renderTaskCount() {
-  const el = document.getElementById('modeTasksN');
-  if (!el) return;
   const today = todayISO();
   // The badge counts what is actually pressing, not the size of the list —
   // a number that only ever grows stops meaning anything.
   const pressing = allTasks.filter(t =>
     t.owner !== 'claude' && t.status !== 'done' && t.status !== 'dropped' &&
     t.due_date && daysBetween(today, t.due_date) <= 0).length;
-  // Said in words, as a badge (16 Nov 2026): a bare "9" in the tab's corner
-  // read as a stray digit.
-  el.textContent = pressing ? pressing + ' due' : '';
-  document.querySelectorAll('[data-task-n]').forEach(n => { n.textContent = pressing ? pressing + ' due' : ''; });
-  const tab = document.getElementById('modeTasks');
-  if (tab) tab.title = pressing ? pressing + ' task' + (pressing === 1 ? '' : 's') + ' due today or overdue' : 'Tasks';
+  setDueCount(pressing);
+}
+
+let dueCount = null;   // null until the tasks have been read
+const dueWords = () => dueCount === null ? 'Tasks, with dates and projects' : dueCount ? dueCount + ' due today or late' : 'Nothing due today';
+// Said in words (16 Nov 2026): a bare "9" in a corner read as a stray digit.
+function setDueCount(n) {
+  dueCount = n;
+  const short = n ? n + ' due' : '';
+  document.querySelectorAll('#modeTasksN, [data-task-n]').forEach(x => { x.textContent = short; });
+  document.querySelectorAll('[data-due-words]').forEach(x => { x.textContent = dueWords(); });
+  document.querySelectorAll('[data-more-due]').forEach(x => { x.textContent = 'To do: ' + n + ' due today or late'; x.hidden = !n; });
+}
+
+// How many are due, without opening the task list: for Lists and More.
+async function refreshDueCount() {
+  try {
+    const raw = JSON.parse(await callTool('list_tasks', { format: 'json', owner: 'me', due_before: todayISO(), limit: 100 }));
+    if (Array.isArray(raw)) setDueCount(raw.filter(t => t.status !== 'done' && t.status !== 'dropped').length);
+  } catch (_) { /* the words stay as they were */ }
 }
 
 // ---------- tasks shown on the note they came from ----------
@@ -13275,6 +13152,7 @@ const TICK_SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" st
 
 function renderTaskList() {
   listScroll.innerHTML = '';
+  if (taskFilter === 'open') listScroll.appendChild(staysBox);
 
   if (!allTasks.length) {
     const status = document.createElement('div');
@@ -13897,6 +13775,7 @@ async function loadJournal() {
 
 function renderJournalList() {
   listScroll.innerHTML = '';
+  listScroll.appendChild(seaBox);
   if (!journalLoaded) return;
   listScroll.appendChild(renderDayCalendar());
 
@@ -14148,14 +14027,10 @@ async function journalWhenReady() {
 
 async function openTodaysJournal() {
   if (!confirmLeavingEdit()) return;
-  // Started from Today, Cancel goes back to Today (9 Dec 2026).
-  composeReturn = main.querySelector('.today-screen') ? showTodayScreen : null;
   if (!(await journalWhenReady())) return;
   const today = todayISO();
   const existing = allJournal.find(t => journalDate(t) === today);
   if (existing) {
-    noteReturn = composeReturn ? { id: existing.id, label: '← Back to Today', go: showTodayScreen } : null;
-    composeReturn = null;
     selectThought(existing);
     startEdit(existing, existing.content.length,
       morningWanted(existing.content) ? { fill: journalMorning(today) } : null);
@@ -14227,7 +14102,7 @@ function setViewMode(mode) {
   const lists = mode === 'lists';
 
   const head = document.querySelector('.drawer-title');
-  if (head) head.textContent = notes ? 'Notes' : ({ journal: 'Journal', tasks: 'Tasks', lists: 'Lists' })[mode];
+  if (head) head.textContent = notes ? 'Notes' : ({ journal: 'Journal', tasks: 'To do', lists: 'Lists' })[mode];
   const compose = document.getElementById('composeBtn');
   if (compose) compose.hidden = !notes;
   document.getElementById('modeLists').setAttribute('aria-pressed', String(lists));
@@ -14235,6 +14110,10 @@ function setViewMode(mode) {
   document.getElementById('modeNotes').setAttribute('aria-pressed', String(notes));
   document.getElementById('modeJournal').setAttribute('aria-pressed', String(journal));
   document.getElementById('modeTasks').setAttribute('aria-pressed', String(tasks));
+  document.getElementById('modeRow').hidden = !notes && !journal;
+  const back = document.getElementById('drawerBack');
+  back.hidden = !tasks && !lists;
+  back.querySelector('span').textContent = tasks ? 'Lists' : 'More';
   document.getElementById('searchRow').hidden = !notes;
   document.getElementById('taskAddRow').hidden = !tasks;
   document.getElementById('journalRow').hidden = !journal;
@@ -14259,13 +14138,16 @@ function setViewMode(mode) {
     renderTaskFilters();
     showTaskEmptyState();
     loadTasks(false);
+    loadDayExtras();
   } else if (journal) {
     chipRow.innerHTML = '';
     showEmptyState();
     journalReady = loadJournal();
+    loadDayExtras();
   } else if (lists) {
     chipRow.innerHTML = '';
     loadLists(false);
+    refreshDueCount();
   } else {
     chipRow.innerHTML = '';
     renderChips();
@@ -14274,6 +14156,12 @@ function setViewMode(mode) {
   }
   recordNav();
 }
+
+// To do goes back to Lists, and Lists to More (31 Dec 2026).
+document.getElementById('drawerBack').addEventListener('click', () => {
+  if (viewMode === 'tasks') { if (confirmLeavingEdit()) setViewMode('lists'); }
+  else showMoreScreen();
+});
 
 // Switching to the task list mid-edit is the exact way notes were being lost —
 // go and look something up, come back, the writing is gone.
@@ -14344,14 +14232,23 @@ function listSummary(l) {
 
 function renderListRows() {
   if (viewMode !== 'lists') return;
+  // To do heads the lists (31 Dec 2026, Stewart: "can to do be a subset of
+  // lists?"). It opens the task list, which keeps its own dates and projects.
+  const todo = `<li><button type="button" class="lst-row lst-row--todo" id="listTodo">
+      <i class="ph ph-check-square" aria-hidden="true"></i>
+      <span class="lst-row__main"><span class="lst-row__name">To do</span><span class="lst-row__sub" data-due-words>${escapeHtml(dueWords())}</span></span>
+    </button></li>`;
+  const openTodo = () => document.getElementById('listTodo').addEventListener('click', () => { if (confirmLeavingEdit()) setViewMode('tasks'); });
   if (!allLists.length) {
-    listScroll.innerHTML = '<p class="o-meta lst-empty">No lists yet. Press New list, give it a name and pick what kind it is.</p>';
+    listScroll.innerHTML = '<ul class="lst-rows">' + todo + '</ul><p class="o-meta lst-empty">No lists yet. Press New list, give it a name and pick what kind it is.</p>';
+    openTodo();
     return;
   }
-  listScroll.innerHTML = '<ul class="lst-rows">' + allLists.map(l => `<li><button type="button" class="lst-row${l.id === openListId ? ' is-current' : ''}" data-list="${escapeAttr(l.id)}">
+  listScroll.innerHTML = '<ul class="lst-rows">' + todo + allLists.map(l => `<li><button type="button" class="lst-row${l.id === openListId ? ' is-current' : ''}" data-list="${escapeAttr(l.id)}">
       <i class="ph ${listKind(l.kind)[1]}" aria-hidden="true"></i>
       <span class="lst-row__main"><span class="lst-row__name">${escapeHtml(l.name)}</span><span class="lst-row__sub">${escapeHtml(listSummary(l))}</span></span>
     </button></li>`).join('') + '</ul>';
+  openTodo();
   listScroll.querySelectorAll('[data-list]').forEach(b => b.addEventListener('click', () => { drawList(b.dataset.list); }));
 }
 
@@ -14738,11 +14635,12 @@ function openFromLink() {
 // and Health joined it); and Settings, a screen of its own for the things a
 // device needs now and then (colours, refresh, lock).
 const MORE_ITEMS = [
-  // 9 Dec 2026 (Stewart): Today is the hub. Tasks, Lists and Journal moved
-  // into its tabs and Calendar has its own place in the bar and rail, so
-  // More keeps the apps, Statistics and Settings.
-  // 11 Dec 2026: Books, every book read, year by year.
-  ['books', 'ph-books', 'Books', 'Your library, streak and reading log'],
+  // 31 Dec 2026 (Stewart): Today went, so Lists came back here, with To do
+  // inside it. Journal is the switch at the top of Notes.
+  ['modeLists', 'ph-list-checks', 'Lists', 'To do, shopping, packing and the rest'],
+  // Ask left the bar on 31 Dec 2026: he almost never used it there. Books and
+  // Health have their own places in the bar, so they are not repeated here.
+  ['ask', 'ph-chat-circle-dots', 'Ask', 'A question about your notes, or the web'],
   ['statsBtn', 'ph-chart-bar', 'Statistics', 'The shape of the archive'],
   // 24 Dec 2026: System health, moved here from AI Desk.
   ['system', 'ph-pulse', 'System health', 'Whether everything that runs by itself is working'],
@@ -14757,6 +14655,8 @@ const MORE_APPS = [
   ['money', 'ph-coins', 'Money', 'Our accounts, buckets and what is left to review', 'https://money.thewishingstream.com/#overview'],
   ['health', 'ph-heartbeat', 'Health', 'Food, exercise and the sunrise swims', 'https://health.thewishingstream.com/'],
 ];
+// The apps with a place of their own in the bar and rail are not listed in More.
+const inBar = id => !!document.querySelector('#tabbar [data-go="' + id + '"]');
 const SETTINGS_ITEMS = [
   ['refreshBtn', 'ph-arrows-clockwise', 'Refresh', 'Fetch the archive again'],
   ['lockBtn', 'ph-lock', 'Lock', 'Forget the access key on this device'],
@@ -14769,7 +14669,7 @@ const MORE_COLOUR = { trips: 'blue', money: 'sand', health: 'violet', books: 'vi
 function moreStonesHtml(items) {
   return `<div class="o-stones">${items.map(([id, icon, label, sub, url]) => {
     const inner = `<i class="ph ${icon}" aria-hidden="true"></i>
-          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(id === 'modeTasks' && taskDueWords() ? taskDueWords() : sub)}</span></span>`;
+          <span class="o-stone__main"><span class="o-stone__title">${label}</span><span class="o-stone__sub">${escapeHtml(sub)}</span>${id === 'modeLists' ? '<span class="o-stone__sub" data-more-due hidden></span>' : ''}</span>`;
     // Apps open inside this one, with Back to More (9 Dec 2026, Stewart).
     if (url) return `
         <button type="button" class="o-stone" data-c="${MORE_COLOUR[id] || 'teal'}" data-app="${escapeAttr(id)}">${inner}<i class="ph ph-caret-right more-out" aria-hidden="true"></i></button>`;
@@ -14783,11 +14683,11 @@ function moreStonesHtml(items) {
 
 function moreItemsShown(list) {
   return list.filter(([id]) => {
-    if (id === 'plan' || id === 'books' || id === 'system' || id === 'usage' || SECTION_SCREENS[id]) return true;
+    if (id === 'ask' || id === 'system' || id === 'usage' || SECTION_SCREENS[id]) return true;
     if (id === 'speakNote') return !!micButtonHtml();
     if (id === 'recordNote') return CAN_RECORD;
     const el = document.getElementById(id);
-    return el && !(el.hidden && id !== 'importBtn' && id !== 'statsBtn' && id !== 'newBtn' && id !== 'modeTasks');
+    return el && !(el.hidden && id !== 'importBtn' && id !== 'statsBtn' && id !== 'newBtn');
   });
 }
 
@@ -14800,12 +14700,13 @@ function showMoreScreen() {
   main.innerHTML = `
     <div class="more-screen fam">
       <h1 class="more-title">More</h1>
-      <section class="fam-p"><div class="fam-p__head"><h2>Apps</h2></div>${moreStonesHtml(MORE_APPS)}</section>
+      <section class="fam-p"><div class="fam-p__head"><h2>Apps</h2></div>${moreStonesHtml(MORE_APPS.filter(([id]) => !inBar(id)))}</section>
       <section class="fam-p"><div class="fam-p__head"><h2>This archive</h2></div>${moreStonesHtml(moreItemsShown(MORE_ITEMS))}</section>
       <section class="fam-p">${moreStonesHtml([['settings', 'ph-gear-six', 'Settings', 'Colours, refresh and lock']])}</section>
     </div>`;
   wireMoreButtons();
   sayHealthOnMore();
+  refreshDueCount();
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('more');
@@ -14978,19 +14879,20 @@ function showAppScreen(key) {
   if (!a || !a[4]) { showMoreScreen(); return; }
   if (!confirmLeavingEdit()) return;
   recordScreen('app-' + key);
+  // An app in the bar has no way back to show: the bar is it.
   main.innerHTML = `
-    <div class="app-screen">
+    <div class="app-screen" data-screen-app="${escapeAttr(key)}">
       <div class="app-screen__bar">
-        <button type="button" class="o-btn o-btn--quiet o-btn--sm own-back" data-app-back><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
+        ${inBar(key) ? '' : '<button type="button" class="o-btn o-btn--quiet o-btn--sm own-back" data-app-back><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>'}
         <span class="app-screen__title">${escapeHtml(a[2])}</span>
         <a class="o-btn o-btn--quiet o-btn--sm" href="${escapeAttr(a[4])}" target="_blank" rel="noopener" title="Open ${escapeAttr(a[2])} in its own tab">Own tab <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
       </div>
       <iframe class="app-screen__frame" src="${escapeAttr(a[4])}" title="${escapeAttr(a[2])}" allow="clipboard-read; clipboard-write; camera; microphone; geolocation"></iframe>
     </div>`;
-  main.querySelector('[data-app-back]').addEventListener('click', () => showMoreScreen());
+  main.querySelector('[data-app-back]')?.addEventListener('click', () => showMoreScreen());
   main.scrollTop = 0;
   app.classList.add('detail-open');
-  syncNav('more');
+  syncNav(inBar(key) ? key : 'more');
 }
 
 function showSettingsScreen() {
@@ -15031,20 +14933,16 @@ function wireMoreButtons() {
     const id = b.dataset.go;
     if (id === 'more') { showMoreScreen(); return; }
     if (id === 'settings') { showSettingsScreen(); return; }
-    if (id === 'books') { showBooksScreen('home'); return; }
+    if (id === 'ask') { window.obAskOpen(); return; }
     if (id === 'system') { showSystemScreen(); return; }
-    if (id === 'modeTasks') { openAllTasks(); return; }
     if (/^mode/.test(id)) {
-      // Journal or Lists: the drawer shows it; on a computer the More screen clears.
+      // Lists: always its first page, with no list open.
       if (!confirmLeavingEdit()) return;
-      const was = viewMode;
-      document.getElementById(id).click();
-      if (was === viewMode) app.classList.remove('detail-open');
-      showEmptyState();
-      syncNav();
+      openListId = null;
+      main.innerHTML = '';
+      setViewMode('lists');
       return;
     }
-    if (id === 'plan') { showPlanScreen(); return; }
     if (SECTION_SCREENS[id]) { showSectionScreen(id); return; }
     if (id === 'speakNote' || id === 'recordNote') { startNoteWithMic(id === 'speakNote' ? '.mic-add' : '.rec-add'); return; }
     // Statistics and the colours button work from the notes view.
@@ -15324,363 +15222,34 @@ async function settleInbox(card, filedAs, filedId) {
   setTimeout(() => { if (card.isConnected) { card.remove(); if (!inboxItems.length) renderInboxList(); } }, 1600);
 }
 
-// ---------- Today (5 Nov 2026, Otter build order step 3) ----------
-// Tasks beside the hours. Today's and overdue tasks on the left; the day's
-// calendar on the right as an hour column, with a line at now. On the phone
-// the two are tabs. Calendar events are plain stone; the work calendar comes
-// back from the server as "Work" blocks only, with no titles (Stewart's
-// choice, so a shared screen is always safe). Planned blocks (tinted) come
-// with the Morning plan.
-let todayTimer = null;
-
-function showTodayScreen() {
-  if (!confirmLeavingEdit()) return;
-  selectedIndex = null;
-  editingId = null;
-  closeReference();
-  recordScreen('today');
-  const now = new Date();
-  const dateline = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  main.innerHTML = `
-    <div class="today-screen">
-      <div class="o-dateline">${escapeHtml(dateline)} · Jersey</div>
-      <h1 class="more-title"><em>Today</em></h1>
-      <div class="today-sea" id="todaySea" aria-label="Sun and tides" hidden></div>
-      <div class="o-tabs today-tabs" role="tablist" aria-label="Today">
-        <button type="button" class="o-tab" role="tab" aria-selected="true" data-today-tab="tasks">To do</button>
-        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="hours">Schedule</button>
-        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-tab="journal">Journal</button>
-        <button type="button" class="o-tab" role="tab" aria-selected="false" data-today-go="modeLists">Lists</button>
-      </div>
-      <div class="today-grid" data-show="tasks">
-        <section class="today-tasks" aria-label="To do today">
-          <h2 class="today-h">To do</h2>
-          <div class="today-stays" id="todayStays" hidden></div>
-          <div class="o-capture today-add">
-            <input id="todayAdd" type="text" placeholder="Add a task" aria-label="Add a task" enterkeyhint="done">
-            <label class="today-add__today" title="Untick to give it another day"><input type="checkbox" id="todayAddToday" checked> Today</label>
-            <input type="date" id="todayAddDate" class="today-add__date" aria-label="Due date" hidden>
-          </div>
-          <ul class="o-tasks" id="todayTasks"><li class="o-meta">Looking at what needs doing…</li></ul>
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm today-all">All tasks</button>
-        </section>
-        <section class="today-hours" aria-label="The day's hours">
-          <h2 class="today-h">Schedule</h2>
-          <div class="today-allday"></div>
-          <div class="today-prep" id="todayPrep" aria-live="polite" hidden></div>
-          <div class="o-day" id="todayDay"></div>
-          <p class="o-meta today-cal-note" aria-live="polite">Reading the calendar…</p>
-        </section>
-        <section class="today-journal" aria-label="Today's journal">
-          <div class="today-journal__head"><h2 class="today-h today-h--journal">Journal</h2>
-            <span class="today-journal__acts"><button type="button" class="o-btn o-btn--quiet o-btn--sm today-journal__all">All days</button>
-            <button type="button" class="big-add today-journal__write"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Write</button></span></div>
-          <div class="today-journal__body" id="todayJournal"><p class="o-meta">Reading today’s entry…</p></div>
-        </section>
-      </div>
-    </div>`;
-  main.scrollTop = 0;
-  app.classList.add('detail-open');
-  syncNav('today');
-
-  main.querySelectorAll('[data-today-tab]').forEach(b => b.addEventListener('click', () => {
-    main.querySelectorAll('[data-today-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-    main.querySelector('.today-grid').dataset.show = b.dataset.todayTab;
-    if (b.dataset.todayTab === 'hours') scrollTodayToNow();
-    if (b.dataset.todayTab === 'journal') loadTodayJournal();
-  }));
-  main.querySelector('.today-journal__write').addEventListener('click', openTodaysJournal);
-  main.querySelector('.today-journal__all').addEventListener('click', () => openFromToday('modeJournal'));
-  main.querySelectorAll('[data-today-go]').forEach(b => b.addEventListener('click', () => openFromToday(b.dataset.todayGo)));
-  const tick = document.getElementById('todayAddToday'), dateIn = document.getElementById('todayAddDate');
-  tick.addEventListener('change', () => {
-    dateIn.hidden = tick.checked;
-    if (!tick.checked) { if (!dateIn.value) dateIn.value = isoAdd(todayISO(), 1); dateIn.focus(); }
-  });
-  main.querySelector('.today-all').addEventListener('click', openAllTasks);
-  const add = document.getElementById('todayAdd');
-  add.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.isComposing) return;
-    e.preventDefault();
-    addTodayTask(add);
-  });
-  drawDay(null);
-  loadTodayTasks();
-  loadTodayCalendar();
-  loadTodayExtras();
-  clearInterval(todayTimer);
-  todayTimer = setInterval(() => {
-    if (!main.querySelector('.today-screen')) { clearInterval(todayTimer); return; }
-    placeNowLine();
-  }, 60_000);
-}
-
-// Today's journal as the third tab (9 Dec 2026, Stewart: "the journal then
-// could go there as well, because that's today"). It shows today's entry to
-// read; Write opens it in the Journal, as Today's entry always has.
-async function loadTodayJournal() {
-  const box = document.getElementById('todayJournal');
-  if (!box) return;
-  try { if (!journalLoaded) journalReady = loadJournal(); await journalReady; } catch (_) {}
-  if (!document.getElementById('todayJournal')) return;
-  const entry = (allJournal || []).find(t => journalDate(t) === todayISO());
-  const btn = main.querySelector('.today-journal__write');
-  if (btn) btn.innerHTML = '<i class="ph ph-pencil-simple" aria-hidden="true"></i> ' + (entry ? 'Write' : 'Start today’s entry');
-  box.innerHTML = entry
-    ? `<div class="note-text md">${renderBodyHtml(entry.content)}</div>`
-    : `<p class="o-meta">No entry yet today. Start one and it opens with the morning’s tide, sun and sea filled in.</p>`;
-}
-
-// Calendar, Lists and the whole Journal open from Today's tabs (9 Dec 2026);
-// Today stays lit in the bar and rail while they show.
-function openFromToday(id) {
-  if (id === 'calendar') { showSectionScreen('calendar'); return; }
-  if (!confirmLeavingEdit()) return;
-  const was = viewMode;
-  document.getElementById(id).click();
-  if (was === viewMode) app.classList.remove('detail-open');
-  // Lists keep their own resting page: the new-list form on a computer
-  // (9 Dec 2026: the notes' empty page was showing there instead).
-  if (id === 'modeLists') { openListId = null; renderListRows(); showListsEmpty(); }
-  else showEmptyState();
-  syncNav();
-}
-
-function openAllTasks() {
-  if (!confirmLeavingEdit()) return;
-  if (viewMode === 'tasks') { app.classList.remove('detail-open'); showTaskEmptyState(); syncNav(); }
-  else setViewMode('tasks');
-}
-
-// ----- the tasks side -----
-
-async function loadTodayTasks() {
-  const list = document.getElementById('todayTasks');
-  if (!list) return;
-  const today = todayISO();
-  try {
-    const text = await callTool('list_tasks', { format: 'json', owner: 'me', due_before: today, limit: 100 });
-    let raw; try { raw = JSON.parse(text); } catch (_) { throw new Error(text.slice(0, 160)); }
-    const tasks = (Array.isArray(raw) ? raw : []).map(normalizeTask)
-      .sort((a, b) => String(a.due_date || '').localeCompare(String(b.due_date || '')) || a.title.localeCompare(b.title));
-    renderTodayTasks(tasks);
-  } catch (err) {
-    list.innerHTML = '<li class="o-meta">Could not load the tasks — ' + escapeHtml(err.message) + '</li>';
-  }
-}
-
-function renderTodayTasks(tasks) {
-  const list = document.getElementById('todayTasks');
-  if (!list) return;
-  const today = todayISO();
-  if (!tasks.length) {
-    list.innerHTML = '<li class="o-meta today-empty">Nothing due today. Add one above, or give a task a due date of today.</li>';
-    return;
-  }
-  list.innerHTML = tasks.map(t => {
-    const late = t.due_date && t.due_date < today;
-    const when = late ? dueLabel(t.due_date, today).text : 'Today';
-    return `<li class="o-task${late ? '' : ''}" data-id="${escapeAttr(t.id)}">
-      <button type="button" class="o-task__tick" aria-label="Mark “${escapeAttr(t.title)}” done"></button>
-      <button type="button" class="o-task__main o-task__open" title="Open this task in Tasks"><span class="o-task__title">${escapeHtml(t.title)}</span>
-        ${t.project ? `<span class="o-task__meta">${escapeHtml(t.project)}</span>` : ''}</button>
-      <span class="o-task__time${late ? ' is-due' : ''}">${escapeHtml(when)}</span>
-    </li>`;
-  }).join('');
-  // The title opens the task itself in Tasks (11 Nov 2026), the way a note's
-  // "Tasks from this note" rows do; the circle still ticks it off.
-  const byId = new Map(tasks.map(t => [t.id, t]));
-  list.querySelectorAll('.o-task__open').forEach(btn => btn.addEventListener('click', () => {
-    const t = byId.get(btn.closest('.o-task').dataset.id);
-    if (!t) return;
-    setViewMode('tasks');
-    navReplaceNext = true;   // one step: Back from the task returns to where it was opened
-    taskOpenedElsewhere = true;
-    selectTask(t);
-  }));
-  list.querySelectorAll('.o-task').forEach(row => {
-    row.querySelector('.o-task__tick').addEventListener('click', async () => {
-      if (row.classList.contains('is-done')) return;
-      row.classList.add('is-done');
-      try {
-        await callTool('complete_task', { id: row.dataset.id });
-        setTimeout(() => { row.remove(); if (!list.querySelector('.o-task')) loadTodayTasks(); }, 900);
-      } catch (err) {
-        row.classList.remove('is-done');
-        showToastStatus('Could not complete that — ' + err.message);
-      }
-    });
-  });
-}
-
-async function addTodayTask(input) {
-  const text = input.value.trim();
-  if (!text) return;
-  const today = todayISO();
-  const parsed = parseQuickAdd(text, today);
-  if (!parsed.title) return;
-  // The Today tick (9 Dec 2026): ticked, it is for today; unticked, the date
-  // beside it, or no date if that is cleared. A date typed in the words wins.
-  const tick = document.getElementById('todayAddToday'), dateIn = document.getElementById('todayAddDate');
-  const forToday = !tick || tick.checked;
-  const due = parsed.due_date || (forToday ? today : (dateIn && dateIn.value) || null);
-  const args = { title: parsed.title, status: 'next', source: 'today' };
-  if (due) args.due_date = due;
-  if (parsed.project) args.project = parsed.project;
-  input.disabled = true;
-  try {
-    const res = await callTool('create_task', args);
-    if (!/id: [0-9a-f-]{36}/.test(res)) throw new Error(res);
-    input.value = '';
-    if (due !== today) showToastStatus('Added' + (due ? ' for ' + dueLabel(due, today).text : ', with no date') + '. It is in All tasks.');
-    if (tick && !tick.checked) { tick.checked = true; dateIn.hidden = true; }
-    await loadTodayTasks();
-  } catch (err) {
-    showToastStatus('Could not add that — ' + err.message);
-  } finally {
-    input.disabled = false;
-    input.focus();
-  }
-}
-
-// ----- the hours side -----
-
-const DAY_FIRST = 7, DAY_LAST = 22;   // the hours shown unless an event needs more
-const minutesOf = iso => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
+// ----- stays, tides and the sun -----
+// The morning briefing's pieces (5 Nov 2026). They were on Today until it was
+// taken out on 31 Dec 2026; now the stays head To do and the sun and tides head
+// the Journal. The server reads them (today_extras, see briefing.ts); a part
+// that fails is named, the rest still show. The two boxes live here and are put
+// back at the top each time their list is drawn.
 const clockOf = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const seaBox = document.createElement('div');
+seaBox.className = 'today-sea';
+seaBox.setAttribute('aria-label', 'Sun and tides today');
+seaBox.hidden = true;
+const staysBox = document.createElement('div');
+staysBox.className = 'today-stays';
+staysBox.hidden = true;
 
-async function loadTodayCalendar() {
-  const note = main.querySelector('.today-cal-note');
-  try {
-    const [text, planText] = await Promise.all([
-      callTool('calendar_day', { date: todayISO(), format: 'json' }),
-      callTool('get_day_plan', { date: todayISO(), format: 'json' }).catch(() => '{"blocks":[]}'),
-    ]);
-    let day; try { day = JSON.parse(text); } catch (_) { throw new Error(text.slice(0, 160)); }
-    if (!main.querySelector('.today-screen')) return;
-    drawDay((day.events || []).concat(planEvents(planText)));
-    const n = (day.events || []).length;
-    note.textContent = (day.problems || []).length
-      ? 'Some of the calendar could not be read: ' + day.problems.join('; ')
-      : n ? '' : 'Nothing in the calendar today.';
-  } catch (err) {
-    if (note) note.textContent = 'Could not read the calendar — ' + err.message;
-  }
-}
-
-// The saved Morning plan as timeline entries, tinted (things Stewart planned)
-// beside the plain calendar ones.
-function planEvents(text) {
-  let blocks = [];
-  try { blocks = JSON.parse(text).blocks || []; } catch (_) { return []; }
-  const today = todayISO();
-  return blocks.map(b => {
-    const s = new Date(today + 'T' + b.start + ':00');
-    const e = new Date(s.getTime() + b.minutes * 60000);
-    return { start: s.toISOString(), end: e.toISOString(), all_day: false, title: b.title, where: null, calendar: 'plan' };
-  });
-}
-
-function drawDay(events) {
-  const box = document.getElementById('todayDay');
-  const allDayBox = main.querySelector('.today-allday');
-  if (!box) return;
-  const today = todayISO();
-  const timed = (events || []).filter(e => !e.all_day);
-  const allDay = (events || []).filter(e => e.all_day);
-  allDayBox.innerHTML = allDay.map(e => `<span class="today-allday__item">${escapeHtml(e.title)}</span>`).join('');
-
-  // Clip each event to today, in this device's time.
-  const spans = timed.map(e => {
-    const s = new Date(e.start), en = new Date(e.end);
-    const start = s.toLocaleDateString('en-CA') < today ? 0 : minutesOf(e.start);
-    const end = en.toLocaleDateString('en-CA') > today ? 24 * 60 : minutesOf(e.end);
-    return { e, start, end: Math.max(end, start + 15) };
-  });
-  const first = Math.min(DAY_FIRST, ...spans.map(x => Math.floor(x.start / 60)));
-  const last = Math.max(DAY_LAST, ...spans.map(x => Math.ceil(x.end / 60)));
-  let html = '';
-  for (let h = first; h < last; h++) html += `<div class="o-day__hour">${String(h).padStart(2, '0')}:00</div>`;
-
-  // Side by side when they overlap: each event takes the first free column.
-  spans.sort((a, b) => a.start - b.start || b.end - a.end);
-  const cols = [];
-  let group = [], groupEnd = -1;
-  const closeGroup = () => { const n = Math.max(1, ...group.map(x => x.col + 1)); group.forEach(x => { x.cols = n; }); group = []; };
-  for (const x of spans) {
-    if (x.start >= groupEnd && group.length) { closeGroup(); cols.length = 0; }
-    let c = cols.findIndex(endAt => endAt <= x.start);
-    if (c < 0) { c = cols.length; cols.push(0); }
-    cols[c] = x.end;
-    x.col = c;
-    group.push(x);
-    groupEnd = Math.max(groupEnd, x.end);
-  }
-  closeGroup();
-  const hourPx = 52;
-  html += spans.map(x => {
-    const top = (x.start - first * 60) / 60 * hourPx;
-    const height = Math.max((x.end - x.start) / 60 * hourPx - 2, 22);
-    const width = `calc((100% - 44px) / ${x.cols})`;
-    const left = `calc(44px + (100% - 44px) / ${x.cols} * ${x.col})`;
-    const work = x.e.calendar === 'work', plan = x.e.calendar === 'plan';
-    const prep = plan ? '' : ` data-prep="${spans.indexOf(x)}" role="button" tabindex="0" title="Prep: what Open Brain has on this"`;
-    return `<div class="o-day__block${work ? ' is-work' : ''}${plan ? ' is-plan' : ''}"${plan ? ' data-tint="heather"' : ''}${prep} style="top:${top}px; height:${height}px; left:${left}; width:${width}; right:auto">
-      <b>${escapeHtml(x.e.title)}</b><small class="o-num">${escapeHtml(clockOf(x.e.start))}–${escapeHtml(clockOf(x.e.end))}${x.e.where ? ' · ' + escapeHtml(x.e.where) : ''}</small>
-    </div>`;
-  }).join('');
-  html += '<div class="o-day__now" hidden></div>';
-  box.innerHTML = html;
-  const openPrep = ev => {
-    const b = ev.target.closest('[data-prep]');
-    if (!b || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
-    ev.preventDefault();
-    showMeetingPrep(spans[+b.dataset.prep].e);
-  };
-  box.onclick = openPrep;
-  box.onkeydown = openPrep;
-  box.dataset.first = first;
-  box.dataset.last = last;
-  placeNowLine();
-}
-
-function placeNowLine() {
-  const box = document.getElementById('todayDay');
-  const line = box && box.querySelector('.o-day__now');
-  if (!line) return;
-  const first = +box.dataset.first, last = +box.dataset.last;
-  const now = new Date();
-  const m = now.getHours() * 60 + now.getMinutes();
-  line.hidden = m < first * 60 || m >= last * 60;
-  line.style.top = ((m - first * 60) / 60 * 52 + 7) + 'px';
-}
-
-function scrollTodayToNow() {
-  const line = main.querySelector('.o-day__now');
-  if (line && !line.hidden) line.scrollIntoView({ block: 'center' });
-}
-
-// ----- stays, tides, the sun and meeting prep (5 Nov 2026) -----
-// The morning briefing's pieces, moving from Telegram onto Today (Stewart,
-// 5 Nov 2026), so the Life Engine's Telegram message can be retired. The server
-// reads them (today_extras, see briefing.ts); a part that fails is named, the
-// rest still show.
-
-async function loadTodayExtras() {
-  const sea = document.getElementById('todaySea');
+async function loadDayExtras() {
   let x;
   try {
     const text = await callTool('today_extras', { date: todayISO(), format: 'json' });
     try { x = JSON.parse(text); } catch (_) { throw new Error(text.slice(0, 160)); }
   } catch (err) {
-    if (!sea || !main.querySelector('.today-screen')) return;
-    sea.hidden = false;
-    sea.innerHTML = `<span class="o-meta">Could not read the sun, tides or stays — ${escapeHtml(err.message)}</span>`;
+    seaBox.hidden = staysBox.hidden = false;
+    seaBox.innerHTML = `<span class="o-meta">Could not read the sun and tides — ${escapeHtml(err.message)}</span>`;
+    staysBox.innerHTML = `<p class="o-meta">Could not read the stays — ${escapeHtml(err.message)}</p>`;
     return;
   }
-  if (!main.querySelector('.today-screen')) return;
-  renderTodaySea(sea, x);
-  renderStays(document.getElementById('todayStays'), x.stays, (x.problems || []).filter(p => /^stays/.test(p)), { quietWhenEmpty: true });
+  renderTodaySea(seaBox, x);
+  renderStays(staysBox, x.stays, (x.problems || []).filter(p => /^stays/.test(p)), { quietWhenEmpty: true });
 }
 
 function renderTodaySea(box, x) {
@@ -15754,44 +15323,6 @@ function renderStays(box, stays, problems, opts) {
       }
     });
   });
-}
-
-// Prep for a meeting, on demand: what Open Brain holds on its title. Quiet on
-// purpose: the Telegram prep alarms were dropped on 26 Oct 2026 at Stewart's
-// request, so nothing here arrives unasked.
-async function showMeetingPrep(e) {
-  const box = document.getElementById('todayPrep');
-  if (!box) return;
-  const title = (e.title || '').trim();
-  box.hidden = false;
-  box.innerHTML = `<div class="today-prep__head"><span class="today-sub">Prep · ${escapeHtml(title)}</span>
-    <span><button type="button" class="o-btn o-btn--quiet o-btn--sm" data-x="meet">Meeting page</button>
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-x="close">Close</button></span></div>
-    <p class="o-meta today-prep__body">Looking in Open Brain…</p>`;
-  box.querySelector('[data-x="close"]').addEventListener('click', () => { box.hidden = true; box.innerHTML = ''; });
-  box.querySelector('[data-x="meet"]').addEventListener('click', () =>
-    showMeetingsScreen(e.start && !e.all_day ? meetKey(new Date(e.start).toLocaleDateString('en-CA'), hhmm(e.start), title) : null));
-  box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  const body = box.querySelector('.today-prep__body');
-  if (!title || /^(work|\(no title\))$/i.test(title)) { body.textContent = 'Nothing to look up for an untitled meeting.'; return; }
-  try {
-    const found = parseJsonThoughts(await callTool('search_thoughts', { query: title, limit: 5, format: 'json' }));
-    if (box.querySelector('.today-prep__body') !== body) return;
-    if (!found.length) { body.textContent = 'Nothing in Open Brain on this yet.'; return; }
-    const list = document.createElement('ul');
-    list.className = 'today-prep__list';
-    list.innerHTML = found.map((t, i) => `<li><button type="button" data-i="${i}">
-      <span class="today-prep__title">${escapeHtml(t.title || String(t.content || '').slice(0, 80) || 'Untitled')}</span>
-      <span class="o-meta">${escapeHtml(formatDate(t.created_at))}</span></button></li>`).join('');
-    body.replaceWith(list);
-    list.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
-      const t = found[+b.dataset.i];
-      setViewMode(isJournalEntry(t) ? 'journal' : 'notes');
-      selectThought(findThought(t.id) || t);
-    }));
-  } catch (err) {
-    body.textContent = 'Could not look — ' + err.message;
-  }
 }
 
 // ---------- Books (11 Dec 2026) ----------
@@ -16401,7 +15932,7 @@ function showBooksScreen(tab, opts) {
   main.innerHTML = '<div class="more-screen section-screen books-screen fam" data-section="books"></div>';
   main.scrollTop = 0;
   app.classList.add('detail-open');
-  syncNav('more');
+  syncNav('books');
   drawBooks(opts && opts.said);
 }
 
@@ -16434,7 +15965,6 @@ function drawBooksHome(screen, said) {
       <span class="books-stack__c">${[0, 1, 2].map(i => list[i] ? bookCoverHtml(list[i]) : '<u></u>').join('')}</span>
       <span><b>${name}</b><small>${words}</small></span><i class="ph ph-caret-right" aria-hidden="true"></i></button>`;
   screen.innerHTML = `
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
     <div class="meet-head"><h1 class="more-title">Books</h1><button type="button" class="big-add book-new" data-books-go="add"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button></div>
     ${said ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
     <div class="books-home"><div>
@@ -16442,7 +15972,6 @@ function drawBooksHome(screen, said) {
       <div class="books-stacks"></div></div>
       <section class="books-wide" aria-label="Finished"><h2>Finished</h2>${finishedHtml(15)}</section>
     </div>`;
-  screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
   wireBookNav(screen);
   const here = () => main.querySelector('.books-screen') === screen && booksTab === 'home';
   let failed = false;
@@ -17100,8 +16629,8 @@ function wireBookStrip(t, readsOnly) {
 const SECTION_SCREENS = {
   calendar: {
     title: 'Calendar', icon: 'ph-calendar-blank',
-    lead: 'A week and month view, with adding events, is next on the plan. Until then Today shows today’s hours.',
-    links: [['today', 'Today’s hours'], ['https://calendar.google.com/', 'Google Calendar']],
+    lead: '',   // its own page: showCalendarScreen
+    links: [],
   },
   meetings: {
     title: 'Meetings', icon: 'ph-users-three',
@@ -17141,12 +16670,11 @@ function showSectionScreen(kind) {
         <div class="today-sub">Guest messages</div><div id="stayMessages"><p class="o-meta">Reading the stays…</p></div></div>` : ''}
       ${def.links.length ? `<div class="section-links">${def.links.map(([href, label]) => /^https?:/.test(href)
         ? `<a class="o-btn o-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener">${escapeHtml(label)} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>`
-        : `<button type="button" class="o-btn o-btn--sm" data-section-go="${escapeAttr(href)}">${escapeHtml(label)}</button>`).join('')}</div>` : ''}
+        : '').join('')}</div>` : ''}
     </div>`;
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav(kind);
-  main.querySelectorAll('[data-section-go="today"]').forEach(b => b.addEventListener('click', showTodayScreen));
   if (kind === 'stays') loadStaysScreen();
 }
 
@@ -18424,265 +17952,12 @@ function openCalendarAdd(date) {
   });
 }
 
-// ---------- the Morning plan (5 Nov 2026, Otter build order step 4) ----------
-// A helper with a plain name: it picks today's tasks (overdue and due today
-// ticked to start with), fits them into free time around the calendar and
-// shows the result. Nothing is saved until Stewart presses Save plan.
-// Hours, his choice: weekdays before 09:00 and 17:30 to 22:00 (his work
-// calendar only shows meetings, not the working day); weekends 08:00 to
-// 22:00. They can be changed on the day before saving.
-const PLAN_DURATIONS = [15, 30, 45, 60, 90, 120];
-const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-const toMin = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
-
-function defaultPlanHours(date) {
-  const weekend = date.getDay() === 0 || date.getDay() === 6;
-  return weekend ? [{ start: 8 * 60, end: 22 * 60 }] : [{ start: 7 * 60, end: 9 * 60 }, { start: 17 * 60 + 30, end: 22 * 60 }];
-}
-
-// Free time: the hours, less anything in the calendar, from now on.
-// Pure, so the test can check it: windows and busy are minutes of the day.
-function freeTime(windows, busy, nowMin) {
-  let free = windows.map(w => ({ start: Math.max(w.start, nowMin || 0), end: w.end })).filter(w => w.end - w.start >= 5);
-  for (const b of busy) {
-    const next = [];
-    for (const f of free) {
-      if (b.end <= f.start || b.start >= f.end) { next.push(f); continue; }
-      if (b.start > f.start) next.push({ start: f.start, end: b.start });
-      if (b.end < f.end) next.push({ start: b.end, end: f.end });
-    }
-    free = next.filter(f => f.end - f.start >= 5);
-  }
-  return free.sort((a, b) => a.start - b.start);
-}
-
-// First fit, in the order chosen: each item takes the earliest free stretch
-// long enough for it. Returns what fitted (with times) and what did not.
-function fitPlan(free, items) {
-  const gaps = free.map(f => ({ ...f }));
-  const placed = [], unfit = [];
-  for (const it of items) {
-    const g = gaps.find(x => x.end - x.start >= it.minutes);
-    if (!g) { unfit.push(it); continue; }
-    placed.push({ ...it, start: g.start, end: g.start + it.minutes });
-    g.start += it.minutes;
-  }
-  placed.sort((a, b) => a.start - b.start);
-  return { placed, unfit };
-}
-
-let planState = null;
-
-function roundUpNow() {
-  const n = new Date();
-  return Math.ceil((n.getHours() * 60 + n.getMinutes()) / 5) * 5;
-}
-
-async function showPlanScreen() {
-  if (!confirmLeavingEdit()) return;
-  selectedIndex = null;
-  editingId = null;
-  closeReference();
-  recordScreen('plan');
-  const now = new Date();
-  const dateline = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  main.innerHTML = `
-    <div class="plan-screen">
-      <div class="o-dateline">${escapeHtml(dateline)} · Jersey</div>
-      <h1 class="more-title">Morning <em>plan</em></h1>
-      <p class="o-lede plan-lede">Choose what to do today. The plan fits it around your calendar, and nothing is saved until you say so.</p>
-      <section class="plan-hours" aria-label="Hours to plan in">
-        <h2 class="plan-h">Hours</h2>
-        <div class="plan-windows"></div>
-        <button type="button" class="o-btn o-btn--quiet o-btn--sm plan-add-hours">Add hours</button>
-      </section>
-      <section class="plan-choose" aria-label="Tasks to do today">
-        <h2 class="plan-h">Choose</h2>
-        <ul class="plan-tasks"><li class="o-meta">Looking at what needs doing…</li></ul>
-      </section>
-      <section class="plan-result" aria-label="The suggested plan" aria-live="polite"></section>
-    </div>`;
-  main.scrollTop = 0;
-  app.classList.add('detail-open');
-  syncNav('plan');
-
-  const today = todayISO();
-  planState = { date: today, windows: defaultPlanHours(now), busy: [], tasks: [], chosen: new Map(), saved: [], showAll: false };
-  main.querySelector('.plan-add-hours').addEventListener('click', () => {
-    const last = planState.windows[planState.windows.length - 1];
-    const start = last ? Math.min(last.end, 23 * 60) : 18 * 60;
-    planState.windows.push({ start, end: Math.min(start + 60, 24 * 60 - 5) });
-    renderPlanHours(); renderPlanResult();
-  });
-  renderPlanHours();
-  try {
-    const [tasksText, calText, planText] = await Promise.all([
-      callTool('list_tasks', { format: 'json', owner: 'me', limit: 200 }),
-      callTool('calendar_day', { date: today, format: 'json' }).catch(() => '{"events":[],"problems":["The calendar could not be read."]}'),
-      callTool('get_day_plan', { date: today, format: 'json' }).catch(() => '{"blocks":[]}'),
-    ]);
-    if (!main.querySelector('.plan-screen')) return;
-    const raw = JSON.parse(tasksText);
-    const cal = JSON.parse(calText);
-    const saved = (JSON.parse(planText).blocks || []);
-    planState.saved = saved;
-    planState.problems = cal.problems || [];
-    planState.busy = (cal.events || []).filter(e => !e.all_day).map(e => {
-      const s = new Date(e.start), en = new Date(e.end);
-      return { start: s.toLocaleDateString('en-CA') < today ? 0 : minutesOf(e.start),
-               end: en.toLocaleDateString('en-CA') > today ? 24 * 60 : minutesOf(e.end) };
-    });
-    // Due soonest first, then the ones already decided on (next) before the
-    // ones only captured (inbox).
-    planState.tasks = (Array.isArray(raw) ? raw : []).map(normalizeTask)
-      .filter(t => t.status === 'next' || t.status === 'inbox')
-      .sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999') ||
-        (a.status === 'next' ? 0 : 1) - (b.status === 'next' ? 0 : 1) || a.title.localeCompare(b.title));
-    const savedFor = new Map(saved.filter(b => b.task_id).map(b => [b.task_id, b.minutes]));
-    for (const t of planState.tasks) {
-      if (savedFor.has(t.id)) planState.chosen.set(t.id, savedFor.get(t.id));
-      else if (!saved.length && t.due_date && t.due_date <= today) planState.chosen.set(t.id, 30);
-    }
-    renderPlanTasks();
-    renderPlanResult();
-  } catch (err) {
-    const list = main.querySelector('.plan-tasks');
-    if (list) list.innerHTML = '<li class="o-meta">Could not load the tasks or the calendar — ' + escapeHtml(err.message) + '</li>';
-  }
-}
-
-function renderPlanHours() {
-  const box = main.querySelector('.plan-windows');
-  if (!box) return;
-  box.innerHTML = planState.windows.map((w, i) => `
-    <div class="plan-window" data-i="${i}">
-      <input class="o-field plan-time" type="time" step="300" value="${hm(w.start)}" aria-label="From" data-k="start">
-      <span class="o-meta">to</span>
-      <input class="o-field plan-time" type="time" step="300" value="${hm(Math.min(w.end, 24 * 60 - 1))}" aria-label="To" data-k="end">
-      <button type="button" class="plan-window__x" data-remove aria-label="Remove these hours" title="Remove these hours"><i class="ph ph-x" aria-hidden="true"></i></button>
-    </div>`).join('') || '<p class="o-meta">No hours to plan in. Add some below.</p>';
-  box.querySelectorAll('.plan-window').forEach(row => {
-    const i = +row.dataset.i;
-    row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
-      const v = toMin(inp.value);
-      if (v == null) return;
-      planState.windows[i][inp.dataset.k] = v;
-      renderPlanResult();
-    }));
-    row.querySelector('[data-remove]').addEventListener('click', () => {
-      planState.windows.splice(i, 1);
-      renderPlanHours(); renderPlanResult();
-    });
-  });
-}
-
-function renderPlanTasks() {
-  const list = main.querySelector('.plan-tasks');
-  if (!list) return;
-  const today = todayISO();
-  if (!planState.tasks.length) {
-    list.innerHTML = '<li class="o-meta">No open tasks. Add some in Tasks or the Inbox, then come back.</li>';
-    return;
-  }
-  const LIMIT = 12;
-  const shown = planState.showAll ? planState.tasks
-    : planState.tasks.filter((t, i) => i < LIMIT || planState.chosen.has(t.id));
-  list.innerHTML = shown.map(t => {
-    const on = planState.chosen.has(t.id);
-    const mins = planState.chosen.get(t.id) || 30;
-    const due = t.due_date ? (t.due_date < today ? dueLabel(t.due_date, today).text : t.due_date === today ? 'Due today' : 'Due ' + dueLabel(t.due_date, today).text) : (t.status === 'inbox' ? 'Not sorted yet' : '');
-    return `<li class="plan-task${on ? ' is-on' : ''}" data-id="${escapeAttr(t.id)}">
-      <label class="plan-task__pick">
-        <input type="checkbox" ${on ? 'checked' : ''} aria-label="Plan “${escapeAttr(t.title)}” today">
-        <span class="plan-task__main"><span class="plan-task__title">${escapeHtml(t.title)}</span>
-          <span class="o-task__meta">${escapeHtml([due, t.project].filter(Boolean).join(' · '))}</span></span>
-      </label>
-      <select class="plan-task__mins" aria-label="How long" ${on ? '' : 'disabled'}>
-        ${PLAN_DURATIONS.map(d => `<option value="${d}"${d === mins ? ' selected' : ''}>${d < 60 ? d + ' min' : (d / 60) + (d === 60 ? ' hour' : ' hours')}</option>`).join('')}
-      </select>
-    </li>`;
-  }).join('') + (planState.tasks.length > shown.length
-    ? `<li><button type="button" class="o-btn o-btn--quiet o-btn--sm plan-more">Show all ${planState.tasks.length} open tasks</button></li>` : '');
-  list.querySelectorAll('.plan-task').forEach(row => {
-    const id = row.dataset.id;
-    const box = row.querySelector('input[type=checkbox]');
-    const sel = row.querySelector('select');
-    box.addEventListener('change', () => {
-      if (box.checked) planState.chosen.set(id, +sel.value); else planState.chosen.delete(id);
-      row.classList.toggle('is-on', box.checked);
-      sel.disabled = !box.checked;
-      renderPlanResult();
-    });
-    sel.addEventListener('change', () => { if (planState.chosen.has(id)) { planState.chosen.set(id, +sel.value); renderPlanResult(); } });
-  });
-  const more = list.querySelector('.plan-more');
-  if (more) more.addEventListener('click', () => { planState.showAll = true; renderPlanTasks(); });
-}
-
-function currentPlan() {
-  const items = planState.tasks.filter(t => planState.chosen.has(t.id))
-    .map(t => ({ task_id: t.id, title: t.title, minutes: planState.chosen.get(t.id) }));
-  const isToday = planState.date === todayISO();
-  const free = freeTime(planState.windows, planState.busy, isToday ? roundUpNow() : 0);
-  return fitPlan(free, items);
-}
-
-function renderPlanResult() {
-  const box = main.querySelector('.plan-result');
-  if (!box || !planState) return;
-  const { placed, unfit } = currentPlan();
-  const savedNote = planState.saved.length
-    ? `<p class="o-meta">You saved a plan of ${planState.saved.length} block${planState.saved.length === 1 ? '' : 's'} for today; saving again replaces it.</p>` : '';
-  const problems = (planState.problems || []).length
-    ? `<p class="o-meta">The calendar could not all be read, so check the times: ${escapeHtml(planState.problems.join('; '))}</p>` : '';
-  if (!placed.length && !unfit.length) {
-    box.innerHTML = `<h2 class="plan-h">The plan</h2>${savedNote}<p class="o-meta">Tick what you want to do today and the plan appears here.</p>
-      ${planState.saved.length ? '<div class="o-suggest__acts"><button type="button" class="o-btn o-btn--quiet o-btn--sm plan-clear">Clear today’s plan</button></div>' : ''}`;
-  } else {
-    box.innerHTML = `
-      <h2 class="plan-h">The plan</h2>
-      ${savedNote}${problems}
-      <div class="o-suggest plan-suggest">
-        <div class="o-suggest__to"><i class="ph ph-sun-horizon" aria-hidden="true"></i><span>Morning plan suggests:</span></div>
-        <ol class="plan-blocks">${placed.map(p => `<li><span class="o-num plan-blocks__time">${hm(p.start)}–${hm(p.end)}</span> ${escapeHtml(p.title)}</li>`).join('')}</ol>
-        ${unfit.length ? `<p class="o-meta plan-unfit">Did not fit in the hours: ${unfit.map(u => escapeHtml(u.title)).join(', ')}. Shorten them, add hours, or leave them for another day.</p>` : ''}
-        <div class="o-suggest__acts">
-          <button type="button" class="o-btn o-btn--primary o-btn--sm plan-save"${placed.length ? '' : ' disabled'}>Save plan</button>
-          ${planState.saved.length ? '<button type="button" class="o-btn o-btn--quiet o-btn--sm plan-clear">Clear today’s plan</button>' : ''}
-        </div>
-        <p class="o-meta plan-status" aria-live="polite"></p>
-      </div>`;
-  }
-  const save = box.querySelector('.plan-save');
-  if (save) save.addEventListener('click', () => savePlan(placed));
-  const clear = box.querySelector('.plan-clear');
-  if (clear) clear.addEventListener('click', () => savePlan([]));
-}
-
-async function savePlan(placed) {
-  const status = main.querySelector('.plan-status');
-  main.querySelectorAll('.plan-save, .plan-clear').forEach(b => { b.disabled = true; });
-  if (status) status.textContent = 'Saving…';
-  try {
-    const res = await callTool('save_day_plan', {
-      date: planState.date,
-      blocks: placed.map(p => ({ start: hm(p.start), minutes: p.minutes, title: p.title, task_id: p.task_id || null })),
-    });
-    if (/^Not saved|^Could not/.test(res)) throw new Error(res);
-    showTodayScreen();
-  } catch (err) {
-    main.querySelectorAll('.plan-save, .plan-clear').forEach(b => { b.disabled = false; });
-    if (status) status.textContent = 'Could not save the plan — ' + err.message;
-  }
-}
-
-let navOverride = null;   // 'more', 'inbox', 'today' or 'plan' while that screen shows
+let navOverride = null;   // 'more', 'inbox', 'calendar'… while that screen shows
 function syncNav(override) {
   navOverride = override || null;
   const current = navOverride || viewMode;
   document.querySelectorAll('#rail [data-view], #tabbar [data-view]').forEach(b => {
-    // On the phone the task list sits under Today, which took its place in
-    // the bar, so Today stays lit while the tasks show.
+    // Journal is the other side of Notes; Lists and To do sit under More.
     if (b.dataset.view === current || (b.dataset.also || '').split(' ').includes(current)) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
@@ -18692,7 +17967,9 @@ function syncNav(override) {
 document.querySelectorAll('#rail [data-go], #tabbar [data-go]').forEach(b => b.addEventListener('click', () => {
   const id = b.dataset.go;
   if (id === 'more') { showMoreScreen(); return; }
-  if (id === 'today') { showTodayScreen(); return; }
+  if (id === 'books') { showBooksScreen('home'); return; }
+  // Already in it: leave it as it is rather than load it again.
+  if (id === 'health') { if (!main.querySelector('[data-screen-app="health"]')) showAppScreen('health'); return; }
   if (SECTION_SCREENS[id]) { showSectionScreen(id); return; }
   const fromBar = !!b.closest('#tabbar');
   if (fromBar && /^mode/.test(id)) {
@@ -18705,7 +17982,7 @@ document.querySelectorAll('#rail [data-go], #tabbar [data-go]').forEach(b => b.a
   // Leaving the More, Inbox, Today or Morning plan screen for the section the
   // list is already in (Notes from the Inbox, say) changes no mode, so clear
   // the screen here; on the rail as well as the bar (5 Nov 2026).
-  if (/^mode/.test(id) && main.querySelector('.more-screen, .inbox-screen, .today-screen, .plan-screen')) { app.classList.remove('detail-open'); showEmptyState(); }
+  if (/^mode/.test(id) && main.querySelector('.more-screen, .inbox-screen')) { app.classList.remove('detail-open'); showEmptyState(); }
   syncNav();
 }));
 
@@ -18721,7 +17998,7 @@ document.querySelectorAll('#notesRow [data-notes-mic]').forEach(b => {
 });
 
 // Whatever replaces the More screen (a note, a list) takes "More" off.
-new MutationObserver(() => { if (navOverride && !main.querySelector('.more-screen, .app-screen, .inbox-screen, .today-screen, .plan-screen')) syncNav(); })
+new MutationObserver(() => { if (navOverride && !main.querySelector('.more-screen, .app-screen, .inbox-screen')) syncNav(); })
   .observe(main, { childList: true });
 // The bar's height, so the page above it ends where the bar begins.
 (() => {
@@ -18777,15 +18054,8 @@ document.addEventListener('focusin', e => { if (e.target.matches('textarea, inpu
 document.addEventListener('focusout', () => { clearTimeout(kbTimer); kbTimer = setTimeout(() => document.documentElement.classList.remove('kb-open'), 150); });
 syncNav();
 
-// The tasks count and the colours label follow their originals.
+// The colours label follows its original.
 (() => {
-  const n = document.getElementById('modeTasksN');
-  const r = document.getElementById('railTasksN');
-  if (r) {
-    const copy = () => { r.textContent = n.textContent.replace(/[^0-9]/g, ''); };
-    new MutationObserver(copy).observe(n, { childList: true, characterData: true, subtree: true });
-    copy();
-  }
   const theme = document.getElementById('themeBtn');
   const railTheme = document.querySelector('#rail [data-mirror="themeBtn"]');
   const copyTheme = () => { if (railTheme) railTheme.title = theme.title; };  // the rail's Colours item moved to More (7 Dec 2026)
@@ -18982,7 +18252,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   window.obAskRefresh = () => { if (!panel.hidden) showOn(); };
-  document.querySelectorAll('[data-ask-open]').forEach(b => b.addEventListener('click', () => (panel.hidden ? open() : close())));
+  // From More there is no page to ask about, so it starts on his notes.
+  window.obAskOpen = () => { if (panel.hidden) open(); if (scope === 'page') setScope('brain'); };
   document.getElementById('askClose').addEventListener('click', close);
   document.getElementById('askNew').addEventListener('click', reset);
   panel.querySelectorAll('[data-scope]').forEach(b => b.addEventListener('click', () => setScope(b.dataset.scope)));
