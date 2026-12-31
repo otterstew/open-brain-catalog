@@ -2227,6 +2227,8 @@ function buildServer(): McpServer {
       if (!name) return { content: [{ type: "text" as const, text: JSON.stringify({ covers: [], problem: "Which book? The title is needed." }) }] };
       const r = await findBooks({ title: name, author: by || undefined });
       const want = r.meant || { title: name, author: by || null };
+      // Asked again under the right name: Open Library finds nothing for a misspelt one.
+      if (r.meant) r.found.push(...(await askBookLists({ title: r.meant.title, author: r.meant.author || undefined })).found);
       const same = (b: FoundTitle) => titleAlike(want.title, b.title) >= 0.8 && (!want.author || !b.author || authorAlike(want.author, b.author) >= 0.6);
       const mine = r.found.filter(same);
       const from = (source: string) => mine.filter((b) => b.source === source).map(asCover).filter((c) => c !== null);
