@@ -15602,7 +15602,10 @@ function allMyBooks() {
   return [...lines, ...notes];
 }
 const refKey = r => r.note_id ? 'note:' + r.note_id : 'line:' + r.wanted_id;
-function booksOnShelf(shelf, mine) { const by = new Map((mine || allMyBooks()).map(b => [b.key, b])); return shelf.books.map(r => by.get(refKey(r))).filter(Boolean); }
+// His rule (31 Dec 2026): a book he hasn't read isn't on a subject shelf. It can be
+// marked for one, and shows there once it is finished and has its note.
+const isRead = b => b.kind === 'note';
+function booksOnShelf(shelf, mine) { const by = new Map((mine || allMyBooks()).filter(isRead).map(b => [b.key, b])); return shelf.books.map(r => by.get(refKey(r))).filter(Boolean); }
 function bookTagCounts(books) {
   const by = new Map();
   books.forEach(b => b.tags.forEach(t => { const k = t.toLowerCase(), e = by.get(k) || { tag: t, n: 0 }; e.n++; by.set(k, e); }));
@@ -15673,6 +15676,7 @@ async function shelvesAndTags(key, toTags) {
   const d = bookSheetOpen('Shelves and tags', `${sheetTop('Shelves and tags')}<div class="books-sheet__in">
     <div class="books-sub"><h2>Shelves</h2><button type="button" class="books-plus" data-new="shelf" aria-label="New shelf"><i class="ph ph-plus-circle" aria-hidden="true"></i></button></div>
     <form class="books-setform" data-form="shelf" hidden><input class="note-make-field" maxlength="60" placeholder="Name of the shelf" aria-label="Name of the shelf" autocomplete="off"><button class="o-btn">Create</button></form>
+    ${isRead(book) ? '' : '<p class="o-meta books-later">Shelves are for books you’ve read. Choose one now and this goes on it when you finish.</p>'}
     <div class="books-settiles"></div>
     <div class="books-sub"><h2>Tags</h2><button type="button" class="books-plus" data-new="tag" aria-label="Add a tag"><i class="ph ph-plus-circle" aria-hidden="true"></i></button></div>
     <form class="books-setform" data-form="tag" hidden><input class="note-make-field" maxlength="60" placeholder="Tag" aria-label="Tag" autocomplete="off" autocapitalize="none" list="booksTagList"><datalist id="booksTagList">${[...topicCounts().values()].map(t => t.label).filter(t => !NOT_BOOK_TAGS.includes(t.toLowerCase())).map(t => `<option value="${escapeAttr(t)}">`).join('')}</datalist><button class="o-btn">Add</button></form>
@@ -15750,14 +15754,15 @@ function newShelfOrTag(kind) {
   const $ = s => d.querySelector(s), say = $('.books-sheet__say'), name = $('.books-new__name');
   const set = k => {
     kind = k; d.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === k)));
-    $('.books-new__what').textContent = k === 'shelf' ? 'A place for books that belong together. A book can sit on more than one shelf.' : 'A label for a book. A book can have as many tags as you like, and they are the same tags your notes use.';
+    $('.books-new__what').textContent = k === 'shelf' ? 'A place for books you’ve read that belong together. A book can sit on more than one shelf.' : 'A label for a book. A book can have as many tags as you like, and they are the same tags your notes use.';
     name.placeholder = k === 'shelf' ? 'Name of the shelf' : 'Tag'; name.setAttribute('aria-label', name.placeholder);
+    bookPicker($('.books-new__books'), offer(), chosen);
   };
-  set(kind || 'shelf');
   d.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => set(b.dataset.kind)));
-  const mine = allMyBooks(); bookPicker($('.books-new__books'), mine, chosen); name.focus();
+  const mine = allMyBooks(), offer = () => kind === 'shelf' ? mine.filter(isRead) : mine;
+  set(kind || 'shelf'); name.focus();
   $('.books-sheet__use').addEventListener('click', async e => {
-    const btn = e.currentTarget, n = name.value.replace(/\s+/g, ' ').replace(/^#/, '').trim(), books = mine.filter(b => chosen.has(b.key));
+    const btn = e.currentTarget, n = name.value.replace(/\s+/g, ' ').replace(/^#/, '').trim(), books = offer().filter(b => chosen.has(b.key));
     if (!n) { say.textContent = 'Give it a name.'; name.focus(); return; }
     if (kind === 'tag' && !books.length) { say.textContent = 'Choose at least one book for the tag.'; return; }
     if (kind === 'tag' && NOT_BOOK_TAGS.includes(n.toLowerCase())) { say.textContent = 'Books already uses that one.'; return; }
@@ -15785,7 +15790,7 @@ function drawOwnShelf(screen, said) {
   screen.innerHTML = `${booksBackHtml()}<div class="meet-head"><h1 class="more-title">${escapeHtml(isTag ? shelfAt : shelf ? shelf.name : '…')}</h1>${shelf ? '<button type="button" class="books-dots" aria-label="Change this shelf" aria-expanded="false"><i class="ph ph-dots-three" aria-hidden="true"></i></button>' : ''}</div>
     <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
     ${tags.length ? `<div class="books-tags" role="group" aria-label="Only books with this tag" style="margin-bottom:14px">${tags.map(t => bookTagHtml(t.tag, `data-only="${escapeAttr(t.tag)}" aria-pressed="${!!shelfTag && t.tag.toLowerCase() === shelfTag.toLowerCase()}"`)).join('')}</div>` : ''}
-    <div class="books-ownbody">${waiting && !list.length ? '<p class="o-meta">Looking…</p>' : list.length ? `<ul class="books-grid">${list.map(b => shelfOne(b, openAttr(b), b.rating ? `<span class="books-one__under">${starsShown(b.rating)}</span>` : `<span class="books-one__t">${escapeHtml(b.title)}</span>`)).join('')}</ul>` : `<p class="o-meta">${isTag ? 'No books have this tag.' : 'Nothing here yet. Add the books that belong.'}</p>`}</div>
+    <div class="books-ownbody">${waiting && !list.length ? '<p class="o-meta">Looking…</p>' : list.length ? `<ul class="books-grid">${list.map(b => shelfOne(b, openAttr(b), b.rating ? `<span class="books-one__under">${starsShown(b.rating)}</span>` : `<span class="books-one__t">${escapeHtml(b.title)}</span>`)).join('')}</ul>` : `<p class="o-meta">${isTag ? 'No books have this tag.' : 'Nothing here yet. Add books you’ve read.'}</p>`}</div>
     ${shelf ? '<button type="button" class="big-add books-fab" data-add-to><i class="ph ph-plus" aria-hidden="true"></i> Add books</button>' : ''}`;
   wireBookNav(screen);
   screen.querySelectorAll('[data-only]').forEach(b => b.addEventListener('click', () => { shelfTag = shelfTag === b.dataset.only ? null : b.dataset.only; drawBooks(); }));
@@ -15795,7 +15800,7 @@ function drawOwnShelf(screen, said) {
     if (!wantCache) return;
     const chosen = new Set(), on = new Set(shelf.books.map(refKey));
     const d = bookSheetOpen('Add books', `${sheetTop('Add books')}<div class="books-sheet__in"></div>${sheetFoot('Put on the shelf')}`);
-    const rest = mine.filter(b => !on.has(b.key)); bookPicker(d.querySelector('.books-sheet__in'), rest, chosen);
+    const rest = mine.filter(b => isRead(b) && !on.has(b.key)); bookPicker(d.querySelector('.books-sheet__in'), rest, chosen);
     d.querySelector('.books-sheet__use').addEventListener('click', async e => {
       const btn = e.currentTarget, sayIt = d.querySelector('.books-sheet__say'); if (!chosen.size) { sayIt.textContent = 'Tap the books to add.'; return; }
       btn.disabled = true;
@@ -15872,7 +15877,7 @@ function drawBook(screen, said) {
       <h1 class="more-title">${escapeHtml(b.title)}</h1>
       <p class="books-page__by">${escapeHtml(b.author || 'No author yet')}</p>
       ${mineNow && mineNow.tags.length ? `<div class="books-tags">${mineNow.tags.map(x => bookTagHtml(x, `data-tag-open="${escapeAttr(x)}"`)).join('')}</div>` : ''}
-      ${onShelves.length ? `<p class="books-onshelf">On ${onShelves.map(s => `<button type="button" data-shelf-open="${escapeAttr(s.id)}">${escapeHtml(s.name)}</button>`).join(', ')}</p>` : ''}
+      ${onShelves.length ? `<p class="books-onshelf">${t ? 'On' : 'Goes on'} ${onShelves.map(s => `<button type="button" data-shelf-open="${escapeAttr(s.id)}">${escapeHtml(s.name)}</button>`).join(', ')}${t ? '' : ' when you finish it'}</p>` : ''}
       <button type="button" class="books-link books-spellgo">Check the spelling</button>
       <div class="books-spell" aria-live="polite"></div>
       <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
