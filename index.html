@@ -18019,7 +18019,7 @@ async function drawCalendar(force) {
       const d = calPicked, list = d ? by.get(d) || [] : [];
       box.innerHTML = !d ? '<p class="o-meta">Tap a day to see it here.</p>' : `<div class="cal-picked__head"><h2>${escapeHtml(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>${rel(d) ? `<span class="o-meta">${rel(d)}</span>` : ''}</div>
         <ul class="cal-evs">${list.map(evHtml).join('') || '<li class="cal-empty">Nothing on</li>'}</ul>
-        <div class="cal-picked__acts"><button type="button" class="o-btn o-btn--sm" data-add-on="${d}"><i class="ph ph-plus" aria-hidden="true"></i> Add to this day</button><button type="button" class="o-btn o-btn--quiet o-btn--sm" data-open-day="${d}">This day’s meetings</button></div>`;
+        <div class="cal-picked__acts"><button type="button" class="o-btn o-btn--sm" data-add-on="${d}"><i class="ph ph-plus" aria-hidden="true"></i> Add to this day</button></div>`;
       wireDay(box);
     };
     body.querySelectorAll('[data-pick-day]').forEach(b => b.addEventListener('click', () => {
@@ -18037,8 +18037,9 @@ async function drawCalendar(force) {
   wireDay(body.querySelector('.cal-week'));
   function wireDay(root) {
   if (!root) return;
-  // A day's name in the week, or its button under the month, opens that day's
-  // meetings, with a way back to this same view (9 Dec 2026).
+  // A day's name in the week opens that day's meetings, with a way back to this
+  // same view (9 Dec 2026). Under the month each meeting opens by itself, so the
+  // link to the day's meetings was taken out there (Stewart, 31 Dec 2026).
   root.querySelectorAll('[data-open-day]').forEach(b => b.addEventListener('click', () => {
     calPicked = b.dataset.openDay;
     showMeetingsScreen(null, null, b.dataset.openDay);
