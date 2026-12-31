@@ -3058,7 +3058,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .meet-problems { margin: 0 0 var(--s4); }
   /* Books (11 Dec 2026) */
   .book-year { margin-bottom: var(--s7); }
-  .book-now { margin-bottom: var(--s7); }
   .book-year__name, .book-now__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-family: var(--serif); font-weight: 500; font-size: 1.5rem; margin: 0 0 var(--s3); }
   .book-year__sum, .book-now__n { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-3); font-weight: 400; }
   .book-undated .section-lead { margin-bottom: var(--s3); }
@@ -3098,32 +3097,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .book-scanbox__cam { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--side); aspect-ratio: 16 / 9; max-height: 260px; }
   .book-scanbox__cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .book-isbn { flex: 1 1 14rem; }
-  .book-tabs { display: flex; gap: var(--s1); margin: 0 0 var(--s4); border-bottom: 1px solid var(--hairline, var(--stone)); }
-  .book-tab { border: 0; background: none; font: inherit; color: var(--ink-2); padding: var(--s2) var(--s3); min-height: 44px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: var(--s2); }
-  .book-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--teal); font-weight: 600; }
-  .book-tab .o-num { font-size: var(--t-xs); color: var(--ink-3); font-weight: 400; }
-  .book-tab:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
-  .want-row { align-items: flex-start; }
-  .want-row__main { cursor: default; align-items: flex-start; }
-  .want-row__why { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; margin-top: var(--s1); max-width: 60ch; }
-  .want-row__acts { align-self: center; }
-  .want-row__covers { flex-basis: 100%; }
   .book-said:empty { display: none; }
-  .want-add[hidden], .want-add__cover[hidden] { display: none; }
-  .book-covers[hidden], .book-coverall__list[hidden], .book-coverall__go[hidden] { display: none; }
-  .book-strip__covers { flex-basis: 100%; }
-  .book-pick { display: flex; flex-wrap: wrap; gap: var(--s3); }
-  .book-pick__one { display: flex; flex-direction: column; align-items: center; gap: var(--s1); width: 92px; padding: var(--s1); border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); cursor: pointer; font: inherit; }
-  .book-pick__one img { width: 80px; height: 120px; object-fit: cover; border-radius: var(--r-xs); background: var(--stone); display: block; }
-  .book-pick__one:hover, .book-pick__one[aria-pressed="true"] { background: var(--stone); }
-  .book-pick__one[aria-pressed="true"] img { outline: 2px solid var(--teal); outline-offset: 2px; }
-  .book-pick__one:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
-  .book-pick__label { font-size: var(--t-xs); text-align: center; line-height: 1.3; color: var(--ink-3); }
-  .book-pick__say { margin: var(--s2) 0 0; }
-  .book-coverall { margin: 0 0 var(--s5); }
-  .book-coverall__one { background: var(--paper); border-radius: var(--r-md); padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
-  .book-coverall__one.is-done { opacity: .7; }
-  .book-coverall__name { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin: 0 0 var(--s2); }
   @media (max-width: 600px) { .book-row__facts { padding-left: calc(40px + var(--s3)); } }
   .book-tools { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0 0 var(--s5); }
   .book-tools__group { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
@@ -3131,13 +3105,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .book-want > summary { cursor: pointer; margin-bottom: var(--s3); }
   .book-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0 0 var(--s4); }
   /* Reading now, rough years, rereads (11 Dec 2026, evening) */
-  .book-now__list { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s2); }
-  .book-now__one { display: flex; flex-wrap: wrap; gap: var(--s3); padding: var(--s3); border-radius: var(--r-md); background: var(--paper); }
-  .book-now__words { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .book-now__since { font-size: var(--t-xs); margin-top: 2px; }
-  .book-now__acts { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: auto; padding-top: var(--s2); }
-  .book-now__covers { flex-basis: 100%; }
-  .book-now__none { margin: 0 0 var(--s3); }
   .book-cover--big { width: 64px; height: 96px; }
   .book-cover--big.is-empty i { font-size: 26px; }
   .book-log__mode { margin-bottom: var(--s3); }
@@ -4266,115 +4233,169 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .fam .meet-file__what { color: var(--ink); font-size: 15px; line-height: 1.45; }
 .fam .section-links { gap: 8px; margin-top: 16px; }
 
-/* ── Books ── */
+/* ── Books (31 Dec 2026): covers lead every screen ── */
 .fam [hidden] { display: none !important; }
 .fam .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .book-cover__t { display: none; }
-.fam .book-cover { border-radius: 8px; container-type: inline-size; }
+.fam .book-cover { position: relative; border-radius: 7px; container-type: inline-size; box-shadow: 0 1px 2px rgb(0 0 0 / .22), 0 6px 14px -7px rgb(0 0 0 / .4); }
 .fam .book-cover.is-empty { background: var(--bc, #35566b); align-items: flex-end; justify-content: flex-start; padding: 9%; color: #fff; }
 .fam .book-cover.is-empty i { display: none; }
 .fam .book-cover__t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font: 500 clamp(9px, 12cqi, 18px)/1.14 var(--read); overflow-wrap: anywhere; text-align: left; }
 .fam.books-screen { max-width: 760px; }
+.fam.books-screen .more-title { font: 500 33px/1.08 var(--read); letter-spacing: -.02em; }
 .fam .meet-head { margin-bottom: 16px; }
 .fam .meet-head + .section-lead { margin-top: -8px; }
-.books-home button.fam-p { display: block; width: 100%; border: 0; font: 16px/1.4 var(--sans); color: var(--ink); text-align: left; cursor: pointer; }
-.books-home .fam-p__head b { font-size: 19px; }
-.books-home .fam-p__head > span { font-size: 14px; color: var(--ink-2); }
-.books-today__top { display: flex; align-items: center; gap: 18px; }
-.books-today__top .book-cover { width: 84px; height: 126px; border-radius: 10px; }
-.books-today__top h2 { font-size: 22px; line-height: 1.2; margin: 0; }
+.fam .book-said { margin: 0 0 12px; }
+.books-link { border: 0; background: none; padding: 0; min-height: 44px; font: 600 15px/1.3 var(--sans); color: var(--accent); cursor: pointer; }
+a.books-link { display: inline-flex; align-items: center; }
+.books-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 18px; }
+.books-chip { min-height: 44px; padding: 0 15px; border: 0; border-radius: 22px; background: var(--track); color: var(--ink); font: 500 15px/1.2 var(--sans); cursor: pointer; text-align: left; }
+.books-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.books-spell p, .books-sheet__spell p { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.books-spell b, .books-sheet__spell b { color: var(--ink); }
+/* Home */
+.books-today__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.books-today__top .book-cover { width: 92px; height: 138px; }
+.books-today__top h2 { font: 500 22px/1.15 var(--read); margin: 0; }
 .books-today__top p { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
-.books-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; max-width: 420px; margin: 18px 0; text-align: center; font-size: 13px; color: var(--ink-2); }
-.books-week > span > i { display: grid; place-items: center; aspect-ratio: 1; margin-top: 4px; border-radius: 13px; background: var(--track); font-style: normal; }
-.books-week > .is-read > i { background: var(--accent); color: var(--on-accent); font-size: 20px; }
-.books-week > .is-pass > i { background: none; box-shadow: inset 0 0 0 2px var(--accent); }
-.books-week > .is-today:not(.is-read) > i { box-shadow: inset 0 0 0 2px var(--accent); }
-.books-week > .is-pass:not(.is-today) > i { box-shadow: none; border: 2px dashed var(--accent); }
-.fam .books-read, .fam .books-undo { width: 100%; max-width: 420px; justify-content: center; }
+.books-tolog { display: block; width: 100%; padding: 10px 0 12px; border: 0; background: none; font: 14px/1.3 var(--sans); color: var(--ink-2); text-align: left; cursor: pointer; }
+.books-run { display: inline-flex; align-items: center; gap: 4px; }
+.books-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 250px; margin: 0 0 9px; text-align: center; font-size: 12px; font-weight: 600; }
+.books-week > span { position: relative; display: grid; place-items: center; }
+.books-week > span > * { grid-area: 1 / 1; }
+.books-week > span > span { z-index: 1; }
+.books-week > span > i { width: 100%; max-width: 30px; aspect-ratio: 1; border-radius: 50%; background: var(--track); font-style: normal; }
+.books-week > span > i > i { display: none; }
+.books-week > .is-read { color: var(--on-accent); }
+.books-week > .is-read > i { background: var(--accent); }
+.books-week > .is-pass > i { background: none; border: 2px dashed var(--accent); }
+.books-week > .is-today:not(.is-read) { color: var(--ink); }
+.books-week > .is-today:not(.is-read) > i { background: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.fam .books-read { min-height: 46px; border-radius: 23px; }
 .books-today__say:empty { display: none; }
-.fam .books-none { margin: 12px 0 0; }
-.books-link { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
-.books-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.fam .books-none { margin: 8px 0 0; }
+.books-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .books-pick button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--track); color: var(--ink); font: 500 15px/1.2 var(--sans); cursor: pointer; }
 .books-pick button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-.books-shelf__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 460px; }
-.books-shelf__row .book-cover { width: 100%; height: auto; aspect-ratio: 2/3; }
-.books-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.books-duo--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.books-duo .fam-p > span { display: block; font-size: 14px; color: var(--ink-2); }
-.books-duo .fam-p > b { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.books-duo--three .fam-p { padding: 16px; }
-.fam .books-tolog { padding: 10px 20px; }
+.books-stack { display: grid; grid-template-columns: 108px minmax(0, 1fr) 20px; gap: 16px; align-items: center; width: 100%; padding: 6px 0; border: 0; border-radius: 20px; background: none; color: var(--ink); font: 16px/1.3 var(--sans); text-align: left; cursor: pointer; }
+.books-stack b { display: block; font-size: 19px; }
+.books-stack small { font-size: 14px; color: var(--ink-2); }
+.books-stack > i { color: var(--ink-3); }
+.books-stack__c { display: grid; grid-template: 1fr 1fr / 2fr 1fr; gap: 3px; height: 108px; padding: 6px; border-radius: 20px; background: var(--paper); overflow: hidden; }
+.books-stack__c > * { min-width: 0; min-height: 0; }
+.books-stack__c > :first-child { grid-row: 1 / 3; }
+.fam .books-stack__c .book-cover { width: 100%; height: 100%; border-radius: 4px; box-shadow: none; }
+.fam .books-stack__c > .book-cover:first-child { border-radius: 12px 4px 4px 12px; padding: 6px; }
+.fam .books-stack__c > .book-cover:nth-child(2) { border-radius: 4px 12px 4px 4px; }
+.fam .books-stack__c > .book-cover:nth-child(3) { border-radius: 4px 4px 12px 4px; }
+.fam .books-stack__c > .book-cover:not(:first-child) .book-cover__t { display: none; }
+.books-stack__c > u { background: var(--track); border-radius: 4px; }
+.books-wide { display: none; }
+/* Shelves of covers */
+.books-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.books-one { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.fam .books-one .book-cover { display: flex; width: 100%; height: auto; aspect-ratio: 2/3; }
+.books-one__under { display: flex; flex-wrap: wrap; gap: 0 8px; min-height: 20px; margin-top: 6px; font: 13px/1.4 var(--sans); color: var(--ink-2); }
+.books-one__t { display: block; margin-top: 7px; font: 500 14px/1.3 var(--sans); }
+.book-shown { color: var(--gold); letter-spacing: .5px; }
+.fam .book-year { margin-bottom: 26px; }
+.fam .book-year__name { font-size: 18px; margin: 0 0 10px; font-weight: 700; }
+.fam .book-year__sum { font-size: 14px; }
+.fam .books-find, .fam .books-addq { width: 100%; background: var(--paper); border-radius: 18px; min-height: 50px; }
+.fam .books-fab { position: sticky; bottom: 16px; display: flex; width: fit-content; margin: 18px 0 0 auto; border-radius: 25px; min-height: 50px; box-shadow: 0 6px 18px -4px rgb(0 0 0 / .4); z-index: 2; }
+/* One book */
+.fam.books-screen[data-tab="book"] { padding-top: 0; }
+.books-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 18px 20px; border-radius: var(--r-panel); background: var(--bc); }
+.books-hero__wash { position: absolute; inset: -40px; z-index: -1; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(34px) brightness(.5) saturate(1.3); }
+.fam .books-hero .own-back { align-self: flex-start; margin: 0 0 0 -6px; color: #fff; background: rgb(0 0 0 / .38); }
+.fam .books-hero .book-cover { width: 156px; height: 234px; margin-top: -26px; }
+.books-hero__change { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: rgb(0 0 0 / .48); color: #fff; font: 600 15px/1 var(--sans); cursor: pointer; }
+.fam .books-hero :is(button):focus-visible { outline-color: #fff; }
+.books-page { padding: 18px 4px 0; }
+.books-page__by { margin: 5px 0 0; font-size: 16px; color: var(--ink-2); }
+.books-status { display: inline-block; margin: 4px 0 12px; padding: 7px 14px; border-radius: 18px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; }
+.books-page__acts, .books-ways { display: flex; flex-wrap: wrap; gap: 8px; }
+.books-page__acts > *, .books-ways > * { flex: 1 1 auto; justify-content: center; }
+.books-ways { margin: 10px 0 14px; }
+.books-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.books-facts dt { font-size: 14px; color: var(--ink-2); } .books-facts dd { margin: 0; font-size: 17px; font-weight: 600; }
+.books-page h2 { font-size: 18px; margin: 22px 0 8px; }
+.fam .books-page .book-strip { display: block; margin: 0; }
+.fam .books-page .book-strip .book-stars { margin-left: -8px; }
+.fam .book-star { color: var(--ink-3); }
+.fam .book-star.is-on, .fam .book-star:hover { color: var(--gold); }
+.fam .book-seg { background: var(--track) !important; }
+.fam .book-seg[aria-pressed="true"] { background: var(--ink) !important; color: var(--on-ink) !important; box-shadow: none; }
+.fam .book-tools__group { gap: 6px; }
+.books-notes__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 22px; }
+.books-notes__top h2 { margin: 0; }
+.books-notes .note-text { overflow-wrap: anywhere; }
+/* Add a book */
+.books-found { list-style: none; margin: 0; padding: 0; }
+.books-hit { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 0; }
+.fam .books-hit .book-cover { width: 66px; height: 99px; }
+.books-hit b { display: block; font-size: 17px; line-height: 1.2; }
+.books-hit__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.fam .books-addsay:empty { display: none; }
+.fam .book-log__notes { font-family: var(--read); font-size: 17px; }
+.fam .book-log__cover .book-cover { width: 60px; height: 90px; }
+/* Choose a cover */
+.books-sheet { --sheet: var(--ground); width: min(720px, 100vw); max-width: none; height: min(860px, calc(100dvh - 48px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 30px; background: var(--ground); color: var(--ink); overflow: hidden; }
+.books-sheet[open] { display: flex; flex-direction: column; }
+.books-sheet::backdrop { background: rgb(5 12 16 / .6); }
+.books-sheet__top { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px; }
+.books-sheet__top h2 { font-size: 20px; margin: 0; }
+.books-sheet__in { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 18px 16px; }
+.books-sheet__find { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px; margin: 0 0 14px; }
+.books-sheet__find label { font-size: 14px; font-weight: 600; } .fam .books-sheet__find input { display: block; width: 100%; margin-top: 4px; background: var(--paper); }
+.books-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; padding: 5px; }
+.books-mine { margin-bottom: 14px; }
+.books-pickone { padding: 0; border: 0; background: none; color: var(--ink-2); font: 13px/1.35 var(--sans); cursor: pointer; }
+.books-pickone img { display: block; width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; background: var(--track); box-shadow: 0 6px 14px -7px rgb(0 0 0 / .5); }
+.books-pickone[aria-pressed="true"] img { outline: 4px solid var(--accent); outline-offset: 3px; }
+.books-pickone span { display: block; margin-top: 8px; }
+.books-sheet__own { margin: 16px 0 0; }
+.books-sheet__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); background: var(--paper); }
+.fam .books-sheet__say { flex: 1 0 100%; margin: 0; } .fam .books-sheet__say:empty { display: none; }
+.fam .books-sheet__use:disabled { opacity: .5; }
+@media (max-width: 600px) {
+  .books-sheet { width: 100vw; height: calc(100dvh - 40px); margin: 40px 0 0; border-radius: 30px 30px 0 0; }
+  .books-sheet__find { grid-template-columns: 1fr 1fr; } .books-sheet__find button { grid-column: 1 / -1; justify-content: center; }
+  .books-picks { grid-template-columns: 1fr 1fr; }
+  .books-sheet__foot .o-btn { flex: 1 1 auto; justify-content: center; }
+}
 /* The reading log */
+.books-big { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); }
+.books-big b { font: 500 42px/1 var(--read); letter-spacing: -.03em; color: var(--ink); margin-right: 6px; }
+.books-big span { display: block; margin-top: 4px; font-size: 14px; }
 .books-log__nav { display: inline-flex; gap: 6px; }
 .fam .books-log__nav .o-btn { width: 44px; padding: 0; justify-content: center; }
 .fam .books-log__nav .o-btn:disabled { opacity: .35; }
 .books-log .fam-p__head { align-items: center; }
-.books-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 460px; text-align: center; font-size: 13px; color: var(--ink-2); }
-.books-month button, .books-month .is-ahead { display: grid; place-items: center; aspect-ratio: 5/7; min-height: 44px; width: 100%; padding: 0; border: 0; border-radius: 10px; background: var(--track); color: var(--ink); font: 500 15px/1 var(--sans); font-variant-numeric: tabular-nums; }
-.books-month .is-ahead { background: none; color: var(--ink-3); }
+.books-log h2 small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.books-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 480px; text-align: center; font-size: 13px; color: var(--ink-2); }
+.books-month button, .books-month .is-ahead { display: flex; flex-direction: column; align-items: center; gap: 3px; aspect-ratio: 4/6; width: 100%; padding: 4px 3px; border: 0; border-radius: 10px; background: var(--track); color: var(--ink); font: 500 13px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.books-month .is-ahead { aspect-ratio: auto; background: none; color: var(--ink-3); }
 .books-month button { cursor: pointer; }
+.fam .books-month .book-cover { flex: 1; min-height: 0; width: auto; height: auto; aspect-ratio: 2/3; border-radius: 3px; box-shadow: none; }
+.fam .books-month .book-cover__t, .fam .books-permonth .book-cover__t { display: none; }
 .books-month .is-read { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.books-month .is-read.has-book { background: var(--bc); color: #fff; }
+.books-month .is-read > i { margin: auto; font-size: 20px; }
 .books-month .is-pass { background: none; border: 2px dashed var(--accent); }
 .books-month .is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
 .fam .books-month .is-picked { outline: 3px solid var(--accent); outline-offset: 2px; }
-.books-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 0; font-size: 14px; color: var(--ink-2); }
-.books-key span { display: inline-flex; align-items: center; gap: 7px; }
-.books-key i { flex: none; width: 14px; height: 14px; border-radius: 5px; }
-.books-key .is-plain { background: var(--accent); }
-.books-key .is-pass { border: 2px dashed var(--accent); }
+.books-permonth { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.books-permonth > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.books-permonth button { padding: 2px; border: 0; background: none; cursor: pointer; }
+.fam .books-permonth .book-cover { width: 36px; height: 54px; border-radius: 4px; box-shadow: none; }
 .books-dayedit__opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .fam .books-dayedit__opts .o-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .fam .books-dayedit p:empty { display: none; }
 @media (min-width: 900px) {
-  .fam.books-screen[data-tab="home"] { max-width: 960px; }
-  .books-home { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 12px; align-items: start; }
-  .books-today { grid-row: span 3; }
-}
-/* The library */
-.fam .book-tabs { margin: 0 0 16px; border: 0; }
-.fam .book-tab { border: 0; margin: 0; padding: 0 10px; min-height: 44px; color: var(--ink); }
-.fam .book-tab[aria-selected="true"] { color: var(--on-accent); }
-.fam .book-tab .o-num { color: inherit; font-size: 13px; }
-.fam .book-year { margin-bottom: 26px; }
-.fam .book-year__name { font-size: 19px; margin: 0 4px 10px; font-weight: 700; }
-.fam .book-year__sum { font-size: 14px; }
-.fam .book-tools { gap: 8px; margin-bottom: 20px; }
-.fam .book-tools__group { gap: 6px; }
-.fam .book-seg { background: var(--track) !important; }
-.fam .book-seg[aria-pressed="true"] { background: var(--ink) !important; color: var(--on-ink) !important; box-shadow: none; }
-.fam .book-year:not(.book-undated) .book-list:has([data-book]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
-.fam [data-book].book-row { --c: var(--sand); background: color-mix(in oklab, var(--c) 14%, var(--paper)); border-radius: 24px; padding: 14px; gap: 4px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; min-width: 0; }
-.fam [data-book].book-row:nth-child(4n+2) { --c: var(--teal); }
-.fam [data-book].book-row:nth-child(4n+3) { --c: var(--violet); }
-.fam [data-book].book-row:nth-child(4n) { --c: var(--blue); }
-.fam [data-book] .book-row__open { flex: 1 1 auto; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; }
-.fam [data-book] .book-cover { width: 100%; height: auto; aspect-ratio: 2/3; border-radius: 10px; }
-.fam .book-row__title { font: 600 15px/1.3 var(--sans); }
-.fam .book-row__by { font-size: 14px; }
-.fam .book-row__facts { gap: 2px 10px; padding-left: 0; }
-.fam .book-row__facts .book-stars { flex-basis: 100%; margin: 0 -8px; }
-.fam .book-row__date, .fam .book-row__links, .fam .book-row__again { font-size: 13px; color: var(--ink-2); }
-.fam .book-star { color: var(--ink-3); }
-.fam .book-star.is-on, .fam .book-star:hover { color: var(--gold); }
-.fam .book-undated .book-list, .fam .want-body .book-list { gap: 8px; }
-.fam .book-undated .book-row, .fam .want-row { background: var(--paper) !important; border-radius: 24px; padding: 14px; gap: 10px; }
-.fam .book-undated .book-row__open { flex-direction: row; align-items: center; }
-.fam .book-undated .book-cover, .fam .want-row .book-cover { width: 52px; height: 78px; flex: none; aspect-ratio: auto; border-radius: 8px; }
-.fam .book-undated .book-row__facts { gap: 8px 12px; }
-.fam .want-row__why { font-size: 14px; }
-.fam .want-row__acts { align-self: stretch; gap: 6px; }
-.fam .book-now { margin: 0 0 20px; }
-.fam .book-now__name { font-size: 19px; margin: 0 4px 10px; font-weight: 700; }
-.fam .book-now__one { background: color-mix(in oklab, var(--teal) 16%, var(--paper)); border-radius: var(--r-panel); padding: 18px 20px; gap: 18px; }
-.fam .book-now__one .book-row__title { font-size: 19px; }
-.fam .book-now__one .book-cover { width: 84px; height: 126px; border-radius: 10px; }
-.fam .book-coverall__one { background: var(--paper); border-radius: var(--r-panel); padding: 18px 20px; }
-.fam .book-coverall__name { font: 600 16px/1.3 var(--sans); }
-.fam .book-log__notes { font-family: var(--read); font-size: 17px; }
-@media (max-width: 600px) {
-  .fam .book-now__acts .o-btn { padding-inline: 12px; }
+  .fam.books-screen:is([data-tab="home"],[data-tab="read"],[data-tab="want"],[data-tab="reading"]) { max-width: 1080px; }
+  .books-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 20px 16px; }
+  .books-home { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 34px; align-items: start; }
+  .books-wide { display: block; } .books-wide h2 { font: 500 24px/1.2 var(--read); margin: 0 0 14px; }
 }
 
 /* ── More and Settings ── */
@@ -4462,15 +4483,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .fam .compose-save, .fam .confirm-cancel { font-size: 15px; font-weight: 600; }
 .fam .cal-day__num, .fam .cal-cell__num, .fam .cal-strip b { font-variant-numeric: normal; }
 @media (max-width: 700px) { .fam .cal-cell.is-picked, .fam .cal-cell.is-today.is-picked { box-shadow: none; } }
-/* The week and the month take the whole page on a computer; the notes list comes back with Notes. */
-@media (min-width: 761px) { .app:has(.cal-screen) > .drawer { display: none; } .app:has(.cal-screen) > .main { grid-column: 2 / -1; } }
-.fam .book-cover.is-empty { padding: 11px; }
-.fam .books-shelf__row .book-cover.is-empty, .fam .book-now__one .book-cover.is-empty, .books-today__top .book-cover.is-empty { padding: 7px; }
-.fam .book-undated .book-cover.is-empty, .fam .want-row .book-cover.is-empty, .fam .book-log__cover .book-cover.is-empty { padding: 5px; }
+/* Books, the week and the month take the whole page on a computer; the notes list comes back with Notes. */
+@media (min-width: 761px) { .app:has(.cal-screen, .books-screen) > .drawer { display: none; } .app:has(.cal-screen, .books-screen) > .main { grid-column: 2 / -1; } }
 .fam .o-btn, .fam .o-btn:hover { border-color: transparent; }
 .fam .o-stone__sub { white-space: normal; }
 .fam #statsClose { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-ctl); background: var(--stone); color: var(--ink); font: 600 15px/1 var(--sans); }
-.fam .book-undated .book-cover__t, .fam .want-row .book-cover__t { display: none; }
 /* FAMILY LOOK END */
 </style>
 </head>
@@ -6857,8 +6874,8 @@ const SCREEN_SHOWS = {
   settings: () => showSettingsScreen(),
   system: () => showSystemScreen(),
   books: () => showBooksScreen('home'),
-  'books-library': () => showBooksScreen(booksTab === 'home' || booksTab === 'log' ? 'read' : booksTab),
-  'books-log': () => showBooksScreen('log'),
+  ...Object.fromEntries(['read', 'reading', 'want', 'log', 'add', 'form'].map(t => ['books-' + t, () => showBooksScreen(t)])),
+  'books-library': () => showBooksScreen('read'),
   // The Inbox and the Morning plan were taken out (16 Nov 2026); an old Back
   // entry for either opens Today instead.
   inbox: () => showTodayScreen(),
@@ -6878,6 +6895,7 @@ function restoreNav(state) {
   if (state.screen) {
     if (state.view && state.view !== viewMode) setViewMode(state.view);
     if (SCREEN_SHOWS[state.screen]) SCREEN_SHOWS[state.screen]();
+    else if (/^books-at-(note|line)-/.test(state.screen)) { const m = /^books-at-(note|line)-(.+)$/.exec(state.screen); openBook(m[1], m[2]); }
     else if (/^app-/.test(state.screen)) showAppScreen(state.screen.slice(4));
     else if (SECTION_SCREENS[state.screen]) showSectionScreen(state.screen);
     return;
@@ -15913,258 +15931,478 @@ function wireBookStars(root, onSet) {
 }
 function bookStarsText(r) { return r ? r + ' star' + (r === 1 ? '' : 's') : 'not rated'; }
 
-let booksLogOpen = false;
-// Read or Want to read (11 Dec 2026, Stewart: "add a want to read list to
-// books too instead of having it tagged under standard notes"). The list is
-// the server's books_wanted, not notes; "Finished it" opens Log a book with
-// the line filled in, and logging it takes the line off the list.
-// 30 Dec 2026: Books opens on its own first page ('home': did you read today,
-// then the way in to everything else). The library has three parts, reading,
-// read and want; 'log' is the reading log.
+// The Books screens (31 Dec 2026, the second round of the family look; the
+// design is in design/DESIGN.md). Covers lead: 'home' (did you read today, then
+// a stack of covers for each list), 'reading', 'want' and 'read' (shelves of
+// covers), 'book' (one book's own page), 'add' (search first), 'form' (type it
+// in, or finish the details) and 'log' (the reading log).
 let booksTab = 'home';
+let bookAt = null;           // { kind: 'note' | 'line', id } for 'book'
 let booksPrefill = null;
 let wantCache = null;
 let booksLogMode = 'done';   // 'done' (finished it) or 'reading' (Reading now)
-const booksTabsHtml = n => `<div class="fam-seg book-tabs" role="tablist" aria-label="Library">
-      <button type="button" role="tab" class="book-tab" data-book-tab="reading" aria-selected="${booksTab === 'reading'}">Reading</button>
-      <button type="button" role="tab" class="book-tab" data-book-tab="read" aria-selected="${booksTab === 'read'}">Read</button>
-      <button type="button" role="tab" class="book-tab" data-book-tab="want" aria-selected="${booksTab === 'want'}">Want to read${n ? ` <span class="o-num">${n}</span>` : ''}</button>
-    </div>`;
-const booksBackHtml = '<button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-books-go="home"><i class="ph ph-caret-left" aria-hidden="true"></i> Books</button>';
-function wireBookTabs(screen) {
-  screen.querySelectorAll('[data-book-tab]').forEach(b => b.addEventListener('click', () => {
-    if (booksTab === b.dataset.bookTab) return;
-    booksTab = b.dataset.bookTab;
-    bookScanStop();
-    drawBooks();
-  }));
+let booksQuery = '';         // the search on the Finished shelf
+let booksAddQ = '';          // what was typed in Add a book
+const booksBackHtml = words => `<button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-books-back><i class="ph ph-caret-left" aria-hidden="true"></i> ${words || 'Books'}</button>`;
+const booksFabHtml = '<button type="button" class="big-add books-fab" data-books-go="add"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button>';
+function wireBookNav(screen) {
   screen.querySelectorAll('[data-books-go]').forEach(b => b.addEventListener('click', () => { bookScanStop(); showBooksScreen(b.dataset.booksGo); }));
+  screen.querySelectorAll('[data-books-back]').forEach(b => b.addEventListener('click', () => {
+    bookScanStop();
+    if (history.state && history.state.ob && history.state.depth) history.back(); else showBooksScreen('home');
+  }));
+  screen.querySelectorAll('[data-book-open]').forEach(b => b.addEventListener('click', () => openBook('note', b.dataset.bookOpen)));
+  screen.querySelectorAll('[data-line-open]').forEach(b => b.addEventListener('click', () => openBook('line', b.dataset.lineOpen)));
 }
+function openBook(kind, id) { bookScanStop(); bookAt = { kind, id }; showBooksScreen('book'); }
 const wantCount = () => wantCache ? wantCache.sections.reduce((n, s) => n + s.books.length, 0) : 0;
 async function loadWant() {
   const r = JSON.parse(await callTool('want_to_read', { format: 'json' }));
   wantCache = { sections: Array.isArray(r.sections) ? r.sections : [], reading: Array.isArray(r.reading) ? r.reading : [] };
   return wantCache;
 }
-
-// Reading now (11 Dec 2026, evening, Stewart: "a reading now section, so I can
-// just have something very similar where I've just taken a picture of whatever
-// it is I'm reading now"). Lines in books_wanted with status reading; a reread
-// carries the book note's id. Finished it opens Log a book filled in.
-function drawReadingNow(screen) {
-  const box = screen.querySelector('.book-now');
-  if (!box) return;
-  const body = box.querySelector('.book-now__body');
-  if (!wantCache) { body.innerHTML = '<p class="o-meta">Looking…</p>'; return; }
-  const list = wantCache.reading || [];
-  box.querySelector('.book-now__n').textContent = list.length ? String(list.length) : '';
-  const since = r => r.started || r.added;
-  body.innerHTML = (list.length ? `<ul class="book-now__list">${list.map(r => `<li class="book-now__one" data-reading="${escapeAttr(r.id)}">
-      ${bookCoverHtml(r).replace('class="book-cover', 'class="book-cover book-cover--big')}
-      <span class="book-now__words">
-        <span class="book-row__title">${escapeHtml(r.title)}</span>
-        <span class="book-row__by">${escapeHtml(r.author || '')}</span>
-        <span class="o-meta book-now__since">${r.note_id ? 'Reading it again · ' : ''}${since(r) ? 'since ' + escapeHtml(formatDateInput(since(r))) : ''}</span>
-        <span class="book-now__acts">
-          <button type="button" class="o-btn o-btn--sm" data-reading-done="${escapeAttr(r.id)}"><i class="ph ph-check" aria-hidden="true"></i> Finished it</button>
-          ${r.cover ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-reading-cover="${escapeAttr(r.id)}">Find a cover</button>`}
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-reading-stop="${escapeAttr(r.id)}" aria-label="Stop reading ${escapeAttr(r.title)} for now">Not now</button>
-        </span>
-      </span>
-      <div class="book-covers book-now__covers" hidden></div>
-    </li>`).join('')}</ul>` : '<p class="o-meta book-now__none">Nothing on the go. Snap the cover of what you pick up next.</p>') +
-    `<button type="button" class="o-btn o-btn--sm book-start"><i class="ph ph-camera" aria-hidden="true"></i> Start a book</button>`;
-  body.querySelector('.book-start').addEventListener('click', () => { if (screen._startBook) screen._startBook(); });
-  const byId = id => list.find(r => r.id === id);
-  body.querySelectorAll('[data-reading-done]').forEach(btn => btn.addEventListener('click', () => {
-    const r = byId(btn.dataset.readingDone);
-    if (!r) return;
-    booksPrefill = { title: r.title, author: r.author, cover: r.cover, from: 'reading', again: !!r.note_id };
-    booksLogMode = 'done';
-    booksLogOpen = true;
-    drawBooks();
-    main.scrollTop = 0;
-  }));
-  body.querySelectorAll('[data-reading-cover]').forEach(btn => btn.addEventListener('click', () => {
-    const r = byId(btn.dataset.readingCover), li = btn.closest('.book-now__one');
-    if (!r || !li) return;
-    bookCoverPicker(li.querySelector('.book-now__covers'), { title: r.title, author: r.author, wantedId: r.id }, path => { r.cover = path; drawReadingNow(screen); });
-  }));
-  body.querySelectorAll('[data-reading-stop]').forEach(btn => btn.addEventListener('click', async () => {
-    const r = byId(btn.dataset.readingStop);
-    if (!r) return;
-    btn.disabled = true;
-    try {
-      // A reread just stops; a new book goes back on the want-to-read list.
-      await callTool('drop_want_to_read', r.note_id ? { id: r.id } : { id: r.id, to_list: true });
-      await loadWant();
-      drawBooks(r.note_id ? 'Stopped rereading “' + r.title + '”.' : 'Put “' + r.title + '” back on your want-to-read list.');
-    } catch (err) { btn.disabled = false; btn.title = 'Not changed — ' + err.message; }
-  }));
+const bookLines = () => wantCache ? [...(wantCache.reading || []).map(b => ({ ...b, on: 'reading' })), ...wantCache.sections.flatMap(s => s.books.map(b => ({ ...b, on: 'want' })))] : [];
+// The cover a day in the log carries: the book it names, on a list or finished.
+function coverOfDay(d) {
+  const key = normBookTitle(d.title);
+  const line = bookLines().find(b => (d.wanted_id && b.id === d.wanted_id) || normBookTitle(b.title) === key);
+  if (line && line.cover) return { title: d.title, cover: line.cover };
+  const t = allThoughts.find(x => isBookNote(x) && normBookTitle(bookOf(x).title) === key);
+  return { title: d.title, cover: t ? bookOf(t).cover : null };
 }
+const starsShown = r => `<span class="book-shown" ${r ? `role="img" aria-label="${bookStarsText(r)}"` : ''}>${r ? '★'.repeat(r) : ''}</span>`;
+const shelfOne = (b, attr, under) => `<li><button type="button" class="books-one" ${attr} aria-label="${escapeAttr(b.title + (b.author ? ' by ' + b.author : '') + (b.rating ? ', ' + bookStarsText(b.rating) : ''))}" title="${escapeAttr(b.title)}">${bookCoverHtml(b)}${under || ''}</button></li>`;
 
-function drawWant(screen, said) {
-  const flat = wantCache ? wantCache.sections.flatMap(sec => sec.books) : [];
-  const row = b => `<li class="book-row want-row" data-want="${escapeAttr(b.id)}">
-      <span class="book-row__open want-row__main">
-        ${bookCoverHtml(b)}<span class="book-row__words">
-        <span class="book-row__title">${escapeHtml(b.title)}</span>
-        <span class="book-row__by">${escapeHtml([b.author, b.year].filter(Boolean).join(' · '))}</span>
-        ${b.why ? `<span class="want-row__why">${escapeHtml(b.why)}</span>` : ''}</span>
-      </span>
-      <span class="book-row__facts want-row__acts">
-        <button type="button" class="o-btn o-btn--sm" data-want-start="${escapeAttr(b.id)}"><i class="ph ph-book-open" aria-hidden="true"></i> Start reading</button>
-        <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-read="${escapeAttr(b.id)}"><i class="ph ph-check" aria-hidden="true"></i> Finished it</button>
-        ${b.cover ? '' : `<button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-cover="${escapeAttr(b.id)}"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>`}
-        <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-want-drop="${escapeAttr(b.id)}" aria-label="Take ${escapeAttr(b.title)} off the list">Take off</button>
-      </span>
-      <div class="book-covers want-row__covers" hidden></div>
-    </li>`;
-  screen.innerHTML = `
-    ${booksBackHtml}
-    <div class="meet-head">
-      <h1 class="more-title">Library</h1>
-      <button type="button" class="big-add want-new"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button>
+// ---------- Choosing a cover ----------
+// Stewart, 31 Dec 2026: "it should check my spelling ... if I get the author
+// wrong, it should suggest similar authors ... find some other sources for the
+// book covers ... I would like to have the choice". One sheet, used everywhere.
+// It opens with covers for the book as it is spelt, says so when it looked for
+// another spelling, and takes a picture of his own: taken, chosen, pasted or
+// dropped. The server keeps the one picked in the archive's own photos.
+let coverSheet = null;
+function closeCoverSheet() { if (coverSheet) { const d = coverSheet; coverSheet = null; d._off(); if (d.open) d.close(); d.remove(); } }
+window.addEventListener('popstate', closeCoverSheet);
+const spellChip = (words, attr) => `<button type="button" class="books-chip" ${attr}>${escapeHtml(words)}</button>`;
+function chooseCover(book, onKept, onName) {
+  closeCoverSheet();
+  const d = document.createElement('dialog');
+  coverSheet = d;
+  d.className = 'fam books-sheet';
+  d.setAttribute('aria-label', 'Choose a cover');
+  d.innerHTML = `
+    <div class="books-sheet__top"><h2>Choose a cover</h2><button type="button" class="o-btn books-sheet__x" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+    <div class="books-sheet__in">
+      <form class="books-sheet__find">
+        <label>Title<input class="note-make-field" name="title" maxlength="300" autocomplete="off" value="${escapeAttr(book.title || '')}"></label>
+        <label>Author<input class="note-make-field" name="author" maxlength="300" autocomplete="off" value="${escapeAttr(book.author || '')}"></label>
+        <button type="submit" class="o-btn"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Look again</button>
+      </form>
+      <div class="books-sheet__spell"></div>
+      <div class="books-sheet__covers" aria-live="polite"></div>
+      <p class="o-meta books-sheet__own">Found a better one yourself? Copy the picture and paste it here, or drop it in. <a class="books-link books-sheet__web" target="_blank" rel="noopener noreferrer">Search the web</a></p>
+      <input type="file" accept="image/*" hidden class="books-sheet__file">
     </div>
-    ${booksTabsHtml(flat.length)}
-    <p class="section-lead">Books you mean to read, with why. When you finish one, Finished it logs it as read and takes it off. Or tell Marvin: “add Piranesi to my reading list.”</p>
-    <form class="meet-newform note-make want-add" hidden>
-      <label class="note-make-label" for="wantTitle">Title</label>
-      <input class="note-make-field" id="wantTitle" maxlength="300" required autocomplete="off">
-      <label class="note-make-label" for="wantAuthor">Author</label>
-      <input class="note-make-field" id="wantAuthor" maxlength="300" autocomplete="off">
-      <label class="note-make-label" for="wantWhy">Why, or who recommended it (optional)</label>
-      <textarea class="note-make-field book-log__notes" id="wantWhy" rows="2"></textarea>
-      <div class="book-log__ways">
-        <button type="button" class="o-btn o-btn--sm want-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>
-        <span class="book-log__cover want-add__cover" hidden></span>
-      </div>
-      <div class="book-covers want-add__covers" hidden></div>
-      <div class="note-make-row">
-        <span class="note-make-status" role="status"></span>
-        <button type="button" class="o-btn o-btn--quiet o-btn--sm want-add__cancel">Cancel</button>
-        <button type="submit" class="o-btn o-btn--primary o-btn--sm">Add it</button>
-      </div>
-    </form>
-    <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
-    <div class="want-body">${wantCache ? (flat.length
-      ? wantCache.sections.map(sec => `<section class="book-year"><h2 class="book-year__name"><span>${escapeHtml(sec.name)}</span><span class="book-year__sum o-meta">${sec.books.length}</span></h2><ul class="book-list">${sec.books.map(row).join('')}</ul></section>`).join('')
-      : '<p class="o-meta">Nothing on the list. Add a book, or tell Marvin.</p>')
-      : '<p class="o-meta">Reading the list…</p>'}</div>`;
-  wireBookTabs(screen);
-  if (!wantCache) {
-    loadWant().then(() => { if (main.querySelector('.books-screen') === screen && booksTab === 'want') drawWant(screen, said); })
-      .catch(err => { const b = screen.querySelector('.want-body'); if (b) b.innerHTML = `<p class="o-meta">Could not read the list — ${escapeHtml(err.message)}</p>`; });
-  }
-  const sayEl = screen.querySelector('.book-said');
-  const byId = id => flat.find(b => b.id === id);
-  screen.querySelectorAll('[data-want-read]').forEach(btn => btn.addEventListener('click', () => {
-    const b = byId(btn.dataset.wantRead);
-    if (!b) return;
-    booksPrefill = { title: b.title, author: b.author, cover: b.cover, from: 'want' };
-    booksLogMode = 'done';
-    booksTab = 'read';
-    booksLogOpen = true;
-    drawBooks();
-    main.scrollTop = 0;
-  }));
-  screen.querySelectorAll('[data-want-start]').forEach(btn => btn.addEventListener('click', async () => {
-    const b = byId(btn.dataset.wantStart);
-    if (!b) return;
-    btn.disabled = true;
-    try {
-      await callTool('start_reading', { id: b.id });
-      await loadWant();
-      booksTab = 'reading';
-      drawBooks('Moved “' + b.title + '” to Reading now.');
-      main.scrollTop = 0;
-    } catch (err) { btn.disabled = false; sayEl.textContent = 'Not started — ' + err.message; }
-  }));
-  screen.querySelectorAll('[data-want-cover]').forEach(btn => btn.addEventListener('click', () => {
-    const b = byId(btn.dataset.wantCover);
-    const li = btn.closest('.want-row');
-    if (!b || !li) return;
-    bookCoverPicker(li.querySelector('.want-row__covers'), { title: b.title, author: b.author, wantedId: b.id }, path => {
-      b.cover = path;
-      drawWant(screen, 'Cover kept for ' + b.title + '.');
-    });
-  }));
-  screen.querySelectorAll('[data-want-drop]').forEach(btn => btn.addEventListener('click', async () => {
-    const b = byId(btn.dataset.wantDrop);
-    if (!b) return;
-    btn.disabled = true;
-    try {
-      await callTool('drop_want_to_read', { id: b.id });
-      wantCache.sections.forEach(sec => { sec.books = sec.books.filter(x => x.id !== b.id); });
-      wantCache.sections = wantCache.sections.filter(sec => sec.books.length);
-      drawWant(screen, 'Took “' + b.title + '” off the list.');
-      const s2 = screen.querySelector('.book-said');
-      const undo = document.createElement('button');
-      undo.type = 'button'; undo.className = 'o-btn o-btn--quiet o-btn--sm'; undo.textContent = 'Undo';
-      undo.addEventListener('click', async () => {
-        undo.disabled = true;
-        try { await callTool('drop_want_to_read', { id: b.id, undo: true }); wantCache = null; drawWant(screen, 'Put “' + b.title + '” back.'); }
-        catch (err) { s2.textContent = 'Could not put it back — ' + err.message; }
-      });
-      s2.append(' ', undo);
-    } catch (err) { btn.disabled = false; sayEl.textContent = 'Not taken off — ' + err.message; }
-  }));
-  // Add a book
-  const form = screen.querySelector('.want-add');
-  const addBtn = screen.querySelector('.want-new');
-  let cover = null;
-  const coverBox = form.querySelector('.want-add__cover');
-  const showCover = path => {
-    cover = path;
-    coverBox.hidden = !path;
-    coverBox.innerHTML = path ? `<span class="book-cover"><img data-photo="${escapeAttr(path)}" alt="The cover"></span>` : '';
+    <div class="books-sheet__foot">
+      <p class="o-meta books-sheet__say" role="status"></p>
+      <button type="button" class="o-btn books-sheet__photo"><i class="ph ph-camera" aria-hidden="true"></i> Your own picture</button>
+      ${navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="o-btn books-sheet__paste"><i class="ph ph-clipboard" aria-hidden="true"></i> Paste</button>' : ''}
+      <button type="button" class="o-btn o-btn--primary books-sheet__use" disabled>Use this one</button>
+    </div>`;
+  document.body.append(d);
+  const $ = s => d.querySelector(s);
+  const form = $('.books-sheet__find'), box = $('.books-sheet__covers'), spell = $('.books-sheet__spell'), say = $('.books-sheet__say'), use = $('.books-sheet__use');
+  let run = 0, pick = null, own = null;
+  const web = () => { $('.books-sheet__web').href = 'https://www.google.com/search?' + new URLSearchParams({ udm: '2', q: [form.title.value, form.author.value, 'book cover'].filter(Boolean).join(' ') }); };
+  const select = btn => {
+    pick = btn && (btn.dataset.own ? { own: true } : { url: btn.dataset.url });
+    d.querySelectorAll('.books-pickone').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    use.disabled = !pick;
   };
-  addBtn.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('#wantTitle').focus(); });
-  form.querySelector('.want-add__cancel').addEventListener('click', () => { form.hidden = true; });
-  form.querySelector('.want-findcover').addEventListener('click', () => {
-    const t = form.querySelector('#wantTitle').value.trim();
-    const status = form.querySelector('.note-make-status');
-    if (!t) { status.textContent = 'Type the title first, and the author if you know it.'; return; }
-    const box = form.querySelector('.want-add__covers');
-    bookCoverPicker(box, { title: t, author: form.querySelector('#wantAuthor').value.trim() || null }, path => { showCover(path); box.hidden = true; });
-  });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const status = form.querySelector('.note-make-status');
-    const args = { title: form.querySelector('#wantTitle').value.trim() };
-    if (!args.title) return;
-    const a = form.querySelector('#wantAuthor').value.trim(); if (a) args.author = a;
-    const w = form.querySelector('#wantWhy').value.trim(); if (w) args.why = w;
-    if (cover) args.cover = cover;
-    form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = true);
-    status.textContent = 'Adding…';
+  const wirePicks = () => d.querySelectorAll('.books-pickone').forEach(b => { b.onclick = () => select(b); });
+  const look = async () => {
+    const title = form.title.value.trim(), author = form.author.value.trim(), mine = ++run;
+    web(); select(null); spell.innerHTML = '';
+    if (!title) { box.innerHTML = '<p class="o-meta">Type the title to look for covers.</p>'; return; }
+    box.innerHTML = '<p class="o-meta">Looking for covers…</p>';
     try {
-      const r = JSON.parse(await callTool('add_want_to_read', args));
-      await loadWant();
-      drawWant(screen, r.added ? 'Added “' + r.title + '”.' : '“' + r.title + '” is already on the list.');
-    } catch (err) {
-      form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = false);
-      status.textContent = 'Not added — ' + err.message;
-    }
+      const text = await callTool('suggest_book_covers', author ? { title, author } : { title });
+      let r; try { r = JSON.parse(text); } catch (_) { throw new Error(String(text).slice(0, 160)); }
+      if (mine !== run || coverSheet !== d) return;
+      const covers = r.covers || [];
+      box.innerHTML = covers.length ? `<div class="books-picks" role="group" aria-label="Covers">${covers.map(c =>
+          `<button type="button" class="books-pickone" data-url="${escapeAttr(c.url)}" aria-pressed="false"><img src="${escapeAttr(c.url)}" alt="Cover, ${escapeAttr(c.label + ', from ' + c.source)}" loading="lazy" referrerpolicy="no-referrer"><span>${escapeHtml(c.label)}</span></button>`).join('')}</div>`
+        : `<p class="o-meta">${escapeHtml(r.problem || 'No covers found. Check the spelling, or use your own picture.')}</p>`;
+      box.querySelectorAll('img').forEach(img => img.addEventListener('error', () => {   // a picture that will not load is not offered
+        const b = img.closest('.books-pickone'); if (b.getAttribute('aria-pressed') === 'true') select(null); b.remove();
+        if (!box.querySelector('.books-pickone')) box.innerHTML = '<p class="o-meta">None of the covers would load. Look again, or use your own picture.</p>';
+      }));
+      wirePicks();
+      const meant = r.meant, authors = (r.authors || []).filter(a => a !== (meant && meant.author));
+      spell.innerHTML = (meant ? `<p>Showing <b>${escapeHtml(meant.title)}</b>${meant.author ? ' by <b>' + escapeHtml(meant.author) + '</b>' : ''}.${onName ? ` ${spellChip('Correct the spelling', 'data-fix')}` : ''}</p>` : '') +
+        (authors.length ? `<p>Similar authors: ${authors.map(a => spellChip(a, `data-author="${escapeAttr(a)}"`)).join(' ')}</p>` : '');
+      spell.querySelectorAll('[data-author]').forEach(b => b.addEventListener('click', () => { form.author.value = b.dataset.author; look(); }));
+      const fix = spell.querySelector('[data-fix]');
+      if (fix) fix.addEventListener('click', async () => {
+        fix.disabled = true;
+        try { await onName(meant); form.title.value = meant.title; form.author.value = meant.author || ''; spell.innerHTML = '<p>Spelling corrected.</p>'; }
+        catch (err) { fix.disabled = false; say.textContent = 'Not corrected: ' + err.message; }
+      });
+    } catch (err) { if (mine === run) box.innerHTML = `<p class="o-meta">Could not look for covers: ${escapeHtml(err.message)}</p>`; }
+  };
+  const ownPicture = file => {
+    if (!file || !/^image\//.test(file.type)) { say.textContent = 'That is not a picture.'; return; }
+    if (own) URL.revokeObjectURL(own.src);
+    own = { file, src: URL.createObjectURL(file) };
+    const old = d.querySelector('.books-mine'); if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'books-picks books-mine';
+    wrap.innerHTML = `<button type="button" class="books-pickone" data-own="1" aria-pressed="false"><img src="${own.src}" alt="Your own picture"><span>Your picture</span></button>`;
+    box.before(wrap);
+    wirePicks(); select(wrap.firstElementChild); say.textContent = '';
+    wrap.scrollIntoView({ block: 'nearest' });
+  };
+  const fileIn = $('.books-sheet__file'), cam = photoCameraInput();
+  fileIn.after(cam);
+  [fileIn, cam].forEach(i => i.addEventListener('change', () => { const f = i.files && i.files[0]; i.value = ''; if (f) ownPicture(f); }));
+  // The phone's take-or-choose menu sits under a dialog, so it is asked for inside this one.
+  $('.books-sheet__photo').addEventListener('click', () => { pickPhotoSource(fileIn, cam); if (photoPickEl && !photoPickEl.hidden) d.append(photoPickEl); });
+  const pasted = e => {
+    const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => /^image\//.test(x.type));
+    if (f) { e.preventDefault(); ownPicture(f); }
+  };
+  document.addEventListener('paste', pasted);
+  const pasteBtn = $('.books-sheet__paste');
+  if (pasteBtn) pasteBtn.addEventListener('click', async () => {
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find(t => /^image\//.test(t));
+        if (type) { ownPicture(new File([await item.getType(type)], 'cover', { type })); return; }
+      }
+      say.textContent = 'No picture has been copied. Copy the picture itself, not its link.';
+    } catch (_) { say.textContent = 'The copied picture could not be read. Save it, then use Your own picture.'; }
+  });
+  d.addEventListener('dragover', e => e.preventDefault());
+  d.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) ownPicture(f); else say.textContent = 'That came across as a link. Copy the picture and paste it instead.'; });
+  d._off = () => { run++; document.removeEventListener('paste', pasted); if (own) URL.revokeObjectURL(own.src); if (photoPickEl && d.contains(photoPickEl)) { photoPickEl.hidden = true; document.body.append(photoPickEl); } };
+  d.addEventListener('close', closeCoverSheet);
+  d.addEventListener('click', e => { if (e.target === d) closeCoverSheet(); });
+  $('.books-sheet__x').addEventListener('click', closeCoverSheet);
+  form.addEventListener('submit', e => { e.preventDefault(); look(); });
+  use.addEventListener('click', async () => {
+    if (!pick) return;
+    const chosen = pick, all = [...d.querySelectorAll('button')].map(b => [b, b.disabled]);
+    all.forEach(([b]) => { b.disabled = true; });
+    say.textContent = 'Keeping that cover…';
+    try {
+      const where = Object.assign({}, book.id ? { id: book.id } : {}, book.wantedId ? { wanted_id: book.wantedId } : {});
+      let path;
+      if (chosen.own) {
+        path = await uploadNotePhoto(own.file);
+        if (book.id || book.wantedId) await callTool('keep_book_cover', { path, ...where });
+      } else path = JSON.parse(await callTool('keep_book_cover', { url: chosen.url, ...where })).path;
+      closeCoverSheet();
+      onKept(path);
+    } catch (err) { all.forEach(([b, was]) => { b.disabled = was; }); say.textContent = 'Not kept: ' + err.message; }
+  });
+  d.showModal();
+  look();
+}
+// Put right the title or author of a book he has, only when he taps it.
+async function fixBookName(at, meant) {
+  await callTool('fix_book_name', { [at.kind === 'note' ? 'id' : 'wanted_id']: at.id, title: meant.title, author: meant.author || null });
+  if (at.kind === 'note') await loadAll(); else await loadWant();
+}
+// Did you mean…, and similar authors, as buttons. onPick gets {title, author}.
+function spellHtml(r) {
+  const authors = (r.authors || []).filter(a => a !== (r.meant && r.meant.author));
+  return (r.meant ? `<p>Did you mean ${spellChip(r.meant.title + (r.meant.author ? ' by ' + r.meant.author : ''), 'data-meant')}</p>` : '') +
+    (authors.length ? `<p>Similar authors: ${authors.map(a => spellChip(a, `data-author="${escapeAttr(a)}"`)).join(' ')}</p>` : '');
+}
+
+// ---------- One book ----------
+function drawBook(screen, said) {
+  const at = bookAt || {};
+  const t = at.kind === 'note' ? findThought(at.id) : null;
+  const line = at.kind === 'line' ? bookLines().find(b => b.id === at.id) : null;
+  if (at.kind === 'line' && !line && !wantCache) {
+    screen.innerHTML = booksBackHtml('Back') + '<p class="o-meta">Opening the book…</p>';
+    wireBookNav(screen);
+    loadWant().then(() => { if (main.contains(screen)) drawBooks(); }).catch(err => { if (main.contains(screen)) screen.querySelector('p').textContent = 'Could not open it: ' + err.message; });
+    return;
+  }
+  if (!t && !line) {
+    screen.innerHTML = booksBackHtml('Back') + '<p class="o-meta">That book is not on your shelves any more.</p>';
+    wireBookNav(screen); return;
+  }
+  const b = t ? bookOf(t) : { ...line, wantedId: line.id, id: null };
+  // A finished book being read again has a line of its own, under Reading now.
+  const now = t ? bookLines().find(x => x.on === 'reading' && x.note_id === t.id) : line && line.on === 'reading' ? line : null;
+  const key = normBookTitle(b.title);
+  const days = readingDays ? readingDays.days.filter(d => d.read && ((now && d.wanted_id === now.id) || normBookTitle(d.title) === key)).length : null;
+  const todayMine = readDayOf(todayISO());
+  const readToday = !!(todayMine && todayMine.read && ((now && todayMine.wanted_id === now.id) || normBookTitle(todayMine.title) === key));
+  const status = now ? (now.note_id ? 'Reading it again' : 'Reading now') : t ? 'Finished' : 'Want to read';
+  const facts = [
+    now ? ['Started', escapeHtml(calDayName(now.started || now.added, { day: 'numeric', month: 'short' }))] : null,
+    t && b.finished ? ['Finished', escapeHtml(calDayName(b.finished, { day: 'numeric', month: 'short', year: 'numeric' }))] : null,
+    days !== null && (now || days) ? ['Days read', String(days)] : null,
+    line && !now && line.year ? ['Published', escapeHtml(String(line.year))] : null,
+  ].filter(Boolean);
+  let notes = '';
+  if (t) {
+    const at0 = bookFirstLine(t.content).title ? String(t.content).split('\n').findIndex(l => l.trim() && !l.trim().startsWith('![')) : -1;
+    notes = String(t.content || '').split('\n').filter((l, i) => i !== at0).join('\n').replace(b.cover ? new RegExp('!\\[[^\\]\\n]*\\]\\(photo:' + b.cover.replace(/[.\/]/g, '\\$&') + '\\)') : /$^/, '').trim();
+  }
+  screen.innerHTML = `
+    <div class="books-hero" style="--bc:${bookColour(b.title)}">
+      ${b.cover ? `<img class="books-hero__wash" data-photo="${escapeAttr(b.cover)}" alt="">` : ''}
+      ${booksBackHtml('Back')}
+      ${bookCoverHtml(b)}
+      <button type="button" class="books-hero__change">${b.cover ? 'Change cover' : 'Choose a cover'}</button>
+    </div>
+    <div class="books-page">
+      <h1 class="more-title">${escapeHtml(b.title)}</h1>
+      <p class="books-page__by">${escapeHtml(b.author || 'No author yet')}</p>
+      <button type="button" class="books-link books-spellgo">Check the spelling</button>
+      <div class="books-spell" aria-live="polite"></div>
+      <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
+      <p class="books-status">${status}</p>
+      <div class="books-page__acts">
+        ${now ? `<button type="button" class="o-btn" data-act="done"><i class="ph ph-check" aria-hidden="true"></i> I’ve finished it</button>
+          ${readingDays ? `<button type="button" class="o-btn" data-act="today"${readToday ? ' disabled' : ''}>${readToday ? 'Read today' : 'I read today'}</button>` : ''}
+          <button type="button" class="o-btn" data-act="stop">Not now</button>` : ''}
+        ${line && !now ? `<button type="button" class="o-btn o-btn--primary" data-act="start">Start reading</button>
+          <button type="button" class="o-btn" data-act="done">I’ve finished it</button>
+          <button type="button" class="o-btn" data-act="drop">Take off the list</button>` : ''}
+      </div>
+      ${facts.length ? `<dl class="books-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+      ${line && line.why ? `<section class="books-notes"><h2>Why it’s on your list</h2><p>${escapeHtml(line.why)}</p></section>` : ''}
+      ${t ? `<section class="book-strip"><h2>Your rating</h2>${bookStarsHtml(t.id, b.rating, 'Your rating')}<h2>When you read it</h2>${bookReadsHtml(b.reads)}</section>
+      <section class="books-notes"><div class="books-notes__top"><h2>Your notes</h2><button type="button" class="o-btn" data-act="note"><i class="ph ph-note-pencil" aria-hidden="true"></i> Open the note</button></div>
+        ${notes ? `<div class="note-text md">${renderBodyHtml(notes)}</div>` : '<p class="o-meta">Nothing written yet. Open the note to write, or to link it to other books and ideas.</p>'}</section>` : ''}
+    </div>`;
+  wireBookNav(screen);
+  if (t) wireBookStrip(t);
+  const say = screen.querySelector('.book-said');
+  const rename = meant => fixBookName(at, meant);
+  screen.querySelector('.books-hero__change').addEventListener('click', () => chooseCover(t ? b : { title: b.title, author: b.author, wantedId: b.wantedId }, path => {
+    if (t) t.content = withBookCover(t.content, path);
+    else { const live = [...(wantCache.reading || []), ...wantCache.sections.flatMap(s => s.books)].find(x => x.id === line.id); if (live) live.cover = path; }
+    if (main.contains(screen)) drawBooks('Cover changed.');
+  }, async meant => { await rename(meant); if (main.contains(screen)) drawBooks('Spelling corrected.'); }));
+  const spellGo = screen.querySelector('.books-spellgo'), spellBox = screen.querySelector('.books-spell');
+  spellGo.addEventListener('click', async () => {
+    spellGo.disabled = true; spellBox.innerHTML = '<p>Checking…</p>';
+    try {
+      const r = JSON.parse(await callTool('find_books', Object.assign({ title: b.title }, b.author ? { author: b.author } : {})));
+      if (!main.contains(spellBox)) return;
+      const top = (r.books || [])[0];
+      const same = (x, y) => String(x || '').toLowerCase() === String(y || '').toLowerCase();
+      const meant = r.meant || (top && normBookTitle(top.title) === key && top.author && !b.author ? top : null);
+      const authors = r.authors || [];
+      const put = (title, author) => async e => {
+        e.currentTarget.disabled = true;
+        try { await rename({ title, author }); if (main.contains(screen)) drawBooks('Spelling corrected.'); }
+        catch (err) { say.textContent = 'Not corrected: ' + err.message; drawSpell(); }
+      };
+      const drawSpell = () => {
+        spellBox.innerHTML = (meant && !(same(meant.title, b.title) && same(meant.author, b.author)) ? spellHtml({ meant, authors }) : spellHtml({ authors })) || `<p>${r.problem ? escapeHtml(r.problem) : top ? 'It matches the book lists.' : 'No book list has it, so the spelling can’t be checked.'}</p>`;
+        const m = spellBox.querySelector('[data-meant]'); if (m) m.addEventListener('click', put(meant.title, meant.author || b.author));
+        spellBox.querySelectorAll('[data-author]').forEach(x => x.addEventListener('click', put(b.title, x.dataset.author)));
+      };
+      drawSpell();
+    } catch (err) { spellBox.innerHTML = `<p>Could not check it: ${escapeHtml(err.message)}</p>`; }
+    spellGo.disabled = false;
+  });
+  const act = (name, fn) => { const x = screen.querySelector(`[data-act="${name}"]`); if (x) x.addEventListener('click', async () => {
+    x.disabled = true;
+    try { await fn(); } catch (err) { x.disabled = false; say.textContent = 'Not saved: ' + err.message; }
+  }); };
+  act('note', async () => { noteReturn = { id: t.id, label: '← Books', go: () => openBook('note', t.id) }; if (viewMode !== 'notes') setViewMode('notes'); selectThought(t); });
+  act('done', async () => {
+    const x = now || line;
+    booksPrefill = { title: x.title, author: x.author, cover: x.cover, from: now ? 'reading' : 'want', again: !!x.note_id };
+    booksLogMode = 'done'; showBooksScreen('form');
+  });
+  act('today', async () => { keepReadingDays(await callTool('log_reading_day', { day: todayISO(), read: true, title: now.title, wanted_id: now.id })); if (main.contains(screen)) drawBooks('Today is in your reading log.'); });
+  act('start', async () => { await callTool('start_reading', { id: line.id }); await loadWant(); if (main.contains(screen)) drawBooks('Moved to Reading now.'); });
+  act('stop', async () => {
+    // A reread just stops; a new book goes back on the want-to-read list.
+    await callTool('drop_want_to_read', now.note_id ? { id: now.id } : { id: now.id, to_list: true });
+    await loadWant();
+    if (main.contains(screen)) drawBooks(now.note_id ? 'Stopped rereading it.' : 'Back on your want-to-read list.');
+  });
+  act('drop', async () => {
+    await callTool('drop_want_to_read', { id: line.id });
+    await loadWant();
+    if (!main.contains(screen)) return;
+    screen.innerHTML = `${booksBackHtml('Back')}<p class="book-said" role="status">Took “${escapeHtml(line.title)}” off the list. <button type="button" class="books-link" data-undo>Undo</button></p>`;
+    wireBookNav(screen);
+    const u = screen.querySelector('[data-undo]');
+    u.addEventListener('click', async () => {
+      u.disabled = true;
+      try { await callTool('drop_want_to_read', { id: line.id, undo: true }); await loadWant(); if (main.contains(screen)) drawBooks('Put back.'); }
+      catch (err) { u.disabled = false; u.after(' Could not put it back: ' + err.message); }
+    });
+  });
+  if (!wantCache || !readingDays) Promise.allSettled([wantCache || loadWant(), readingDays || readingDaysOff || loadReadingDays()]).then(() => {
+    // Only the parts that wait on the lists change, so redraw unless he has started something.
+    if (main.contains(screen) && booksTab === 'book' && !coverSheet && !spellBox.innerHTML && (wantCache && readingDays)) drawBooks(said);
   });
 }
-// The full list (Stewart, 11 Dec 2026: "how would I just review the full list?"):
-// by year, newest first, or every book read with the best first; and only so
-// many stars. Kept on the device.
+
+// ---------- Shelves ----------
+function drawShelf(screen, said) {
+  const reading = booksTab === 'reading';
+  screen.innerHTML = `${booksBackHtml()}<div class="meet-head"><h1 class="more-title">${reading ? 'Reading now' : 'Want to read'}</h1></div>
+    <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
+    <div class="want-body">${!wantCache ? '<p class="o-meta">Reading the list…</p>'
+      : reading ? (wantCache.reading.length ? `<ul class="books-grid">${wantCache.reading.map(b => shelfOne(b, `data-line-open="${escapeAttr(b.id)}"`, `<span class="books-one__t">${escapeHtml(b.title)}</span>`)).join('')}</ul>` : '<p class="o-meta">Nothing on the go. Add the one you pick up next.</p>')
+      : wantCache.sections.map(s => `<section class="book-year"><h2 class="book-year__name"><span>${escapeHtml(s.name)}</span><span class="book-year__sum o-meta">${s.books.length}</span></h2><ul class="books-grid">${s.books.map(b => shelfOne(b, `data-line-open="${escapeAttr(b.id)}"`)).join('')}</ul></section>`).join('') || '<p class="o-meta">Nothing on the list yet.</p>'}</div>
+    ${booksFabHtml}`;
+  wireBookNav(screen);
+  if (!wantCache) loadWant().then(() => { if (main.contains(screen) && (booksTab === 'want' || booksTab === 'reading')) drawBooks(said); })
+    .catch(err => { const b = screen.querySelector('.want-body'); if (b) b.innerHTML = `<p class="o-meta">Could not read the list: ${escapeHtml(err.message)}</p>`; });
+}
+// Finished: by year, newest first, or every book with the best first.
 let booksOrder = (() => { try { return localStorage.getItem('ob.booksOrder') === 'rating' ? 'rating' : 'year'; } catch (_) { return 'year'; } })();
-let booksStars = 'all';   // all | 5 | 4 | none
-function showBooksScreen(tab) {
+let booksStars = 'all';   // all | 5 | none
+function finishedHtml(limit) {
+  const g = booksGrouped();
+  const q = limit ? '' : booksQuery.trim().toLowerCase();
+  const keep = b => (limit || booksStars === 'all' ? true : booksStars === 'none' ? !b.rating : b.rating === 5) && (!q || (b.title + ' ' + (b.author || '')).toLowerCase().includes(q));
+  const one = e => shelfOne(e.b, `data-book-open="${escapeAttr(e.b.id)}"`, `<span class="books-one__under">${starsShown(e.b.rating)}${e.nth > 1 ? '<span class="books-again">Read again</span>' : ''}</span>`);
+  const part = (name, rows, cls) => rows.length ? `<section class="book-year ${cls || ''}"><h2 class="book-year__name"><span>${name}</span><span class="book-year__sum o-meta">${rows.length} book${rows.length === 1 ? '' : 's'}</span></h2><ul class="books-grid">${rows.map(one).join('')}</ul></section>` : '';
+  const years = g.years.map(y => ({ year: y.year, rows: y.rows.filter(e => keep(e.b)) }));
+  const before = g.before.filter(keep).map(b => ({ b, read: 'before' })), undated = g.undated.filter(keep).map(b => ({ b }));
+  if (limit) { const seen = new Set(); const rows = [...years.flatMap(y => y.rows), ...before, ...undated].filter(e => !seen.has(e.b.id) && seen.add(e.b.id)).slice(0, limit); return rows.length ? `<ul class="books-grid">${rows.map(one).join('')}</ul>` : '<p class="o-meta">Books you finish collect here.</p>'; }
+  let html;
+  if (booksOrder === 'rating') {
+    const seen = new Set();
+    html = part('Best first', [...years.flatMap(y => y.rows), ...before, ...undated].filter(e => !seen.has(e.b.id) && seen.add(e.b.id)).map(e => ({ b: e.b })).sort((a, b) => (b.b.rating || 0) - (a.b.rating || 0)));
+  } else html = years.map(y => part(y.year, y.rows)).join('') + part('Read before, no date', before) + part('When did you read these?', undated, 'book-undated');
+  return html || `<p class="o-meta">${q || booksStars !== 'all' ? 'No finished books match.' : 'Books you finish collect here.'}</p>`;
+}
+function drawFinished(screen, said) {
+  const chip = (attr, v, label, on) => `<button type="button" class="books-chip" data-${attr}="${v}" aria-pressed="${on}">${label}</button>`;
+  screen.innerHTML = `${booksBackHtml()}<div class="meet-head"><h1 class="more-title">Finished</h1></div>
+    <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
+    <input type="search" class="note-make-field books-find" placeholder="Find a book or author" aria-label="Find a book or author" value="${escapeAttr(booksQuery)}">
+    <div class="books-chips" role="group" aria-label="Which books, and in what order">${chip('book-order', 'year', 'Newest', booksOrder === 'year')}${chip('book-order', 'rating', 'Best first', booksOrder === 'rating')}${chip('book-stars-filter', '5', '5 stars', booksStars === '5')}${chip('book-stars-filter', 'none', 'Not rated', booksStars === 'none')}</div>
+    <div class="books-shelves"></div>${booksFabHtml}`;
+  const shelves = screen.querySelector('.books-shelves');
+  const fill = () => {
+    shelves.innerHTML = finishedHtml();
+    shelves.querySelectorAll('[data-book-open]').forEach(b => b.addEventListener('click', () => openBook('note', b.dataset.bookOpen)));
+  };
+  wireBookNav(screen); fill();
+  screen.querySelector('.books-find').addEventListener('input', e => { booksQuery = e.target.value; fill(); });
+  const press = () => { screen.querySelectorAll('[data-book-order]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bookOrder === booksOrder))); screen.querySelectorAll('[data-book-stars-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bookStarsFilter === booksStars))); };
+  screen.querySelectorAll('[data-book-order]').forEach(b => b.addEventListener('click', () => { booksOrder = b.dataset.bookOrder; try { localStorage.setItem('ob.booksOrder', booksOrder); } catch (_) {} press(); fill(); }));
+  screen.querySelectorAll('[data-book-stars-filter]').forEach(b => b.addEventListener('click', () => { booksStars = booksStars === b.dataset.bookStarsFilter ? 'all' : b.dataset.bookStarsFilter; press(); fill(); }));
+}
+
+// ---------- Add a book: search first ----------
+function drawAddBook(screen) {
+  screen.innerHTML = `${booksBackHtml('Back')}<div class="meet-head"><h1 class="more-title">Add a book</h1></div>
+    <input type="search" class="note-make-field books-addq" placeholder="Title, author, or a bit of both" aria-label="Title or author" maxlength="200" autocomplete="off" value="${escapeAttr(booksAddQ)}">
+    <div class="books-ways"><button type="button" class="o-btn" data-way="scan"><i class="ph ph-barcode" aria-hidden="true"></i> Scan barcode</button><button type="button" class="o-btn" data-way="photo"><i class="ph ph-camera" aria-hidden="true"></i> Photo of it</button></div>
+    <div class="books-spell"></div>
+    <p class="o-meta books-addsay" role="status"></p>
+    <ul class="books-found"></ul>
+    <button type="button" class="books-link" data-way="type">Type it in yourself</button>`;
+  wireBookNav(screen);
+  const q = screen.querySelector('.books-addq'), say = screen.querySelector('.books-addsay'), list = screen.querySelector('.books-found'), spell = screen.querySelector('.books-spell');
+  let timer = null, run = 0;
+  // His own books, by title and near enough the same author.
+  const mine = b => {
+    const key = normBookTitle(b.title);
+    const l = bookLines().find(x => normBookTitle(x.title) === key); if (l) return { kind: 'line', id: l.id, words: l.on === 'reading' ? 'You’re reading this' : 'On your list' };
+    const t = allThoughts.find(x => isBookNote(x) && !isWantNote(x) && normBookTitle(bookOf(x).title) === key);
+    return t ? { kind: 'note', id: t.id, words: 'You’ve read this' } : null;
+  };
+  const row = (b, i) => {
+    const m = b.own || mine(b);
+    return `<li class="books-hit">${b.thumb ? `<span class="book-cover"><img src="${escapeAttr(b.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : bookCoverHtml(b)}
+      <div><b>${escapeHtml(b.title)}</b><span class="o-meta">${escapeHtml([b.author, b.year].filter(Boolean).join(', '))}</span>
+      <div class="books-hit__acts">${m ? `<button type="button" class="o-btn" data-mine="${i}">${m.words}</button>` : `<button type="button" class="o-btn" data-put="reading" data-i="${i}">Reading</button><button type="button" class="o-btn" data-put="want" data-i="${i}">Want</button><button type="button" class="o-btn" data-put="read" data-i="${i}">Read</button>`}</div></div></li>`;
+  };
+  const show = books => {
+    list.innerHTML = books.map(row).join('');
+    list.querySelectorAll('.book-cover img:not([data-photo])').forEach(img => img.addEventListener('error', () => { const c = img.closest('.book-cover'); c.outerHTML = bookCoverHtml({ title: books[[...list.children].indexOf(c.closest('li'))].title }); }));
+    list.querySelectorAll('[data-mine]').forEach(x => x.addEventListener('click', () => { const b = books[+x.dataset.mine], m = b.own || mine(b); if (m) openBook(m.kind, m.id); }));
+    list.querySelectorAll('[data-put]').forEach(x => x.addEventListener('click', async () => {
+      const b = books[+x.dataset.i], how = x.dataset.put;
+      list.querySelectorAll('button').forEach(y => { y.disabled = true; });
+      say.textContent = 'Adding “' + b.title + '”…';
+      try {
+        let cover = null, lost = '';
+        if (b.url) { try { cover = JSON.parse(await callTool('keep_book_cover', { url: b.url })).path; } catch (_) { lost = ' Its cover could not be kept, so choose one here.'; } }
+        if (!main.contains(screen)) return;
+        if (how === 'read') { booksPrefill = { title: b.title, author: b.author, cover, from: 'found' }; booksLogMode = 'done'; showBooksScreen('form'); return; }
+        const args = Object.assign({ title: b.title }, b.author ? { author: b.author } : {}, cover ? { cover } : {});
+        const r = JSON.parse(await callTool(how === 'want' ? 'add_want_to_read' : 'start_reading', args));
+        await loadWant();
+        booksAddQ = '';
+        if (!main.contains(screen)) return;
+        bookAt = { kind: 'line', id: r.id };
+        showBooksScreen('book', { replace: true, said: (how === 'want' ? 'On your want-to-read list.' : 'Under Reading now.') + lost });
+      } catch (err) { list.querySelectorAll('button').forEach(y => { y.disabled = false; }); say.textContent = 'Not added: ' + err.message; }
+    }));
+  };
+  const own = text => {
+    const has = b => (b.title + ' ' + (b.author || '')).toLowerCase().includes(text.toLowerCase());
+    return [...bookLines().filter(has).map(b => ({ ...b, own: mine(b) })), ...allThoughts.filter(x => isBookNote(x) && !isWantNote(x)).map(bookOf).filter(has).map(b => ({ title: b.title, author: b.author, cover: b.cover, own: { kind: 'note', id: b.id, words: 'You’ve read this' } }))].slice(0, 6);
+  };
+  const look = async () => {
+    const text = q.value.trim(), n = ++run;
+    booksAddQ = q.value; spell.innerHTML = '';
+    if (text.length < 3) { say.textContent = ''; show([]); return; }
+    const already = own(text);
+    show(already); say.textContent = 'Looking…';
+    try {
+      const r = JSON.parse(await callTool('find_books', { q: text }));
+      if (n !== run || !main.contains(screen)) return;
+      const have = new Set(already.map(b => normBookTitle(b.title)));
+      const books = [...already, ...(r.books || []).filter(b => !have.has(normBookTitle(b.title)))];
+      show(books);
+      say.textContent = books.length ? '' : (r.problem || 'No book list has that. Try part of the title, or type it in yourself.');
+      spell.innerHTML = spellHtml(r);
+      const again = words => { q.value = words; clearTimeout(timer); look(); };
+      const m = spell.querySelector('[data-meant]'); if (m) m.addEventListener('click', () => again(r.meant.title + ' ' + (r.meant.author || '')));
+      spell.querySelectorAll('[data-author]').forEach(x => x.addEventListener('click', () => again(x.dataset.author)));
+    } catch (err) { if (n === run) say.textContent = 'Could not look: ' + err.message; }
+  };
+  q.addEventListener('input', () => { run++; clearTimeout(timer); timer = setTimeout(look, 600); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); look(); } });
+  screen.querySelectorAll('[data-way]').forEach(b => b.addEventListener('click', () => {
+    const way = b.dataset.way;
+    booksPrefill = way === 'type' && q.value.trim() ? { title: q.value.trim(), from: 'typed' } : null;
+    booksLogMode = 'done';
+    showBooksScreen('form');
+    const go = main.querySelector(way === 'scan' ? '.book-scan' : way === 'photo' ? '.book-coverbtn' : '#bookTitle');
+    if (go) way === 'type' ? go.focus() : go.click();
+  }));
+  if (!wantCache) loadWant().catch(() => {});
+  if (booksAddQ.trim()) look(); else q.focus();
+}
+
+function showBooksScreen(tab, opts) {
   if (!confirmLeavingEdit()) return;
+  closeCoverSheet();
   if (tab) booksTab = tab;
   selectedIndex = null;
   editingId = null;
   closeReference();
-  recordScreen(booksTab === 'home' ? 'books' : booksTab === 'log' ? 'books-log' : 'books-library');
+  const id = booksTab === 'home' ? 'books' : booksTab === 'book' ? `books-at-${bookAt.kind}-${bookAt.id}` : 'books-' + booksTab;
+  if (opts && opts.replace && !navRestoring && history.state && history.state.ob) history.replaceState({ ...history.state, screen: id }, '');
+  recordScreen(id);
   main.innerHTML = '<div class="more-screen section-screen books-screen fam" data-section="books"></div>';
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav('more');
-  drawBooks();
+  drawBooks(opts && opts.said);
 }
 
 // ---------- The days he read (30 Dec 2026): the streak and the reading log ----------
@@ -16187,46 +16425,41 @@ const runWords = () => !readingDays ? '' : readingDays.streak ? readingDays.stre
 let readingPick = null;   // which of the books on the go "I read today" means
 
 function drawBooksHome(screen, said) {
-  const g = booksGrouped(), today = todayISO(), year = today.slice(0, 4);
+  const g = booksGrouped(), year = todayISO().slice(0, 4);
   const read = [], seen = new Set();
-  [...g.years.flatMap(y => y.rows.map(e => e.b)), ...g.before].forEach(b => { if (!seen.has(b.id)) { seen.add(b.id); read.push(b); } });
-  const total = read.length + g.undated.length;
+  [...g.years.flatMap(y => y.rows.map(e => e.b)), ...g.before, ...g.undated].forEach(b => { if (!seen.has(b.id)) { seen.add(b.id); read.push(b); } });
   const thisYear = (g.years.find(y => y.year === year) || { rows: [] }).rows.length;
-  const shelf = [...read, ...g.undated].slice(0, 4);
+  const books = n => n + ' book' + (n === 1 ? '' : 's');
+  const stack = (go, name, list, words) => `<button type="button" class="books-stack" data-books-go="${go}">
+      <span class="books-stack__c">${[0, 1, 2].map(i => list[i] ? bookCoverHtml(list[i]) : '<u></u>').join('')}</span>
+      <span><b>${name}</b><small>${words}</small></span><i class="ph ph-caret-right" aria-hidden="true"></i></button>`;
   screen.innerHTML = `
     <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
-    <div class="meet-head">
-      <h1 class="more-title">Books</h1>
-      <button type="button" class="big-add book-new"><i class="ph ph-plus" aria-hidden="true"></i> Log a book</button>
-    </div>
+    <div class="meet-head"><h1 class="more-title">Books</h1><button type="button" class="big-add book-new" data-books-go="add"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button></div>
     ${said ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
-    <div class="books-home">
-      <section class="fam-p books-today" data-wash="teal" aria-live="polite"><p class="o-meta">Looking…</p></section>
-      <button type="button" class="fam-p books-shelf" data-wash="violet" data-books-go="read">
-        <span class="fam-p__head"><b>Library</b><span>${total} book${total === 1 ? '' : 's'}</span></span>
-        ${shelf.length ? `<span class="books-shelf__row">${shelf.map(b => bookCoverHtml(b)).join('')}</span>` : '<span class="o-meta">Books you finish collect here.</span>'}
-      </button>
-      <div class="books-duo">
-        <button type="button" class="fam-p" data-wash="sand" data-books-go="read"><span>Read in ${year}</span><b>${thisYear}</b></button>
-        <button type="button" class="fam-p" data-wash="blue" data-books-go="want"><span>Want to read</span><b class="books-want">${wantCache ? wantCount() : '…'}</b></button>
-      </div>
-      <button type="button" class="fam-p books-tolog" data-books-go="log" hidden><span class="fam-row"><span class="fam-ic"><i class="ph ph-calendar-dots" aria-hidden="true"></i></span><span>Reading log<small></small></span><i class="ph ph-caret-right" aria-hidden="true"></i></span></button>
+    <div class="books-home"><div>
+      <section class="fam-p books-today" data-wash="sand" aria-live="polite"><p class="o-meta">Looking…</p></section>
+      <div class="books-stacks"></div></div>
+      <section class="books-wide" aria-label="Finished"><h2>Finished</h2>${finishedHtml(15)}</section>
     </div>`;
   screen.querySelector('[data-go="more"]').addEventListener('click', () => showMoreScreen());
-  wireBookTabs(screen);
-  screen.querySelector('.book-new').addEventListener('click', () => { booksLogMode = 'done'; booksLogOpen = true; showBooksScreen('read'); });
+  wireBookNav(screen);
   const here = () => main.querySelector('.books-screen') === screen && booksTab === 'home';
+  let failed = false;
   const draw = () => {
     if (!here()) return;
-    const n = screen.querySelector('.books-want'); if (n) n.textContent = wantCache ? wantCount() : '…';
+    const wants = wantCache ? wantCache.sections.flatMap(s => s.books) : [], on = wantCache ? wantCache.reading : [];
+    // Books with a cover show first in a stack.
+    const best = l => [...l].sort((a, b) => !!b.cover - !!a.cover);
+    const count = n => wantCache ? books(n) : failed ? 'Can’t be read just now' : '…';
+    const box = screen.querySelector('.books-stacks');
+    box.innerHTML = stack('reading', 'Reading now', on, count(on.length)) + stack('want', 'Want to read', best(wants), count(wants.length)) + stack('read', 'Finished', read, books(read.length) + (thisYear ? `, ${thisYear} this year` : ''));
+    wireBookNav(box);
     drawReadToday(screen);
-    const log = screen.querySelector('.books-tolog');
-    log.hidden = !readingDays;
-    if (readingDays) { const m = readingDays.days.filter(d => d.read && d.day.slice(0, 7) === today.slice(0, 7)).length; log.querySelector('small').textContent = m + ' day' + (m === 1 ? '' : 's') + ' read this month, best run ' + readingDays.best; }
   };
   draw();
   // Both are read afresh on the way in, so a day logged by voice shows.
-  loadWant().then(draw).catch(() => { if (here() && !wantCache) { screen.querySelector('.books-want').textContent = '?'; wantCache = null; } });
+  loadWant().then(draw).catch(() => { failed = true; draw(); });
   loadReadingDays().then(draw, draw);
 }
 
@@ -16237,8 +16470,8 @@ function drawReadToday(screen) {
   const today = readingDays ? readingDays.today : todayISO();
   const mine = readDayOf(today), did = !!(mine && mine.read);
   const byTitle = t => t && on.find(x => normBookTitle(x.title) === normBookTitle(t));
-  const book = (did && byTitle(mine.title)) || on.find(x => x.id === readingPick) || byTitle((readingDays ? [...readingDays.days].reverse() : []).filter(d => d.read && d.title).map(d => d.title)[0]) || on[0] || null;
-  const shown = did ? (mine.title ? book && byTitle(mine.title) || { title: mine.title } : null) : book;
+  const book = (did && (on.find(x => x.id === mine.wanted_id) || byTitle(mine.title))) || on.find(x => x.id === readingPick) || byTitle((readingDays ? [...readingDays.days].reverse() : []).filter(d => d.read && d.title).map(d => d.title)[0]) || on[0] || null;
+  const shown = did ? (mine.title ? coverOfDay(mine) : null) : book;
   const monday = mondayOf(today);
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => {
     const d = isoAdd(monday, i), r = readDayOf(d), pass = readingDays && readingDays.passes.includes(d);
@@ -16248,12 +16481,12 @@ function drawReadToday(screen) {
   const picks = !did && on.length > 1 ? `<div class="books-pick" role="group" aria-label="Which book">${on.map(x => `<button type="button" data-pick-book="${escapeAttr(x.id)}" aria-pressed="${!!book && book.id === x.id}">${escapeHtml(x.title)}</button>`).join('')}</div>` : '';
   const none = wantCache && !on.length ? '<p class="o-meta books-none">Nothing on the go. <button type="button" class="books-link" data-start-book>Start a book</button></p>' : '';
   if (!readingDays) {   // the server can't keep days yet: show what he is reading, without the question
-    box.innerHTML = `<div class="books-today__top">${book ? bookCoverHtml(book) : ''}<div><h2>${book ? escapeHtml(book.title) : 'Reading now'}</h2>${book && book.author ? `<p>${escapeHtml(book.author)}</p>` : ''}</div></div>${none}`;
+    box.innerHTML = `<div class="books-today__top"><div><h2>${book ? escapeHtml(book.title) : 'Reading now'}</h2>${book && book.author ? `<p>${escapeHtml(book.author)}</p>` : ''}</div>${book ? bookCoverHtml(book) : ''}</div>${none}`;
   } else {
     box.innerHTML = `
-      <div class="books-today__top">${shown ? bookCoverHtml(shown) : ''}<div><h2>${did ? 'You read today' : 'Did you read today?'}</h2><p>${runWords()}</p></div></div>
+      <div class="books-today__top"><div><h2>${did ? 'You read today' : 'Did you read today?'}</h2>
+      <button type="button" class="books-tolog" data-books-go="log" title="Open the reading log"><span class="books-week">${week}</span><span class="books-run">${runWords()}<i class="ph ph-caret-right" aria-hidden="true"></i><span class="sr-only">Open the reading log</span></span></button></div>${shown ? bookCoverHtml(shown) : ''}</div>
       ${picks}
-      <div class="books-week">${week}</div>
       ${did ? '<button type="button" class="o-btn books-undo">Undo</button>' : '<button type="button" class="big-add books-read">I read today</button>'}
       <p class="o-meta books-today__say" role="status"></p>${none}`;
   }
@@ -16269,14 +16502,16 @@ function drawReadToday(screen) {
   const undo = box.querySelector('.books-undo');
   if (undo) undo.addEventListener('click', () => send(undo, { day: today, read: false }));
   const start = box.querySelector('[data-start-book]');
-  if (start) start.addEventListener('click', () => { showBooksScreen('reading'); const sc = main.querySelector('.books-screen'); if (sc && sc._startBook) sc._startBook(); });
+  if (start) start.addEventListener('click', () => showBooksScreen('add'));
+  const toLog = box.querySelector('.books-tolog');
+  if (toLog) toLog.addEventListener('click', () => showBooksScreen('log'));
 }
 
 let logMonth = null, logDay = null;   // YYYY-MM shown, and the day being changed
 function drawReadingLog(screen) {
   if (!readingDays) {
-    screen.innerHTML = booksBackHtml + `<h1 class="more-title">Reading log</h1><p class="o-meta">${readingDaysOff ? 'The reading log can’t be read just now.' : 'Reading the log…'}</p>`;
-    wireBookTabs(screen);
+    screen.innerHTML = booksBackHtml() + `<h1 class="more-title">Reading log</h1><p class="o-meta">${readingDaysOff ? 'The reading log can’t be read just now.' : 'Reading the log…'}</p>`;
+    wireBookNav(screen);
     if (!readingDaysOff) loadReadingDays().then(() => drawBooks(), () => drawBooks());
     return;
   }
@@ -16284,38 +16519,35 @@ function drawReadingLog(screen) {
   if (!logMonth || logMonth > thisMonth) logMonth = thisMonth;
   const first = logMonth + '-01', lead = isoDow(first);
   const firstLogged = readingDays.days.length ? readingDays.days[0].day.slice(0, 7) : thisMonth;
-  const books = new Map();   // title to colour, for the key
-  let cells = '', count = 0, passes = 0, noTitle = false;
+  let cells = '', count = 0;
   for (let d = first; d.slice(0, 7) === logMonth; d = isoAdd(d, 1)) {
     const r = readDayOf(d), did = !!(r && r.read), pass = readingDays.passes.includes(d);
-    let style = '';
-    if (did) { count++; if (r.title) { const c = bookColour(r.title); books.set(r.title, c); style = `--bc:${c}`; } else noTitle = true; }
-    if (pass) passes++;
+    if (did) count++;
     const words = did ? 'read' + (r.title ? ' ' + r.title : '') : pass ? 'free pass' : d === today ? 'today, not yet' : 'not read';
     cells += d > today ? `<span class="is-ahead">${+d.slice(8)}</span>`
-      : `<button type="button" class="${did ? 'is-read' + (r.title ? ' has-book' : '') : pass ? 'is-pass' : ''}${d === today ? ' is-today' : ''}${d === logDay ? ' is-picked' : ''}" style="${style}" data-log-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + words)}">${+d.slice(8)}</button>`;
+      : `<button type="button" class="${did ? 'is-read' + (r.title ? ' has-book' : '') : pass ? 'is-pass' : ''}${d === today ? ' is-today' : ''}${d === logDay ? ' is-picked' : ''}" data-log-day="${d}" aria-label="${escapeAttr(calDayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + words)}"><span>${+d.slice(8)}</span>${did && r.title ? bookCoverHtml(coverOfDay(r)) : did ? '<i class="ph ph-check" aria-hidden="true"></i>' : ''}</button>`;
   }
   const monthName = calDayName(first, logMonth.slice(0, 4) === today.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' });
-  const key = [...books].map(([t, c]) => `<span><i style="background:${c}"></i>${escapeHtml(t)}</span>`).join('') + (noTitle ? '<span><i class="is-plain"></i>Read, no book said</span>' : '') + (passes ? '<span><i class="is-pass"></i>Free pass</span>' : '');
+  const yr = today.slice(0, 4), done = (booksGrouped().years.find(y => y.year === yr) || { rows: [] }).rows;
+  const byMonth = new Map();
+  done.forEach(e => { const m = e.read.length === 10 ? e.read.slice(0, 7) : ''; byMonth.set(m, [...(byMonth.get(m) || []), e.b]); });
   screen.innerHTML = `
-    ${booksBackHtml}
+    ${booksBackHtml()}
     <h1 class="more-title">Reading log</h1>
     <p class="section-lead">Tap a day to change it. The first day you miss in a week is a free pass.</p>
     <div class="books-log">
-    <section class="fam-p" data-wash="teal">
-      <div class="fam-p__head"><h2>${escapeHtml(monthName)}</h2><span class="books-log__nav">
+    <section class="fam-p">
+      <p class="books-big"><b>${readingDays.streak}</b> day${readingDays.streak === 1 ? '' : 's'} in a row<span>Best so far: ${readingDays.best}</span></p>
+      <div class="fam-p__head"><h2>${escapeHtml(monthName)} <small>${count} day${count === 1 ? '' : 's'} read</small></h2><span class="books-log__nav">
         <button type="button" class="o-btn" data-log-step="-1" aria-label="Month before"${logMonth <= firstLogged && logMonth <= isoAdd(thisMonth + '-01', -1).slice(0, 7) ? ' disabled' : ''}><i class="ph ph-caret-left" aria-hidden="true"></i></button>
         <button type="button" class="o-btn" data-log-step="1" aria-label="Month after"${logMonth === thisMonth ? ' disabled' : ''}><i class="ph ph-caret-right" aria-hidden="true"></i></button></span></div>
       <div class="books-month"><span aria-hidden="true">M</span><span aria-hidden="true">T</span><span aria-hidden="true">W</span><span aria-hidden="true">T</span><span aria-hidden="true">F</span><span aria-hidden="true">S</span><span aria-hidden="true">S</span>${'<span></span>'.repeat(lead)}${cells}</div>
-      ${key ? `<div class="books-key">${key}</div>` : ''}
     </section>
     <section class="fam-p books-dayedit" aria-live="polite"${logDay ? '' : ' hidden'}></section>
-    <div class="books-duo books-duo--three">
-      <div class="fam-p" data-wash="violet"><span>In a row</span><b>${readingDays.streak}</b></div>
-      <div class="fam-p" data-wash="blue"><span>Days read</span><b>${count}</b></div>
-      <div class="fam-p" data-wash="sand"><span>Best run</span><b>${readingDays.best}</b></div>
-    </div></div>`;
-  wireBookTabs(screen);
+    <section class="fam-p"><p class="books-big"><b>${done.length}</b> finished in ${yr}</p>
+      ${[...byMonth].map(([m, l]) => `<div class="books-permonth"><span>${m ? escapeHtml(calDayName(m + '-01', { month: 'short' })) : 'No day'}</span><div>${l.map(b => `<button type="button" data-book-open="${escapeAttr(b.id)}" aria-label="${escapeAttr(b.title)}">${bookCoverHtml(b)}</button>`).join('')}</div></div>`).join('')}
+    </section></div>`;
+  wireBookNav(screen);
   screen.querySelectorAll('[data-log-step]').forEach(b => b.addEventListener('click', () => {
     logMonth = isoAdd(first, +b.dataset.logStep < 0 ? -1 : 31).slice(0, 7); logDay = null; drawReadingLog(screen);
   }));
@@ -16326,7 +16558,7 @@ function drawReadingLog(screen) {
     const ed = screen.querySelector('.books-dayedit'); if (logDay) ed.scrollIntoView({ block: 'nearest' });
   }));
   if (logDay) drawLogDay(screen.querySelector('.books-dayedit'));
-  if (!wantCache) loadWant().then(() => { if (logDay && main.contains(screen) && booksTab === 'log') drawLogDay(screen.querySelector('.books-dayedit')); }).catch(() => {});
+  if (!wantCache) loadWant().then(() => { if (main.contains(screen) && booksTab === 'log') drawReadingLog(screen); }).catch(() => {});
 }
 // Change one day: which book, some other reading, or not at all.
 function drawLogDay(box) {
@@ -16365,95 +16597,32 @@ function drawBooks(said) {
   screen.dataset.tab = booksTab;
   if (booksTab === 'home') { drawBooksHome(screen, said); return; }
   if (booksTab === 'log') { drawReadingLog(screen); return; }
-  if (booksTab === 'want') { drawWant(screen, said); return; }
-  if (!wantCache) loadWant().then(() => {
-    const t = main.querySelector('.books-screen [data-book-tab="want"]');
-    if (t && booksTab !== 'want') t.innerHTML = 'Want to read' + (wantCount() ? ` <span class="o-num">${wantCount()}</span>` : '');
-    if (main.querySelector('.books-screen') === screen && (booksTab === 'read' || booksTab === 'reading')) drawReadingNow(screen);
-  }).catch(() => { const n = screen.querySelector('.book-now__body'); if (n) n.innerHTML = '<p class="o-meta">Could not read what you’re reading just now.</p>'; });
-  const g = booksGrouped();
-  const today = todayISO();
-  const read = new Set([...g.years.flatMap(y => y.rows.map(e => e.b.id)), ...g.before.map(b => b.id)]).size;
-  const whenHtml = e => !e.read || e.read === 'before' ? ''
-    : e.read.length === 4 ? `<span class="book-row__date o-num" title="A guess at the year">about ${e.read}</span>`
-    : `<span class="book-row__date o-num" title="Finished">${escapeHtml(formatDateInput(e.read))}</span>`;
-  const row = e => { const b = e.b; return `<li class="book-row" data-book="${escapeAttr(b.id)}">
-      <button type="button" class="book-row__open" data-book-open="${escapeAttr(b.id)}">
-        ${bookCoverHtml(b)}<span class="book-row__words">
-        <span class="book-row__title">${escapeHtml(b.title)}</span>
-        <span class="book-row__by">${b.author ? escapeHtml(b.author) : ''}</span></span>
-      </button>
-      <span class="book-row__facts">
-        ${bookStarsHtml(b.id, b.rating, 'Rate ' + b.title)}
-        ${e.nth > 1 ? `<span class="book-row__again o-meta" title="Read ${e.times} times"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Read again</span>` : ''}
-        ${whenHtml(e)}
-        ${b.links ? `<span class="book-row__links o-meta"><i class="ph ph-link-simple" aria-hidden="true"></i> ${b.links}</span>` : ''}
-      </span>
-    </li>`; };
-  const avg = list => { const r = list.filter(e => e.b.rating); return r.length ? (r.reduce((s, e) => s + e.b.rating, 0) / r.length).toFixed(1) : null; };
-  const keep = e => booksStars === 'all' ? true : booksStars === 'none' ? !e.b.rating : (e.b.rating || 0) >= Number(booksStars);
-  const shown = g.years.map(y => ({ year: y.year, rows: y.rows.filter(keep) })).filter(y => y.rows.length);
-  const beforeShown = g.before.map(b => ({ b, read: 'before', nth: 1, times: b.reads.length })).filter(keep);
-  // Best first: each book once, at its latest read.
-  const seen = new Set();
-  const best = [...shown.flatMap(y => y.rows), ...beforeShown].filter(e => !seen.has(e.b.id) && seen.add(e.b.id))
-    .sort((a, b) => (b.b.rating || 0) - (a.b.rating || 0) || (bookReadKey(a.read) < bookReadKey(b.read) ? 1 : bookReadKey(a.read) > bookReadKey(b.read) ? -1 : 0));
-  const seg = (name, value, label, on) => `<button type="button" class="o-btn o-btn--sm book-seg" data-${name}="${value}" aria-pressed="${on}">${label}</button>`;
-  const tools = read ? `<div class="book-tools">
-      <span class="book-tools__group" role="group" aria-label="Order">${seg('book-order', 'year', 'By year', booksOrder === 'year')}${seg('book-order', 'rating', 'Best first', booksOrder === 'rating')}</span>
-      <span class="book-tools__group" role="group" aria-label="Stars">${seg('book-stars-filter', 'all', 'All', booksStars === 'all')}${seg('book-stars-filter', '5', '5 stars', booksStars === '5')}${seg('book-stars-filter', '4', '4 and up', booksStars === '4')}${seg('book-stars-filter', 'none', 'Not rated', booksStars === 'none')}</span>
-    </div>` : '';
-  const none = read && !best.length ? '<p class="o-meta">No books read with those stars.</p>' : '';
-  const yearsHtml = shown.map(y => `<section class="book-year">
-      <h2 class="book-year__name"><span>${y.year}</span><span class="book-year__sum o-meta">${y.rows.length} book${y.rows.length === 1 ? '' : 's'}${avg(y.rows) ? ' · ' + avg(y.rows) + ' stars on average' : ''}</span></h2>
-      <ul class="book-list">${y.rows.map(row).join('')}</ul>
-    </section>`).join('');
-  const years = booksOrder === 'rating' && best.length ? `<section class="book-year">
-      <h2 class="book-year__name"><span>Best first</span><span class="book-year__sum o-meta">${best.length} book${best.length === 1 ? '' : 's'}</span></h2>
-      <ul class="book-list">${best.map(row).join('')}</ul>
-    </section>` : yearsHtml + (beforeShown.length ? `<section class="book-year book-before">
-      <h2 class="book-year__name"><span>Read before, no date</span><span class="book-year__sum o-meta">${beforeShown.length} book${beforeShown.length === 1 ? '' : 's'}</span></h2>
-      <ul class="book-list">${beforeShown.map(row).join('')}</ul>
-    </section>` : '');
-  const thisYear = today.slice(0, 4);
-  const undated = g.undated.length ? `<section class="book-year book-undated">
-      <h2 class="book-year__name"><span>When did you read these?</span><span class="book-year__sum o-meta">${g.undated.length}</span></h2>
-      <p class="section-lead">Book notes already in the archive. Give the day, a rough year, or just say you read it before, and it moves to its place.</p>
-      <ul class="book-list">${g.undated.map(b => `<li class="book-row" data-book="${escapeAttr(b.id)}">
-        <button type="button" class="book-row__open" data-book-open="${escapeAttr(b.id)}">
-          ${bookCoverHtml(b)}<span class="book-row__words"><span class="book-row__title">${escapeHtml(b.title)}</span>
-          <span class="book-row__by">${b.author ? escapeHtml(b.author) : ''}</span></span>
-        </button>
-        <span class="book-row__facts">
-          <label class="book-row__when"><span class="o-meta">Finished</span><input type="date" max="${today}" data-book-date="${escapeAttr(b.id)}" aria-label="Day you finished ${escapeAttr(b.title)}"></label>
-          <label class="book-row__when"><span class="o-meta">or about</span><input type="number" min="1900" max="${thisYear}" inputmode="numeric" placeholder="Year" class="book-year-in" data-book-year="${escapeAttr(b.id)}" aria-label="Roughly which year you read ${escapeAttr(b.title)}"></label>
-          <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-book-before="${escapeAttr(b.id)}">Read before, no date</button>
-        </span>
-      </li>`).join('')}</ul>
-    </section>` : '';
+  if (booksTab === 'book') { drawBook(screen, said); return; }
+  if (booksTab === 'add') { drawAddBook(screen); return; }
+  if (booksTab === 'form') { drawBookForm(screen, said); return; }
+  if (booksTab === 'read') { drawFinished(screen, said); return; }
+  drawShelf(screen, said);
+}
+
+// The details: when he finished it, stars and notes; or typed in from scratch.
+function drawBookForm(screen, said) {
+  const today = todayISO(), thisYear = today.slice(0, 4);
   const titles = allThoughts.filter(isBookNote).map(bookOf).filter(b => !b.want);
-  const coverless = titles.filter(b => !b.cover);
   screen.innerHTML = `
-    ${booksBackHtml}
-    <div class="meet-head">
-      <h1 class="more-title">Library</h1>
-      <button type="button" class="big-add book-new" aria-expanded="${booksLogOpen}"><i class="ph ph-plus" aria-hidden="true"></i> Log a book</button>
-    </div>
-    ${booksTabsHtml(wantCount())}
-    <p class="section-lead"${booksTab === 'read' ? '' : ' hidden'}>${read ? `${read} book${read === 1 ? '' : 's'} read, year by year.` : 'Every book you finish, year by year.'} Open one to write about it and link it to other books and ideas. Or tell Marvin: “I’ve finished Dune, four stars.”</p>
-    <form class="meet-newform note-make book-log" ${booksLogOpen ? '' : 'hidden'} data-mode="${booksLogMode}">
+    ${booksBackHtml('Back')}
+    <div class="meet-head"><h1 class="more-title">${booksPrefill && booksPrefill.from !== 'typed' ? 'Finished it' : 'Add a book'}</h1></div>
+    <form class="meet-newform note-make book-log" data-mode="${booksLogMode}">
       <div class="book-tools__group book-log__mode" role="group" aria-label="Finished, or reading now">
         <button type="button" class="o-btn o-btn--sm book-seg" data-log-mode="done" aria-pressed="${booksLogMode === 'done'}">I’ve finished it</button>
         <button type="button" class="o-btn o-btn--sm book-seg" data-log-mode="reading" aria-pressed="${booksLogMode === 'reading'}">I’m reading it now</button>
       </div>
       <div class="book-log__ways">
         <button type="button" class="o-btn o-btn--sm book-scan"><i class="ph ph-barcode" aria-hidden="true"></i> Scan the barcode</button>
-        <button type="button" class="o-btn o-btn--sm book-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Find a cover</button>
+        <button type="button" class="o-btn o-btn--sm book-findcover"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Choose a cover</button>
         <button type="button" class="o-btn o-btn--sm book-coverbtn" title="Photograph the front cover, or the barcode on the back, and the book is looked up"><i class="ph ph-camera" aria-hidden="true"></i> <span>Photo of the book</span></button>
         <input type="file" accept="image/*" hidden class="book-cover-in">
         <span class="book-log__cover" hidden></span>
       </div>
-      <div class="book-covers book-log__covers" hidden></div>
       <div class="book-scanbox" hidden>
         <div class="book-scanbox__cam"><video playsinline muted></video></div>
         <p class="o-meta book-scanbox__say" aria-live="polite">Starting the camera…</p>
@@ -16472,6 +16641,7 @@ function drawBooks(said) {
       <datalist id="bookTitles">${titles.map(b => `<option value="${escapeAttr(b.title)}"></option>`).join('')}</datalist>
       <label class="note-make-label" for="bookAuthor">Author</label>
       <input class="note-make-field" id="bookAuthor" maxlength="200" autocomplete="off">
+      <div class="books-spell" aria-live="polite"></div>
       <div class="book-log__done" ${booksLogMode === 'done' ? '' : 'hidden'}>
       <div class="note-make-row">
         <span class="book-log__when">
@@ -16493,94 +16663,9 @@ function drawBooks(said) {
         <button type="button" class="o-btn o-btn--quiet o-btn--sm book-log__cancel">Cancel</button>
         <button type="submit" class="o-btn o-btn--primary o-btn--sm book-log__go">${booksLogMode === 'reading' ? 'Start reading' : 'Log it'}</button>
       </div>
-    </form>
-    ${said && !booksLogOpen ? `<p class="o-meta book-said" role="status">${escapeHtml(said)}</p>` : ''}
-    <div class="book-now" role="region" aria-label="Reading now"${booksTab === 'reading' ? '' : ' hidden'}>
-      <h2 class="book-now__name"><span>Reading now</span><span class="book-now__n o-meta"></span></h2>
-      <div class="book-now__body"><p class="o-meta">Looking…</p></div>
-    </div>
-    <div class="book-readpart"${booksTab === 'read' ? '' : ' hidden'}>
-    ${coverless.length ? `<div class="book-coverall">
-      <button type="button" class="o-btn o-btn--sm book-coverall__go"><i class="ph ph-image" aria-hidden="true"></i> Find covers for ${coverless.length} book${coverless.length === 1 ? '' : 's'}</button>
-      <div class="book-coverall__list" hidden></div>
-    </div>` : ''}
-    ${tools}
-    ${none}
-    ${years || (read || g.undated.length ? '' : '<p class="o-meta">Nothing logged yet.</p>')}
-    ${undated}
-    </div>`;
-
-  wireBookTabs(screen);
-  const allGo = screen.querySelector('.book-coverall__go');
-  if (allGo) allGo.addEventListener('click', () => {
-    const list = screen.querySelector('.book-coverall__list');
-    allGo.hidden = true;
-    list.hidden = false;
-    list.innerHTML = '<p class="section-lead">Pick the cover that matches your copy, or skip a book. Each one you pick is kept in its note.</p>' + coverless.map(b =>
-      `<section class="book-coverall__one" data-cover-book="${escapeAttr(b.id)}"><h3 class="book-coverall__name">${escapeHtml(b.title)}${b.author ? ` <span class="o-meta">${escapeHtml(b.author)}</span>` : ''}</h3><div class="book-covers"></div></section>`).join('') +
-      '<button type="button" class="o-btn o-btn--quiet o-btn--sm book-coverall__done">Done</button>';
-    list.querySelector('.book-coverall__done').addEventListener('click', () => drawBooks());
-    // One at a time, so the two book lists are not asked fifteen things at once.
-    (async () => {
-      for (const b of coverless) {
-        const sec = list.querySelector(`[data-cover-book="${CSS.escape(b.id)}"]`);
-        if (!sec || !sec.isConnected) return;
-        await bookCoverPicker(sec.querySelector('.book-covers'), b, path => {
-            const t = findThought(b.id);
-            if (t) t.content = withBookCover(t.content, path);
-            sec.classList.add('is-done');
-            const row = screen.querySelector(`.book-row[data-book="${CSS.escape(b.id)}"] .book-cover`);
-            if (row) row.outerHTML = bookCoverHtml({ cover: path });
-          });
-      }
-    })();
-  });
-  screen.querySelectorAll('[data-book-order]').forEach(b => b.addEventListener('click', () => {
-    booksOrder = b.dataset.bookOrder;
-    try { localStorage.setItem('ob.booksOrder', booksOrder); } catch (_) {}
-    drawBooks();
-  }));
-  screen.querySelectorAll('[data-book-stars-filter]').forEach(b => b.addEventListener('click', () => { booksStars = b.dataset.bookStarsFilter; drawBooks(); }));
-  screen.querySelectorAll('[data-book-open]').forEach(b => b.addEventListener('click', () => {
-    const t = findThought(b.dataset.bookOpen);
-    if (!t) return;
-    noteReturn = { id: t.id, label: '← Books', go: () => showBooksScreen(booksTab === 'home' ? 'read' : booksTab) };
-    if (viewMode !== 'notes') setViewMode('notes');
-    selectThought(t);
-  }));
-  wireBookStars(screen);
-  screen.querySelectorAll('[data-book-date]').forEach(inp => inp.addEventListener('change', async () => {
-    const id = inp.dataset.bookDate, day = inp.value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
-    inp.disabled = true;
-    const t = findThought(id);
-    try {
-      await callTool('update_thought', { id, reads: [day] });
-      if (t) { t.finished_date = day; t.reads = [day]; }
-      drawBooks('Moved “' + (t ? bookOf(t).title : 'the book') + '” into ' + day.slice(0, 4) + '.');
-    } catch (err) { inp.disabled = false; inp.title = 'Not saved — ' + err.message; }
-  }));
-
-  const setReads = async (id, reads, ctl) => {
-    if (ctl) ctl.disabled = true;
-    const t = findThought(id);
-    try {
-      await callTool('update_thought', { id, reads });
-      if (t) { t.reads = reads; t.finished_date = reads.filter(r => r.length === 10).pop() || null; }
-      const r = reads[reads.length - 1];
-      drawBooks('Moved “' + (t ? bookOf(t).title : 'the book') + '” ' + (r === 'before' ? 'to Read before, no date.' : 'into ' + r.slice(0, 4) + '.'));
-    } catch (err) { if (ctl) { ctl.disabled = false; ctl.title = 'Not saved — ' + err.message; } }
-  };
-  screen.querySelectorAll('[data-book-year]').forEach(inp => inp.addEventListener('change', () => {
-    const y = inp.value.trim();
-    if (!/^\d{4}$/.test(y) || +y < 1900 || +y > +thisYear) return;
-    setReads(inp.dataset.bookYear, [y], inp);
-  }));
-  screen.querySelectorAll('[data-book-before]').forEach(btn => btn.addEventListener('click', () => setReads(btn.dataset.bookBefore, ['before'], btn)));
-  drawReadingNow(screen);
-
+    </form>`;
+  wireBookNav(screen);
   const form = screen.querySelector('.book-log');
-  const newBtn = screen.querySelector('.book-new');
   let rating = null;
   const stars = form.querySelector('[data-book-stars]');
   stars.querySelectorAll('.book-star').forEach(btn => btn.addEventListener('click', () => {
@@ -16597,6 +16682,25 @@ function drawBooks(said) {
       ? 'You’ve read this before: it goes under Reading now as a reread.'
       : 'You’ve read this before: logging it adds another read, so it shows in both years.';
   });
+  // His spelling, checked against the book lists once he leaves a field.
+  const spellBox = form.querySelector('.books-spell');
+  let spellRun = 0, spellLast = '';
+  const checkSpelling = async () => {
+    const title = titleEl.value.trim(), author = authorEl.value.trim(), at = title + '|' + author;
+    if (!title || at === spellLast) return;
+    spellLast = at;
+    const n = ++spellRun; spellBox.innerHTML = '';
+    if (titles.some(b => b.title.toLowerCase() === title.toLowerCase())) return;
+    try {
+      const r = JSON.parse(await callTool('find_books', author ? { title, author } : { title }));
+      if (n !== spellRun || !main.contains(form) || titleEl.value.trim() + '|' + authorEl.value.trim() !== at) return;
+      spellBox.innerHTML = spellHtml(r);
+      const put = (t, a) => { if (t) titleEl.value = t; if (a) authorEl.value = a; spellLast = titleEl.value.trim() + '|' + authorEl.value.trim(); spellBox.innerHTML = ''; };
+      const m = spellBox.querySelector('[data-meant]'); if (m) m.addEventListener('click', () => put(r.meant.title, r.meant.author));
+      spellBox.querySelectorAll('[data-author]').forEach(b => b.addEventListener('click', () => put(null, b.dataset.author)));
+    } catch (_) { /* the spelling check is a help, never in the way */ }
+  };
+  [titleEl, authorEl].forEach(i => i.addEventListener('change', checkSpelling));
   // The cover and the barcode (11 Dec 2026, Stewart: "photograph or scan the
   // cover of the book as well, for each one"). A photo is uploaded like any
   // note photo; a barcode is looked up by the server (find_book_by_isbn), which
@@ -16674,9 +16778,8 @@ function drawBooks(said) {
     } catch (err) { scanSay.textContent = 'Could not look it up — ' + err.message; }
   };
   form.querySelector('.book-findcover').addEventListener('click', () => {
-    const box = form.querySelector('.book-log__covers');
     if (!titleEl.value.trim()) { say.textContent = 'Type the title first, and the author if you know it.'; titleEl.focus(); return; }
-    bookCoverPicker(box, { title: titleEl.value.trim(), author: authorEl.value.trim() || null }, path => { showCover(path); box.hidden = true; say.textContent = 'Cover kept.'; });
+    chooseCover({ title: titleEl.value.trim(), author: authorEl.value.trim() || null }, path => { showCover(path); say.textContent = 'Cover kept.'; }, async m => { titleEl.value = m.title; if (m.author) authorEl.value = m.author; spellBox.innerHTML = ''; });
   });
   form.querySelector('.book-scan').addEventListener('click', () => { scanBox.hidden = false; bookScanStart(scanBox, scanSay, lookUp); });
   form.querySelector('.book-scan-stop').addEventListener('click', () => { bookScanStop(); scanBox.hidden = true; });
@@ -16691,8 +16794,10 @@ function drawBooks(said) {
     if (booksPrefill.cover) showCover(booksPrefill.cover);
     say.textContent = booksPrefill.from === 'reading'
       ? (booksPrefill.again ? 'Finishing a reread adds another read to your note.' : 'Logging it takes it off Reading now.')
-      : 'From your want-to-read list: logging it takes it off.';
+      : booksPrefill.from === 'want' ? 'From your want-to-read list: logging it takes it off.' : '';
+    spellLast = booksPrefill.from === 'typed' ? '' : titleEl.value.trim() + '|' + authorEl.value.trim();
     booksPrefill = null;
+    checkSpelling();
   }
   // Finished it, or reading it now: the same title, author, cover and barcode.
   const doneBits = form.querySelector('.book-log__done'), goBtn = form.querySelector('.book-log__go');
@@ -16720,10 +16825,7 @@ function drawBooks(said) {
     if (kind === 'year') { if (!yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4); yearIn.focus(); }
   };
   form.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => setWhen(b.dataset.when)));
-  const setOpen = open => { if (!open) bookScanStop(); booksLogOpen = open; form.hidden = !open; newBtn.setAttribute('aria-expanded', String(open)); if (open) titleEl.focus(); };
-  newBtn.addEventListener('click', () => { if (form.hidden) setMode('done'); setOpen(form.hidden); });
-  screen._startBook = () => { setMode('reading'); setOpen(true); form.scrollIntoView({ block: 'start' }); };
-  form.querySelector('.book-log__cancel').addEventListener('click', () => setOpen(false));
+  form.querySelector('.book-log__cancel').addEventListener('click', () => { bookScanStop(); screen.querySelector('[data-books-back]').click(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const status = form.querySelector('.note-make-status');
@@ -16738,11 +16840,11 @@ function drawBooks(said) {
       status.textContent = 'Starting…';
       try {
         const r = JSON.parse(await callTool('start_reading', args));
-        booksLogOpen = false;
-        booksLogMode = 'done';
+        booksLogMode = 'done'; booksAddQ = '';
         await loadWant();
-        booksTab = 'reading';
-        if (main.querySelector('.books-screen')) drawBooks(r.already ? '“' + r.title + '” is already under Reading now.' : 'Reading “' + r.title + '”' + (r.again ? ' again' : '') + '. Enjoy it.');
+        if (!main.contains(form)) return;
+        bookAt = { kind: 'line', id: r.id };
+        showBooksScreen('book', { replace: true, said: r.already ? 'Already under Reading now.' : 'Reading it' + (r.again ? ' again' : '') + '. Enjoy it.' });
       } catch (err) {
         form.querySelectorAll('button, input, textarea, select').forEach(x => x.disabled = false);
         status.textContent = 'Not started — ' + err.message;
@@ -16765,57 +16867,17 @@ function drawBooks(said) {
     status.textContent = 'Logging…';
     try {
       const res = await callTool('log_book', args);
-      booksLogOpen = false;
-      wantCache = null;
+      wantCache = null; booksAddQ = '';
       await loadAll();
-      booksTab = 'read';
-      if (main.querySelector('.books-screen')) drawBooks(String(res).replace(/\s*id: [\w-]+\s*$/, '').replace(/\.$/, '') + '.');
+      if (!main.contains(form)) return;
+      const words = String(res).replace(/\s*id: [\w-]+\s*$/, '').replace(/\.$/, '') + '.', id = (/id: ([\w-]+)\s*$/.exec(res) || [])[1];
+      if (id && findThought(id)) { bookAt = { kind: 'note', id }; showBooksScreen('book', { replace: true, said: words }); }
+      else showBooksScreen('read', { replace: true, said: words });
     } catch (err) {
       form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = false);
       status.textContent = 'Not logged — ' + err.message;
     }
   });
-}
-
-// Covers suggested by title and author (11 Dec 2026, Stewart: "Are you able to
-// suggest book covers?"). The server searches Open Library and Google Books
-// (suggest_book_covers); a tap keeps one in the archive's own photos
-// (keep_book_cover), so the note never points at another site. The choices
-// load straight from those two sites while he looks.
-function bookCoverPicker(box, book, onKept) {
-  box.hidden = false;
-  box.innerHTML = '<p class="o-meta">Looking for covers of ' + escapeHtml(book.title) + '…</p>';
-  return callTool('suggest_book_covers', Object.assign({ title: book.title }, book.author ? { author: book.author } : {}))
-    .then(text => {
-      let r; try { r = JSON.parse(text); } catch (_) { throw new Error(String(text).slice(0, 160)); }
-      const covers = r.covers || [];
-      if (!covers.length) {
-        box.innerHTML = '<p class="o-meta">' + escapeHtml(r.problem || 'No covers found for ' + book.title + (book.author ? '' : '. Adding the author helps') + '.') + '</p>';
-        return;
-      }
-      box.innerHTML = '<div class="book-pick" role="group" aria-label="Covers for ' + escapeAttr(book.title) + '">' + covers.map((c, i) =>
-        '<button type="button" class="book-pick__one" data-cover="' + i + '" title="' + escapeAttr(c.label + ' · ' + c.source) + '">' +
-        '<img src="' + escapeAttr(c.thumb) + '" alt="Cover: ' + escapeAttr(c.label) + '" loading="lazy" referrerpolicy="no-referrer">' +
-        '<span class="book-pick__label o-meta">' + escapeHtml(c.label) + '</span></button>').join('') +
-        '</div><p class="o-meta book-pick__say" aria-live="polite">Tap the one that matches your copy.</p>';
-      // A picture that will not load is not offered.
-      box.querySelectorAll('.book-pick__one img').forEach(img => img.addEventListener('error', () => { const b = img.closest('.book-pick__one'); if (b) b.remove(); }));
-      box.querySelectorAll('.book-pick__one').forEach(btn => btn.addEventListener('click', async () => {
-        const c = covers[Number(btn.dataset.cover)];
-        const say = box.querySelector('.book-pick__say');
-        box.querySelectorAll('.book-pick__one').forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', String(b === btn)); });
-        say.textContent = 'Keeping that cover…';
-        try {
-          const kept = JSON.parse(await callTool('keep_book_cover', Object.assign({ url: c.url }, book.id ? { id: book.id } : {}, book.wantedId ? { wanted_id: book.wantedId } : {})));
-          say.textContent = 'Kept.';
-          onKept(kept.path);
-        } catch (err) {
-          box.querySelectorAll('.book-pick__one').forEach(b => { b.disabled = false; b.removeAttribute('aria-pressed'); });
-          say.textContent = 'Not kept — ' + err.message;
-        }
-      }));
-    })
-    .catch(err => { box.innerHTML = '<p class="o-meta">Could not look for covers — ' + escapeHtml(err.message) + '</p>'; });
 }
 
 // An ISBN-13 from what was read or typed (an ISBN-10 is converted), or null.
@@ -16961,12 +17023,9 @@ function bookStripHtml(t) {
   return `<div class="book-strip">
     ${bookStarsHtml(t.id, b.rating, 'Your rating')}
     ${bookReadsHtml(b.reads)}
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripFind"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> ${b.cover ? 'Another cover' : 'Find a cover'}</button>
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripCover"><i class="ph ph-camera" aria-hidden="true"></i> ${b.cover ? 'New cover photo' : 'Photo of the cover'}</button>
-    <input type="file" accept="image/*" hidden id="bookStripCoverIn">
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripFind"><i class="ph ph-image" aria-hidden="true"></i> ${b.cover ? 'Change cover' : 'Choose a cover'}</button>
     <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripLink"><i class="ph ph-link-simple" aria-hidden="true"></i> Link to a book or idea</button>
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripAll"><i class="ph ph-books" aria-hidden="true"></i> Books</button>
-    <div class="book-covers book-strip__covers" hidden></div>
+    <button type="button" class="o-btn o-btn--quiet o-btn--sm" id="bookStripAll"><i class="ph ph-books" aria-hidden="true"></i> In Books</button>
   </div>`;
 }
 function wireBookStrip(t, readsOnly) {
@@ -17022,32 +17081,17 @@ function wireBookStrip(t, readsOnly) {
       again.lastChild.textContent = r.already ? ' Already under Reading now' : ' Under Reading now';
     } catch (err) { again.disabled = false; again.title = 'Not started — ' + err.message; }
   });
-  if (readsOnly) return;
+  if (readsOnly || !strip.querySelector('#bookStripFind')) return;   // the book's own page has just the stars and the days
   strip.querySelector('#bookStripLink').addEventListener('click', () => {
     document.getElementById('noteCleanShow')?.click();
     const toggle = document.getElementById('linkAddToggle');
     if (toggle && document.getElementById('linkPicker')?.style.display === 'none') toggle.click();
     toggle?.scrollIntoView({ block: 'center' });
   });
-  strip.querySelector('#bookStripAll').addEventListener('click', () => showBooksScreen('read'));
+  strip.querySelector('#bookStripAll').addEventListener('click', () => openBook('note', t.id));
   strip.querySelector('#bookStripFind').addEventListener('click', () => {
-    bookCoverPicker(strip.querySelector('.book-strip__covers'), bookOf(findThought(t.id) || t), () => refreshAndReselect(t.id));
+    chooseCover(bookOf(findThought(t.id) || t), () => refreshAndReselect(t.id), async m => { await fixBookName({ kind: 'note', id: t.id }, m); await refreshAndReselect(t.id); });
   });
-  const cBtn = strip.querySelector('#bookStripCover'), cIn = strip.querySelector('#bookStripCoverIn'), cCam = photoCameraInput();
-  cIn.after(cCam);
-  cBtn.addEventListener('click', () => pickPhotoSource(cIn, cCam));
-  [cIn, cCam].forEach(inp => inp.addEventListener('change', async () => {
-    const file = inp.files && inp.files[0];
-    inp.value = '';
-    if (!file) return;
-    cBtn.disabled = true; cBtn.lastChild.textContent = ' Keeping the cover…';
-    try {
-      const path = await uploadNotePhoto(file);
-      const live = findThought(t.id) || t;
-      await callTool('update_thought', { id: t.id, content: withBookCover(live.content, path), updated_date: todayISO() });
-      await refreshAndReselect(t.id);
-    } catch (err) { cBtn.disabled = false; cBtn.lastChild.textContent = ' Not kept — ' + err.message; }
-  }));
 }
 
 // ---------- Calendar, Meetings, Stays and Money in the menu (5 Nov 2026) ----------
@@ -18726,7 +18770,11 @@ document.addEventListener('focusin', e => {
     openSearch();
   });
 })();
-document.addEventListener('focusout', () => document.documentElement.classList.remove('kb-open'));
+// After the tap that left the field has landed: the bar coming back under the
+// finger mid-tap made that tap miss its button (31 Dec 2026).
+let kbTimer = null;
+document.addEventListener('focusin', e => { if (e.target.matches('textarea, input')) clearTimeout(kbTimer); });
+document.addEventListener('focusout', () => { clearTimeout(kbTimer); kbTimer = setTimeout(() => document.documentElement.classList.remove('kb-open'), 150); });
 syncNav();
 
 // The tasks count and the colours label follow their originals.

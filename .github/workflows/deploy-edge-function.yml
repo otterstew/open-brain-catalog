@@ -61,6 +61,15 @@ jobs:
       - name: Test books read (titles, ratings, the year view)
         run: deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
+      - name: Test finding books and covers (spelling, sources)
+        run: deno run --no-config supabase/functions/open-brain-mcp/tests/finder_test.ts
+
+      # A half-merged file passes the tests above, which never load index.ts
+      # (31 Dec 2026: one went live for 25 seconds).
+      - name: Check the server file itself
+        run: |
+          if grep -nE '^(<<<<<<<|>>>>>>>)' supabase/functions/open-brain-mcp/*.ts; then exit 1; fi
+
       - name: Test Today's extras (tides, sun, what crosses from the bookings system)
         run: deno run --no-config supabase/functions/open-brain-mcp/tests/briefing_test.ts
 
