@@ -322,12 +322,14 @@ export function withCover(content: string, path: string): string {
 // in Open Library and Google Books, show a few editions, keep the one he picks.
 // Only these hosts are ever fetched for a cover, whatever a caller passes.
 export const COVER_HOSTS = ["covers.openlibrary.org", "books.google.com", "books.googleusercontent.com"];
+// Apple Books serves its pictures from is1-ssl.mzstatic.com, is2-ssl and so on.
+const APPLE_ART = /^is\d-ssl\.mzstatic\.com$/;
 export type CoverChoice = { url: string; thumb: string; label: string; source: string };
 
 export function coverHostOk(url: unknown): boolean {
   try {
     const u = new URL(String(url));
-    return u.protocol === "https:" && COVER_HOSTS.includes(u.hostname);
+    return u.protocol === "https:" && !u.port && !u.username && (COVER_HOSTS.includes(u.hostname) || APPLE_ART.test(u.hostname));
   } catch { return false; }
 }
 
