@@ -381,7 +381,7 @@ export type Wanted = {
   id: string; title: string; author: string | null; year: number | null; why: string | null;
   section: string | null; cover: string | null; isbn: string | null; position: number; added: string;
   status: "want" | "reading" | "read" | "dropped"; done_at: string | null; note_id: string | null;
-  started?: string | null;
+  started?: string | null; tags?: string[] | null;
 };
 
 /** Reading now (11 Dec 2026, evening, Stewart: "a reading now section, so I can

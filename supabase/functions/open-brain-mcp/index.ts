@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
 import { readingRun, type ReadingDay, IDENTIFY_PROMPT, parseSeenBook, addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
+import { bookRef, checkShelfName, cleanTags, type LineRow, type PlaceRow, type ShelfRow, shelvesOut, withTags } from "./shelves.ts";
 import { asCover, type Asked, authorAlike, coversFromEditions, didYouMean, type FoundTitle, fromApple, fromGoogleSearch, fromOpenLibrarySearch, mixCovers, parseSpelling, rankBooks, renameFirstLine, settled, similarAuthors, SPELLING_PROMPT, titleAlike } from "./finder.ts";
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
@@ -2092,7 +2093,7 @@ function buildServer(): McpServer {
         let times = 1, again = false;
         if (hit) {
           const meta = { ...hit.row.metadata };
-          meta.topics = bookTopics(meta.topics, true);
+          meta.topics = withTags(bookTopics(meta.topics, true), wanted?.tags);
           const before = readsOf(meta);
           const after = addRead(before, read);
           delete meta.finished_date; delete meta.reads;
@@ -2125,7 +2126,7 @@ function buildServer(): McpServer {
             title: name,
             author: author && author.trim() ? author.trim() : (wanted?.author || null),
             published_date: today,
-            topics: bookTopics(extracted.topics, true),
+            topics: withTags(bookTopics(extracted.topics, true), wanted?.tags),
             ...withReads({}, [read]),
             source: "mcp",
             extracted_links: extractLinksFromContent(content),
@@ -2522,6 +2523,160 @@ function buildServer(): McpServer {
       if (error) return fail(`Could not log the day: ${error.message}`);
       try { return { content: [{ type: "text" as const, text: await readingDaysJson() }] }; }
       catch (err: unknown) { return fail(`Logged it, but could not read the days back: ${(err as Error).message}`); }
+    }
+  );
+
+  // Shelves and book tags (31 Dec 2026), after Goodreads. Every tool that
+  // changes a shelf answers with all the shelves, so the page never guesses.
+  const shelvesJson = async () => {
+    const all = async <T,>(table: string, cols: string, order: string): Promise<T[]> => {
+      const rows: T[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from(table).select(cols).order(order).range(from, from + 999);
+        if (error) throw new Error(error.message);
+        rows.push(...((data || []) as unknown as T[]));
+        if (!data || data.length < 1000) return rows;
+      }
+    };
+    const [shelves, places, lines] = await Promise.all([
+      all<ShelfRow & { removed_at: string | null }>("book_shelves", "id, name, position, removed_at", "id"),
+      all<PlaceRow>("book_shelf_books", "id, shelf_id, note_id, wanted_id, added_at", "id"),
+      all<LineRow>("books_wanted", "id, status, note_id", "id"),
+    ]);
+    return JSON.stringify({ shelves: shelvesOut(shelves.filter((s) => !s.removed_at), places, lines) });
+  };
+  const shelfFail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
+  const shelfAnswer = async () => {
+    try { return { content: [{ type: "text" as const, text: await shelvesJson() }] }; }
+    catch (err: unknown) { return shelfFail(`Could not read the shelves: ${(err as Error).message}`); }
+  };
+  const bookRefShape = z.object({ note_id: z.string().uuid().optional(), wanted_id: z.string().uuid().optional() });
+
+  server.registerTool(
+    "book_shelves",
+    {
+      title: "Book Shelves",
+      description:
+        "Stewart's own book shelves (\"Science fiction\", \"Sea and shore\") and what is on each. Returns JSON {shelves: [{id, name, books: [{note_id} or {wanted_id}]}]}: note_id is a finished book's note, wanted_id a line from want_to_read. Reading now, Want to read and Finished are not here: they look after themselves.",
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {},
+    },
+    shelfAnswer,
+  );
+
+  server.registerTool(
+    "save_book_shelf",
+    {
+      title: "Make, Rename or Remove a Book Shelf",
+      description:
+        "Make a shelf (name only), rename one (id and name), or take one away (id and remove; only when Stewart says so). Taking a shelf away leaves its books alone, and undo puts it back with them. Returns the same JSON as book_shelves, and for a new shelf its id as made.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: false },
+      inputSchema: {
+        id: z.string().uuid().optional().describe("The shelf, from book_shelves. Leave out to make one"),
+        name: z.string().optional().describe("Its name, up to 60 letters"),
+        remove: z.boolean().optional().describe("Take the shelf away"),
+        undo: z.boolean().optional().describe("Put back a shelf taken away"),
+        books: z.array(bookRefShape).max(200).optional().describe("For a new shelf: the books to start it with"),
+      },
+    },
+    async ({ id, name, remove, undo, books }) => {
+      let made: string | null = null;
+      if (id && (remove || undo)) {
+        const { data, error } = await supabase.from("book_shelves").update({ removed_at: undo ? null : new Date().toISOString() }).eq("id", id).select("id");
+        if (error) return shelfFail(error.code === "23505" ? "Another shelf has that name now." : `Could not change the shelf: ${error.message}`);
+        if (!data?.length) return shelfFail("No shelf has that id.");
+      } else {
+        const c = checkShelfName(name);
+        if ("problem" in c) return shelfFail(c.problem);
+        const refs = (books || []).map(bookRef);
+        if (refs.some((x) => !x)) return shelfFail("Each book needs a note_id or a wanted_id, not both.");
+        if (id) {
+          const { data, error } = await supabase.from("book_shelves").update({ name: c.name }).eq("id", id).is("removed_at", null).select("id");
+          if (error) return shelfFail(error.code === "23505" ? `There is already a shelf called “${c.name}”.` : `Could not rename it: ${error.message}`);
+          if (!data?.length) return shelfFail("No shelf has that id.");
+        } else {
+          const { data: last } = await supabase.from("book_shelves").select("position").order("position", { ascending: false }).limit(1);
+          const { data, error } = await supabase.from("book_shelves").insert({ name: c.name, position: (last?.[0]?.position ?? 0) + 1 }).select("id").single();
+          if (error) return shelfFail(error.code === "23505" ? `There is already a shelf called “${c.name}”.` : `Could not make the shelf: ${error.message}`);
+          made = data.id;
+          for (const ref of refs) {
+            const { error: e } = await supabase.from("book_shelf_books").insert({ shelf_id: made, ...ref });
+            if (e && e.code !== "23505") return shelfFail(`Made the shelf, but could not put a book on it: ${e.message}`);
+          }
+        }
+      }
+      try { return { content: [{ type: "text" as const, text: JSON.stringify({ ...JSON.parse(await shelvesJson()), made }) }] }; }
+      catch (err: unknown) { return shelfFail(`Saved, but could not read the shelves back: ${(err as Error).message}`); }
+    }
+  );
+
+  server.registerTool(
+    "put_on_shelf",
+    {
+      title: "Put Books on a Shelf",
+      description:
+        "Put books on one of Stewart's shelves, or take them off (on: false). A book can be on as many shelves as he likes, and being on one already is fine. Returns the same JSON as book_shelves.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        shelf_id: z.string().uuid().describe("The shelf, from book_shelves"),
+        books: z.array(bookRefShape).min(1).max(200).describe("Each {note_id} for a finished book, or {wanted_id} for a line from want_to_read"),
+        on: z.boolean().optional().describe("true (default) puts them on; false takes them off"),
+      },
+    },
+    async ({ shelf_id, books, on }) => {
+      const refs = books.map(bookRef);
+      if (refs.some((x) => !x)) return shelfFail("Each book needs a note_id or a wanted_id, not both.");
+      const { data: shelf } = await supabase.from("book_shelves").select("id").eq("id", shelf_id).is("removed_at", null).maybeSingle();
+      if (!shelf) return shelfFail("No shelf has that id.");
+      for (const ref of refs as Record<string, string>[]) {
+        if (on === false) {
+          // A finished book may have been put there while it was still a line.
+          const ids = ref.note_id ? ((await supabase.from("books_wanted").select("id").eq("note_id", ref.note_id)).data || []).map((x: { id: string }) => x.id) : [];
+          const { error } = await supabase.from("book_shelf_books").delete().eq("shelf_id", shelf_id).match(ref);
+          const { error: e2 } = ids.length ? await supabase.from("book_shelf_books").delete().eq("shelf_id", shelf_id).in("wanted_id", ids) : { error: null };
+          if (error || e2) return shelfFail(`Could not take it off: ${(error || e2)!.message}`);
+        } else {
+          const { error } = await supabase.from("book_shelf_books").insert({ shelf_id, ...ref });
+          if (error && error.code !== "23505") return shelfFail(error.code === "23503" ? "That book is not there any more." : `Could not put it on: ${error.message}`);
+        }
+      }
+      return shelfAnswer();
+    }
+  );
+
+  server.registerTool(
+    "tag_book",
+    {
+      title: "Tag a Book",
+      description:
+        "Set the tags on a book, replacing the ones it has. Finished books use the same tags as every other note; a book he hasn't finished keeps them on its line, and they move to its note when he finishes it. Returns JSON {tags}.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        note_id: z.string().uuid().optional().describe("A finished book's note"),
+        wanted_id: z.string().uuid().optional().describe("Or a line from want_to_read"),
+        tags: z.array(z.string()).max(40).describe("All of its tags; [] for none"),
+      },
+    },
+    async ({ note_id, wanted_id, tags }) => {
+      const ref = bookRef({ note_id, wanted_id });
+      if (!ref) return shelfFail("Say which book: a note_id or a wanted_id, not both.");
+      const list = cleanTags(tags);
+      if ("wanted_id" in ref) {
+        const { data, error } = await supabase.from("books_wanted").update({ tags: list }).eq("id", ref.wanted_id).select("id");
+        if (error) return shelfFail(`Could not tag it: ${error.message}`);
+        if (!data?.length) return shelfFail("That book is not on the list.");
+      } else {
+        const { data: row, error } = await supabase.from("thoughts").select("id, metadata").eq("id", ref.note_id).maybeSingle();
+        if (error || !row) return shelfFail("No note has that id.");
+        const meta = { ...((row.metadata || {}) as Record<string, unknown>) };
+        const had = Array.isArray(meta.topics) ? (meta.topics as string[]) : [];
+        const own = had.filter((t) => ["book", "want to read"].includes(String(t).toLowerCase()));
+        if (!own.length) return shelfFail("That note is not a book.");
+        meta.topics = [...own, ...list];
+        const { error: e } = await supabase.from("thoughts").update({ metadata: canonicalizeMetadata(meta) }).eq("id", ref.note_id);
+        if (e) return shelfFail(`Could not tag it: ${e.message}`);
+      }
+      return { content: [{ type: "text" as const, text: JSON.stringify({ tags: list }) }] };
     }
   );
 
