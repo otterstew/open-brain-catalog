@@ -61,9 +61,6 @@ jobs:
       - name: Test books read (titles, ratings, the year view)
         run: deno run --no-config supabase/functions/open-brain-mcp/tests/books_test.ts
 
-      - name: Test finding books and covers (spelling, sources)
-        run: deno run --no-config supabase/functions/open-brain-mcp/tests/finder_test.ts
-
       - name: Test Today's extras (tides, sun, what crosses from the bookings system)
         run: deno run --no-config supabase/functions/open-brain-mcp/tests/briefing_test.ts
 

@@ -6,12 +6,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { chunkText } from "./chunks.ts";
-<<<<<<< HEAD
-import { readingRun, type ReadingDay, IDENTIFY_PROMPT, parseSeenBook, addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
-import { asCover, type Asked, authorAlike, coversFromEditions, didYouMean, type FoundTitle, fromApple, fromGoogleSearch, fromOpenLibrarySearch, mixCovers, parseSpelling, rankBooks, renameFirstLine, settled, similarAuthors, SPELLING_PROMPT, titleAlike } from "./finder.ts";
-=======
 import { readingRun, type ReadingDay, hitFromGoogle, hitFromOpenLibrary, hitMatches, IDENTIFY_PROMPT, parseSeenBook, addRead, checkRead, readingNow, readsOf, readWords, ordinal, withReads, normTitle, appendNotes, BOOK_TAG, bookFrom, booksAsText, checkWanted, type Wanted, wantedAsText, wantedNotes, wantedSections, coverHostOk, coversFromGoogle, coversFromOpenLibrary, mergeCovers, booksByYear, bookTopics, checkDay, checkRating, findBook, type FoundBook, fromGoogleBooks, fromOpenLibrary, isbn13, newBookContent, withCover } from "./books.ts";
->>>>>>> origin/main
 import { addCalendarEvent, addDays, calendarDay, calendarRange, londonToday, NEEDS_WRITE } from "./calendar.ts";
 import { billDays, billLabel, type BillDay, type BillRow } from "./bills.ts";
 import { tickStayTask, todayExtras } from "./briefing.ts";
@@ -680,59 +675,6 @@ const bookGet = async (url: string) => {
   return await r.json();
 };
 
-// Finding a book by what was typed, however it was spelt (31 Dec 2026; the
-// rules are in finder.ts). Apple Books (UK and US shops) and Open Library, and
-// Google Books when it has a key. When none of them is sure, the small model
-// says what was probably meant, and the lists are asked again for that: a book
-// is only ever shown because a list has it.
-const GOOGLE_BOOKS_KEY = Deno.env.get("GOOGLE_BOOKS_KEY") || "";
-type Found = FoundTitle & { fit: number };
-async function askBookLists(asked: Asked): Promise<{ found: FoundTitle[]; answered: number }> {
-  const term = (asked.q || [asked.title, asked.author].filter(Boolean).join(" ")).slice(0, 200);
-  const apple = (country: string) => bookGet(`https://itunes.apple.com/search?${new URLSearchParams({ term, media: "ebook", entity: "ebook", country, limit: "15" })}`).then(fromApple);
-  const fields = "key,title,author_name,cover_i,first_publish_year,edition_count";
-  const ol = new URLSearchParams({ fields, limit: "12" });
-  if (asked.title) { ol.set("title", asked.title); if (asked.author) ol.set("author", asked.author); } else ol.set("q", term);
-  const jobs = [apple("gb"), apple("us"), bookGet(`https://openlibrary.org/search.json?${ol}`).then(fromOpenLibrarySearch)];
-  if (GOOGLE_BOOKS_KEY) jobs.push(bookGet(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: term, maxResults: "12", printType: "books", key: GOOGLE_BOOKS_KEY })}`).then(fromGoogleSearch));
-  const got = await Promise.allSettled(jobs);
-  return { found: got.flatMap((g) => g.status === "fulfilled" ? g.value : []), answered: got.filter((g) => g.status === "fulfilled").length };
-}
-async function guessSpelling(asked: Asked): Promise<ReturnType<typeof parseSpelling>> {
-  try {
-    const r = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(9000),
-      body: JSON.stringify({ model: PHOTO_MODEL, temperature: 0, response_format: { type: "json_object" },
-        messages: [{ role: "system", content: SPELLING_PROMPT }, { role: "user", content: JSON.stringify(asked) }] }),
-    });
-    if (!r.ok) return { books: [], authors: [] };
-    return parseSpelling((await r.json())?.choices?.[0]?.message?.content);
-  } catch { return { books: [], authors: [] }; }
-}
-async function findBooks(asked: Asked): Promise<{ books: Found[]; found: FoundTitle[]; meant: { title: string; author: string | null } | null; authors: string[]; answered: number }> {
-  const first = await askBookLists(asked);
-  let found = first.found, answered = first.answered;
-  let books = rankBooks(asked, found);
-  let meant = didYouMean(asked, books), more: string[] = [];
-  if (!settled(asked, books)) {
-    const guess = await guessSpelling(asked);
-    more = guess.authors.concat(guess.books.map((b) => b.author || "").filter(Boolean));
-    const picks = guess.books.slice(0, 2);
-    const again = await Promise.all(picks.map((b) => askBookLists({ title: b.title, author: b.author || undefined })));
-    const sure = picks.flatMap((b, i) => rankBooks({ title: b.title, author: b.author || undefined }, again[i].found, 3).filter((x) => x.fit >= 0.8));
-    answered = Math.max(answered, ...again.map((a) => a.answered));
-    found = found.concat(again.flatMap((a) => a.found));
-    if (sure.length && (!books.length || books[0].fit < 0.8)) {
-      const have = new Set(sure.map((b) => b.title + b.author));
-      books = [...sure, ...books.filter((b) => !have.has(b.title + b.author))].slice(0, 12);
-      if (asked.title && !meant) meant = { title: sure[0].title, author: sure[0].author };
-    }
-  }
-  return { books, found, meant, authors: similarAuthors(asked.author || (books.length ? "" : asked.q), found, more), answered };
-}
-
 async function matchingBookNote(title: string): Promise<{ id: string; title: string } | null> {
   try {
     const { data } = await supabase.from("thoughts").select("id, content, created_at, metadata")
@@ -747,16 +689,8 @@ async function lookUpIsbn(code: string, keepCover = true): Promise<Record<string
   let book: FoundBook | null = null;
   let unreachable = 0;
   try { book = fromOpenLibrary(await bookGet(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`), code); } catch { unreachable++; }
-  // Apple Books knows ISBNs too, and often has a cover Open Library lacks.
-  if (!book || !book.cover_url) {
-    try {
-      const hit = fromApple(await bookGet(`https://itunes.apple.com/lookup?isbn=${code}&country=gb`))[0];
-      if (hit && !book) book = { isbn: code, title: hit.title, author: hit.author, year: hit.year, cover_url: hit.url, source: hit.source };
-      else if (hit && book) book.cover_url = hit.url;
-    } catch { unreachable++; }
-  }
-  if (!book && GOOGLE_BOOKS_KEY) {
-    try { book = fromGoogleBooks(await bookGet(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}&key=${GOOGLE_BOOKS_KEY}`), code); } catch { /* the other two have answered */ }
+  if (!book) {
+    try { book = fromGoogleBooks(await bookGet(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}`), code); } catch { unreachable++; }
   }
   if (!book) return { found: unreachable === 2 ? "unreachable" : false, isbn: code };
   let cover: string | null = null;
@@ -806,9 +740,14 @@ async function identifyBook(c: Context): Promise<Response> {
     if (hit.found === true) return photoJson({ ...hit, side: seen.side });
   }
   if (!seen.title) return photoJson({ found: false, isbn: seen.isbn, problem: "The ISBN " + seen.isbn + " is not in the book lists. Type the title in." });
-  const named = await findBooks({ title: seen.title, author: seen.author || undefined });
-  const top = named.books[0];
-  const hit = top && titleAlike(seen.title, top.title) >= 0.8 ? { ...top, isbn: null } : null;
+  const ol = new URLSearchParams({ title: seen.title, fields: "title,author_name,first_publish_year,isbn", limit: "5" });
+  if (seen.author) ol.set("author", seen.author);
+  const gq = `intitle:${seen.title}` + (seen.author ? ` inauthor:${seen.author}` : "");
+  const [a, b] = await Promise.allSettled([
+    bookGet(`https://openlibrary.org/search.json?${ol}`).then(hitFromOpenLibrary),
+    bookGet(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: gq, maxResults: "5", printType: "books" })}`).then(hitFromGoogle),
+  ]);
+  const hit = [a, b].map((x) => x.status === "fulfilled" ? x.value : null).find((h) => hitMatches(h, seen.title!)) || null;
   const title = hit ? hit.title : seen.title;
   const author = (hit && hit.author) || seen.author;
   return photoJson({
@@ -2173,7 +2112,7 @@ function buildServer(): McpServer {
     {
       title: "Find a Book by its Barcode",
       description:
-        "Look up a book by the ISBN on its barcode (Open Library and Apple Books) and keep its cover as a photo in the archive. Returns JSON: {found, isbn, title, author, year, cover (photo path or null), source, note: {id, title} if a book note with that title already exists}. Pass cover and isbn on to log_book. Used by the catalog's Scan the barcode.",
+        "Look up a book by the ISBN on its barcode (Open Library, then Google Books) and keep its cover as a photo in the archive. Returns JSON: {found, isbn, title, author, year, cover (photo path or null), source, note: {id, title} if a book note with that title already exists}. Pass cover and isbn on to log_book. Used by the catalog's Scan the barcode.",
       annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         isbn: z.string().describe("The ISBN-13 under the barcode (978… or 979…), or an ISBN-10."),
@@ -2189,34 +2128,11 @@ function buildServer(): McpServer {
   );
 
   server.registerTool(
-    "find_books",
-    {
-      title: "Find Books",
-      description:
-        "Find a book by whatever is typed or said, forgiving spelling: q is anything (\"service model tchaicoskvy\"), or give title and author. Looks in Apple Books and Open Library. Returns JSON {books: [{title, author, year, url, thumb, source}], meant: {title, author} when the spelling was put right, authors: [similar names]}. Use it to check a title and author before log_book, start_reading or add_want_to_read. Saves nothing.",
-      annotations: { readOnlyHint: true, openWorldHint: true, destructiveHint: false, idempotentHint: true },
-      inputSchema: {
-        q: z.string().max(200).optional().describe("Anything: part of a title, an author, or both"),
-        title: z.string().max(300).optional().describe("Or the title on its own"),
-        author: z.string().max(300).optional().describe("and the author, as he spelt it"),
-      },
-    },
-    async ({ q, title, author }) => {
-      const asked: Asked = title && title.trim() ? { title: title.trim(), author: author?.trim() || undefined } : { q: (q || author || "").trim() };
-      const out = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o) }] });
-      if (!asked.title && !asked.q) return out({ books: [], meant: null, authors: [], problem: "What should it look for?" });
-      const r = await findBooks(asked);
-      return out({ books: r.books.map(({ title, author, year, url, thumb, source }) => ({ title, author, year, url, thumb, source })), meant: r.meant, authors: r.authors,
-        ...(!r.answered ? { problem: "The book lists did not answer just now." } : {}) });
-    }
-  );
-
-  server.registerTool(
     "suggest_book_covers",
     {
       title: "Suggest Book Covers",
       description:
-        "Covers for a book, found by title and author in Apple Books and in every edition Open Library has: up to 24, each {url, thumb, label (year, publisher), source}. Misspelt names are forgiven: meant is the title and author it looked for instead, authors are similar names. Nothing is saved; pass the one Stewart picks to keep_book_cover. Used by the catalog's Choose a cover.",
+        "Covers for a book, found by title and author in Open Library and Google Books: up to 8 editions, each {url, thumb, label (year, publisher), source}. Nothing is saved; pass the one Stewart picks to keep_book_cover. Used by the catalog's Find a cover.",
       annotations: { readOnlyHint: true, openWorldHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         title: z.string().describe("The book's title"),
@@ -2224,59 +2140,24 @@ function buildServer(): McpServer {
       },
     },
     async ({ title, author }) => {
-      const name = (title || "").trim().slice(0, 300);
-      const by = (author || "").trim().slice(0, 300);
+      const name = (title || "").trim();
+      const by = (author || "").trim();
       if (!name) return { content: [{ type: "text" as const, text: JSON.stringify({ covers: [], problem: "Which book? The title is needed." }) }] };
-      const r = await findBooks({ title: name, author: by || undefined });
-      const want = r.meant || { title: name, author: by || null };
-      const same = (b: FoundTitle) => titleAlike(want.title, b.title) >= 0.8 && (!want.author || !b.author || authorAlike(want.author, b.author) >= 0.6);
-      const mine = r.found.filter(same);
-      const from = (source: string) => mine.filter((b) => b.source === source).map(asCover).filter((c) => c !== null);
-      // Every edition of the one or two likeliest works, not just the first cover of each.
-      const works = [...new Map(mine.filter((b) => b.work).sort((a, b) => (b.editions || 0) - (a.editions || 0)).map((b) => [b.work!, b])).keys()].slice(0, 2);
-      const eds = await Promise.allSettled(works.map((w) => bookGet(`https://openlibrary.org${w}/editions.json?limit=100`).then(coversFromEditions)));
-      const covers = mixCovers([from("Apple Books"), from("Open Library"), from("Google Books"), eds.flatMap((e) => e.status === "fulfilled" ? e.value : [])]);
-      return { content: [{ type: "text" as const, text: JSON.stringify({ covers, meant: r.meant, authors: r.authors, ...(!r.answered ? { problem: "The book lists did not answer just now." } : {}) }) }] };
-    }
-  );
-
-  server.registerTool(
-    "fix_book_name",
-    {
-      title: "Correct a Book's Title or Author",
-      description:
-        "Put right how a book's title and author are spelt, on its note (id) or its line on the reading or want-to-read list (wanted_id). Only the title, the author and the first line the app itself wrote change; nothing Stewart wrote is touched. Only when he has said so.",
-      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
-      inputSchema: {
-        id: z.string().optional().describe("The book note"),
-        wanted_id: z.string().optional().describe("Or the list line"),
-        title: z.string().min(1).max(300),
-        author: z.string().max(300).nullable().optional(),
-      },
-    },
-    async ({ id, wanted_id, title, author }) => {
-      const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
-      const c = checkWanted({ title, author });
-      if ("problem" in c) return fail(c.problem);
-      const now = { title: c.row.title, author: c.row.author };
-      if (!id === !wanted_id) return fail("Say which book: its note, or its line on the list.");
-      if (wanted_id) {
-        const { data, error } = await supabase.from("books_wanted").update(now).eq("id", wanted_id).select("id");
-        if (error || !data?.length) return fail(`Could not change it: ${error?.message || "that book is not on the list"}`);
-        return { content: [{ type: "text" as const, text: JSON.stringify({ wanted_id, ...now }) }] };
-      }
-      const { data: row, error } = await supabase.from("thoughts").select("id, content, created_at, metadata").eq("id", id!).maybeSingle();
-      if (error || !row) return fail("No book note has that id.");
-      const meta = (row.metadata || {}) as Record<string, unknown>;
-      if (!(Array.isArray(meta.topics) && meta.topics.some((t) => String(t).toLowerCase() === BOOK_TAG.toLowerCase()))) return fail("That note is not a book.");
-      const was = bookFrom(row as Parameters<typeof bookFrom>[0]);
-      const content = renameFirstLine(row.content, was, now);
-      const update: Record<string, unknown> = { metadata: canonicalizeMetadata({ ...meta, title: now.title, author: now.author, updated_date: londonToday() }) };
-      if (content !== row.content) { update.content = content; update.embedding = await getEmbedding(content); }
-      const { error: e2 } = await supabase.from("thoughts").update(update).eq("id", id!);
-      if (e2) return fail(`Could not change it: ${e2.message}`);
-      if (update.content) await refreshChunks(id!, content, update.embedding as number[]);
-      return { content: [{ type: "text" as const, text: JSON.stringify({ id, ...now, content }) }] };
+      const get = async (url: string) => {
+        const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      };
+      const ol = new URLSearchParams({ title: name, fields: "key,title,cover_i,first_publish_year,publisher", limit: "8" });
+      if (by) ol.set("author", by);
+      const gq = `intitle:${name}` + (by ? ` inauthor:${by}` : "");
+      const [a, b] = await Promise.allSettled([
+        get(`https://openlibrary.org/search.json?${ol}`).then(coversFromOpenLibrary),
+        get(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: gq, maxResults: "8", printType: "books" })}`).then(coversFromGoogle),
+      ]);
+      const covers = mergeCovers(a.status === "fulfilled" ? a.value : [], b.status === "fulfilled" ? b.value : []);
+      const unreachable = a.status === "rejected" && b.status === "rejected";
+      return { content: [{ type: "text" as const, text: JSON.stringify({ covers, ...(unreachable ? { problem: "The book lists did not answer just now." } : {}) }) }] };
     }
   );
 
@@ -2285,29 +2166,25 @@ function buildServer(): McpServer {
     {
       title: "Keep a Book Cover",
       description:
-        "Keep a cover Stewart picked from suggest_book_covers (url), or a picture of his own already uploaded to the archive's photos (path): a url is copied into the archive's photos and, when id is given, put at the top of that book's note (replacing a cover it had; any other photo stays). Returns JSON {path, id}. Without id, pass the path on to log_book's cover.",
+        "Keep a cover Stewart picked from suggest_book_covers: it is copied into the archive's photos and, when id is given, put at the top of that book's note (replacing a cover it had; any other photo stays). Returns JSON {path, id}. Without id, pass the path on to log_book's cover.",
       annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
       inputSchema: {
-        url: z.string().optional().describe("The cover's url, from suggest_book_covers"),
-        path: z.string().optional().describe("Or a photo path already in the archive: one he took, pasted or chose himself"),
+        url: z.string().describe("The cover's url, from suggest_book_covers"),
         id: z.string().optional().describe("The book note to put it on"),
         wanted_id: z.string().optional().describe("Or a line on the want-to-read list to put it on"),
       },
     },
-    async ({ url, path: own, id, wanted_id }) => {
+    async ({ url, id, wanted_id }) => {
       const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
-      if (own !== undefined ? !isPhotoPath(own) : !coverHostOk(url)) return fail("Covers are only taken from the book lists, or from your own photos.");
+      if (!coverHostOk(url)) return fail("Covers are only taken from Open Library and Google Books.");
       try {
-        let path = own || "";
-        if (!path) {
-          const r = await fetch(url!, { headers: { "User-Agent": "OpenBrainCatalog/1.0" }, signal: AbortSignal.timeout(10000) });
-          const mime = (r.headers.get("content-type") || "").split(";")[0].trim();
-          const bytes = new Uint8Array(await r.arrayBuffer());
-          if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(mime) || bytes.length < 2000 || bytes.length > 5_000_000) return fail("That cover could not be fetched.");
-          path = newPhotoPath(mime);
-          const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
-          if (upErr) return fail("Could not keep the cover: " + upErr.message);
-        }
+        const r = await fetch(url, { headers: { "User-Agent": "OpenBrainCatalog/1.0" }, signal: AbortSignal.timeout(10000) });
+        const mime = (r.headers.get("content-type") || "").split(";")[0].trim();
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(mime) || bytes.length < 2000 || bytes.length > 5_000_000) return fail("That cover could not be fetched.");
+        const path = newPhotoPath(mime);
+        const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
+        if (upErr) return fail("Could not keep the cover: " + upErr.message);
         if (id) {
           const { data: row, error } = await supabase.from("thoughts").select("id, content, metadata").eq("id", id).maybeSingle();
           if (error || !row) return fail(`Kept the cover (${path}) but could not find the note ${id}.`);
