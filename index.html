@@ -719,7 +719,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .note-card .note-card-author { display: block; margin-top: calc(-1 * var(--s1)); font-size: var(--t-sm); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lh-chip.lh-clear { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); border-color: var(--ink-3); background: transparent; }
   .lh-chip.lh-clear i { font-size: 14px; }
-  .list-return, .back-btn { max-width: 100%; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
   /* A note is often remembered by who is in it, and the AI-written title rarely
      names them — so the people ride along under the title. */
   .card-row-people {
@@ -954,32 +953,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .result-title { font-family: var(--type); font-size: 15.5px; line-height: 1.4; color: var(--ink); }
   .result-tags { grid-column: 2; font-family: var(--mono); font-size: 10px;  color: var(--ink-3); }
   .results-more { padding: 14px 12px; color: var(--ink-3); font-style: italic; border-top: 1px solid var(--stone); }
-  .list-return {
-    display: block; background: none; border: 0; padding: 4px 0; margin: 0 0 14px; cursor: pointer;
-    color: var(--ink-2); font-family: var(--mono); font-size: 11px; 
-  }
-  .list-return:hover { color: var(--accent-deep); }
-  .list-return:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
-  /* Keyed on the link itself, not a class on .main: every other view that
-     fills .main (editor, journal, tasks) would otherwise inherit the column. */
-  /* flex-start: the base rule's centring, turned into a column, centres the card
-     vertically, and a card taller than the window then spills off the top
-     where it cannot be scrolled to (head, edit and delete buttons included). */
-  .main:has(> .list-return) { flex-direction: column; align-items: center; justify-content: flex-start; }
-  .main > .list-return { width: 100%; max-width: 1040px; }
-
-  .back-btn {
-    display: none;
-    background: none;
-    border: none;
-    color: var(--ink-2);
-    font-family: var(--mono);
-    font-size: 12px;
-    cursor: pointer;
-    margin-bottom: 18px;
-    padding: 4px 0;
-  }
-
   /* ---------- card actions (edit/delete) ---------- */
   .index-card-head-right {
     display: flex;
@@ -1487,8 +1460,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .stats { position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--ground); }
   .stats[hidden] { display: none; }
   .stats-inner { max-width: 860px; margin: 0 auto; padding: 26px 20px 60px; }
-  .stats-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-  .stats-head h2 { font-family: var(--serif); font-size: 24px; margin: 0; }
 
   .stats-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
                  gap: 1px; background: var(--stone); border: 1px solid transparent; margin-bottom: 16px; }
@@ -2146,7 +2117,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     .ref-panel { display: none !important; }
     .drawer { display: flex; }
     .main { display: none; padding: 0; --main-pad-top: 0px; }
-    .list-return { display: none !important; }
     .app.detail-open .drawer { display: none; }
 
     /* On a phone the card and the back button must stack. Left as a flex row,
@@ -2161,11 +2131,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
          both ways — putting the start of the article above scroll position zero,
          where it cannot be reached. */
       justify-content: flex-start;
-    }
-    .back-btn {
-      display: inline-block;
-      align-self: flex-start;
-      margin: 10px 0 4px 14px;
     }
 
     /* Full-bleed: the desktop tilt and side borders cost width the page cannot
@@ -2502,7 +2467,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .drawer-title, .header-actions { display: none !important; }
   /* Notes | Journal (31 Dec 2026): one switch across the top of the list. */
   .nj-switch { display: flex; gap: 2px; padding: 4px; margin: 0 0 var(--s4); background: var(--stone); border-radius: var(--r-md); }
-  .nj-switch[hidden], .drawer-back[hidden] { display: none; }
+  .nj-switch[hidden] { display: none; }
   .nj-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; border: 0;
     border-radius: calc(var(--r-md) - 2px); background: none; color: var(--ink-2); font: inherit; font-size: var(--t-md); cursor: pointer; }
   .nj-btn i { font-size: 20px; }
@@ -2511,7 +2476,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .nj-btn[aria-pressed="true"] i { color: var(--accent-deep); }
   .nj-btn:focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
   @media (max-width: 760px) { .drawer-title-row { margin-bottom: var(--s3); } }
-  .drawer-back { min-height: 44px; margin: 0 0 var(--s2) calc(-1 * var(--s2)); }
   /* The notes' own buttons, big enough to see at a glance. */
   .notes-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); }
   .notes-row[hidden] { display: none; }
@@ -2573,7 +2537,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
      put a new note against the right edge (Stewart, 26 Nov 2026, Windows
      desktop). One cell, whole width, as v190 did for the clean note. */
   html.compose-clean .app > .main { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
-  html.compose-clean .main > .back-btn, html.compose-clean .index-card-type, html.compose-clean .edit-body-label,
+  html.compose-clean .index-card-type, html.compose-clean .edit-body-label,
   html.compose-clean .index-card-ribbon,
   html.compose-clean .compose-title-row .edit-field-label { display: none !important; }
   html.compose-clean .index-card { max-width: 720px; margin: 0 auto; background: transparent; }
@@ -2622,25 +2586,19 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
      which has room for one thing at a time) takes it to the whole screen. So
      the layout keys on .is-full, and .is-clean only hides the details. */
   .app:has(#noteCard.is-full) { grid-template-columns: minmax(0, 1fr) !important; }
-  .app:has(#noteCard.is-full) > .ob-rail, .app:has(#noteCard.is-full) > .drawer,
-  .app:has(#noteCard.is-full) .back-btn, .app:has(#noteCard.is-full) .list-return { display: none !important; }
+  .app:has(#noteCard.is-full) > .ob-rail, .app:has(#noteCard.is-full) > .drawer { display: none !important; }
   #noteCard.is-clean .index-card-head, #noteCard.is-clean .read-body-bar { display: none !important; }
   /* 8 Dec 2026 (Stewart: "full page has no navigation"): the phone keeps the tab bar under a note. */
   @media (max-width: 760px) { .app:has(#noteCard.is-full) > .main { padding-bottom: calc(var(--tabbar-h, 64px) + 32px + env(safe-area-inset-bottom)); } }
   /* Cards view pins the main pane to the second column and row; with the rail
      and list gone that left the note off to the right (22 Nov). One cell, whole width. */
   .app:has(#noteCard.is-full) > .main { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
-  /* In the pane the list is right there, so the back link would only repeat it. */
-  @media (min-width: 761px) { #noteCard.is-clean:not(.is-full) .note-clean-back { visibility: hidden; } }
   .note-full-btn { display: none; }
   @media (min-width: 761px) { #noteCard.is-clean .note-full-btn { display: inline-flex; } #noteCard.is-clean #noteCleanEdit { display: none; } }
   #noteCard.is-clean { max-width: 760px; margin: 0 auto; background: transparent; }
   .note-clean-bar { display: none; }
-  #noteCard.is-clean .note-clean-bar { display: flex; align-items: center; gap: var(--s2); position: sticky; top: 0; z-index: 3;
+  #noteCard.is-clean .note-clean-bar { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); position: sticky; top: 0; z-index: 3;
     padding: var(--s3) 28px var(--s2); background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(6px); }
-  .note-clean-bar .note-clean-back { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
-    background: none; border: 0; padding: 6px 0; font: inherit; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; }
-  .note-clean-bar .note-clean-back:hover { color: var(--accent-deep, var(--accent)); }
   .note-clean-bar .icon-btn { flex-shrink: 0; }
   .note-clean-bar .icon-btn i { font-size: 15px; vertical-align: -2px; }
   @media (max-width: 760px) { #noteCard.is-clean .note-clean-bar { padding: var(--s2) 16px; padding-top: max(var(--s2), env(safe-area-inset-top)); } }
@@ -2735,7 +2693,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .lst-row__sub { display: block; font-size: var(--t-xs); color: var(--ink-3); }
   .lst-empty { padding: var(--s4); max-width: 40ch; }
   .lst-screen { width: 100%; max-width: 720px; padding: var(--s4) 0 var(--s8); }
-  .lst-back { margin-bottom: var(--s3); }
   .lst-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s4); margin-bottom: var(--s2); }
   .lst-head .more-title { margin: 0; }
   .lst-head .more-title em { color: color-mix(in oklab, var(--sea) 82%, var(--ink)); }
@@ -3024,7 +2981,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .meet-row__marks .o-chip { font-size: var(--t-xs); padding: 1px 6px; }
   .meet-past { margin-top: var(--s5); }
   .meet-past > .more { cursor: pointer; margin-bottom: var(--s4); }
-  .meet-back { margin: 0 0 var(--s3) calc(-1 * var(--s2)); }
   .meet-title { margin-bottom: var(--s2); }
   .meet-sec { margin-top: var(--s7); }
   .meet-h { font-size: 1.35rem; margin: 0 0 var(--s3); }
@@ -3102,8 +3058,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
     .app.notes-cards .drawer-header { padding: var(--s5) 28px var(--s2); }
     .app.notes-cards .main { --main-pad-top: var(--s3); }
     .app.notes-cards .results--cards .results-head { display: none; }
-    /* In List the list is beside the note, so no way back is needed. */
-    .app:not(.notes-cards) .list-return { display: none; }
     /* The Inbox, Today and the rest have the page to themselves. */
     .app.notes-cards.on-screen > .drawer { display: none; }
     .app.notes-cards.on-screen > .main { grid-row: 1 / span 2; --main-pad-top: 40px; }
@@ -3618,11 +3572,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .ob-ask{position:fixed; top:0; right:0; bottom:0; width:min(420px,100vw); z-index:30; display:flex; flex-direction:column;
   background:var(--side); color:var(--ink); box-shadow:-1px 0 0 var(--stone)}
 .ob-ask[hidden]{display:none}
-.ob-ask__head{display:flex; align-items:center; gap:var(--s1); padding:var(--s4) var(--s4) var(--s2)}
-.ob-ask__title{margin:0 auto 0 0; font:700 1.0625rem/1.3 var(--sans)}
-.ob-ask__icon{width:40px; height:40px; border:0; border-radius:var(--r-md); background:transparent; color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center}
-.ob-ask__icon:hover{background:var(--stone); color:var(--ink)}
-.ob-ask__icon i{font-size:20px}
 .ob-ask__scope{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:0 var(--s4); padding:4px; border-radius:var(--r-md); background:var(--ground)}
 .ob-ask__scope button{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; border:0; border-radius:var(--r-sm);
   background:transparent; color:var(--ink-2); font:500 13px/1 var(--sans); cursor:pointer}
@@ -3762,17 +3711,55 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 #facetPanel .chip.chip-hidden * { text-decoration: none; }
 #facetPanel .facet-narrowed { font-size: var(--t-sm); color: var(--ink-2); margin: 0 0 var(--s3); }
 
-/* The page Back button (9 Dec 2026): top left of the page on a computer,
-   above it on a phone. */
 .main { position: relative; }
-.page-back { position: absolute; top: 10px; left: 16px; z-index: 5; }
-@media (max-width: 760px) { .page-back { position: static; align-self: flex-start; margin: var(--s3) 16px 0; } }
 
 /* Another app inside this one (9 Dec 2026). */
 .app-screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--ground); }
-.app-screen__bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--stone); }
-.app-screen__title { flex: 1; font-weight: 600; color: var(--ink); }
-.app-screen__frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.app-screen__frame { flex: 1; width: 100%; border: 0; background: var(--ground); }
+
+/* One bar, one Close (31 Dec 2026, Stewart). Every page not in the menu has
+   this and nothing else at its top: its name, its own buttons, then a round
+   Close, always in the same place. An arrow comes first only when you are more
+   than one step in. An app with tabs of its own takes the place of the bottom
+   bar (phone) or the side menu (Mac) while it is open, so there is one of each. */
+.sg-bar { --bar: light-dark(#f0f3f3,#0f171b); display: flex; align-items: center; gap: 2px; box-sizing: border-box; flex: none; height: 56px; padding: 0 10px 0 20px; background: var(--bar); color: light-dark(#13202a,#e2ebeb); font-family: var(--sans); }
+.sg-bar[hidden] { display: none; }
+.sg-bar__t { flex: 1; min-width: 0; margin: 0; font: 650 18px/1.3 var(--sans); letter-spacing: -.01em; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-bar__t .tl { font-size: 16px; vertical-align: middle; }
+.sg-bar__b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: none; color: light-dark(#46545c,#a9b8ba); font-size: 22px; text-decoration: none; cursor: pointer; }
+.sg-bar__b:focus-visible { outline: 2px solid light-dark(#0e6b6a,#4fc1b8); outline-offset: -2px; }
+.sg-bar__up { margin-left: -14px; color: inherit; }
+.sg-bar__x { color: light-dark(#13202a,#e2ebeb); }
+.sg-bar__x i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: light-dark(#dde5e5,#26373e); font-size: 17px; }
+@media (hover: hover) { .sg-bar__b:not(.sg-bar__x):hover { background: light-dark(#e3eaea,#1d2c32); } .sg-bar__x:hover i { background: light-dark(#cbd6d7,#34474f); } }
+.app.has-bar { grid-template-rows: auto minmax(0,1fr); }
+.app > .sg-bar { grid-row: 1; grid-column: 1 / -1; }
+.app.has-bar > .drawer, .app.has-bar > .ref-panel, .app.has-bar > .main, .app.has-bar:has(#noteCard.is-full) > .main, html.compose-clean .app.has-bar > .main { grid-row: 2 !important; }
+@media (min-width: 761px) {
+  .sg-bar { padding: 0 16px 0 28px; }
+  .app > .sg-bar { grid-column: 2 / -1; }
+  /* These pages have the page to themselves, so Close is at its far corner. */
+  .app.has-bar:has(.more-screen) > .drawer { display: none; }
+  .app.has-bar:has(.more-screen) > .main { grid-column: 2 / -1; }
+  .app.has-bar > .ob-rail { grid-column: 1; grid-row: 1 / span 2; }
+  .app.notes-cards.has-bar > .drawer { display: none; }
+  .app.has-bar > .main { --main-pad-top: 12px; }
+}
+html.solo :is(#tabbar,#rail) { display: none !important; }
+html.solo .app { grid-template-columns: minmax(0,1fr) !important; }
+html:is(.solo,.compose-clean) .app > :is(.sg-bar,.main) { grid-column: 1 / -1 !important; }
+.stats > .sg-bar { position: sticky; top: 0; z-index: 4; }
+.stats.fam > .stats-inner:is(:has(.stats-board),.stats-inner) { padding-top: 8px; }
+/* The notes keep their own, slightly lighter page. */
+.app:not(:has(.fam,.app-screen)) > .sg-bar { --bar: var(--ground); }
+.ob-ask > .sg-bar { background: none; padding: 0 8px 0 16px; }
+/* The bar says the name, and holds the buttons, so the page does not repeat them. */
+.app.has-bar > .main :is(.sys-screen,.settings-screen,.books-screen:not([data-tab="book"]),.meet-day-screen) .more-title, .app.has-bar > .main .books-screen .meet-head:not(:has(> :not(.more-title,.books-dots))), .app.has-bar > .main :is(.books-dots,.books-hero__top,.note-clean-bar) { display: none !important; }
+@media (max-width: 760px) {
+  .app.has-bar > .main :is(.tg-title,.lst-head .more-title,.lst-form-title), .app.has-bar > .drawer .drawer-title-row { display: none; }
+  .app.has-bar > .drawer .drawer-header { padding-top: 6px; }
+  .app.has-bar > .main .more-screen { padding-top: 6px; }
+}
 @media (min-width: 761px) { .app:has(.app-screen) > .drawer { display: none; } .app:has(.app-screen) > .main { grid-column: 2 / -1; } }
 
 
@@ -3867,7 +3854,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .fam :is(input[type=date],input[type=time],input[type=number]) { background: var(--ground); border: 1px solid transparent; border-radius: 12px; min-height: 44px; padding: 5px 10px; font: 16px/1.2 var(--sans); color: var(--ink); }
 .fam .note-make-label { font-size: 14px; font-weight: 600; color: var(--ink); }
 .fam :is(button,a,input,textarea,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.fam .own-back, .fam .meet-back { color: var(--accent); margin: 0 0 4px -10px; font-weight: 500; }
 
 /* Rows: an icon in its own soft square, a name, a line about it */
 .fam-rows { list-style: none; margin: 0; padding: 0; }
@@ -4087,7 +4073,6 @@ a.books-link { display: inline-flex; align-items: center; }
 .fam.books-screen[data-tab="book"] { padding-top: 0; }
 .books-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 18px 20px; border-radius: var(--r-panel); background: var(--bc); }
 .books-hero__wash { position: absolute; inset: -40px; z-index: -1; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(34px) brightness(.5) saturate(1.3); }
-.fam .books-hero .own-back { align-self: flex-start; margin: 0 0 0 -6px; color: #fff; background: rgb(0 0 0 / .38); }
 .fam .books-hero .book-cover { width: 156px; height: 234px; margin-top: -26px; }
 .books-hero__change { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: rgb(0 0 0 / .48); color: #fff; font: 600 15px/1 var(--sans); cursor: pointer; }
 .fam .books-hero :is(button):focus-visible { outline-color: #fff; }
@@ -4157,10 +4142,6 @@ a.books-link { display: inline-flex; align-items: center; }
 .books-hero__top { align-self: stretch; display: flex; justify-content: space-between; align-items: flex-start; }
 .fam .books-hero .books-dots, .fam .books-dots { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: var(--track); color: var(--ink); font-size: 24px; display: grid; place-items: center; cursor: pointer; }
 .fam .books-hero .books-dots { background: rgb(0 0 0 / .38); color: #fff; }
-.books-menu { position: absolute; z-index: 6; right: 12px; top: 62px; width: min(250px, calc(100% - 24px)); padding: 8px 0; border-radius: 24px; background: light-dark(rgb(255 255 255 / .84), rgb(24 38 44 / .82)); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 14px 40px -10px rgb(0 0 0 / .5); }
-.books-menu button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 46px; padding: 0 18px; border: 0; background: none; color: var(--ink); font: 16px/1.3 var(--sans); text-align: left; cursor: pointer; }
-.books-menu button i { font-size: 21px; } .books-menu button:hover { background: var(--track); }
-@media (prefers-reduced-transparency: reduce) { .books-menu { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .fam.books-screen { position: relative; }
 .books-toast { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 12px; min-height: 50px; margin: 18px 0 0; padding: 0 8px 0 16px; border-radius: 15px; background: var(--ink); color: var(--on-ink); font: 600 16px/1.3 var(--sans); }
 .books-toast i { font-size: 21px; } .books-toast button { margin-left: auto; min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -4256,8 +4237,6 @@ a.books-link { display: inline-flex; align-items: center; }
 .stats.fam { --tile-bg: var(--paper); }
 .fam .stats-board { background: none; }
 .fam .stats-inner, .fam .stats-inner:has(.stats-board) { max-width: 1180px; padding-top: 24px; }
-.fam .stats-head { align-items: center; margin-bottom: 16px; }
-.fam .stats-head h2 { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
 .fam .stats-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 .fam .stats-card, .fam .stats-board > .board-main { background: var(--paper); border: 0; border-radius: var(--r-panel); padding: 18px 20px; margin: 0; }
 .fam .stats-figs { background: color-mix(in oklab, var(--teal) 16%, var(--paper)); }
@@ -4303,7 +4282,6 @@ a.books-link { display: inline-flex; align-items: center; }
 @media (min-width: 761px) { .app:has(.cal-screen, .books-screen) > .drawer { display: none; } .app:has(.cal-screen, .books-screen) > .main { grid-column: 2 / -1; } }
 .fam .o-btn, .fam .o-btn:hover { border-color: transparent; }
 .fam .o-stone__sub { white-space: normal; }
-.fam #statsClose { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-ctl); background: var(--stone); color: var(--ink); font: 600 15px/1 var(--sans); }
 /* ── Tags (31 Dec 2026): a small solid label in its group's colour ──
    White text on every hue passes 4.5:1. Pale (.tl--off) means not on yet. */
 :root { --hue-violet: #70549a; --hue-teal: #2c7470; --hue-green: #3b7558; --hue-sea: #34707f; --hue-ochre: #80601f; --hue-moss: #5f6f2d; --hue-clay: #97552c; --hue-indigo: #4f5fa3; --hue-slate: #566873; --hue-brown: #7a5a46; --hue-brick: #9a4b3a; }
@@ -4351,7 +4329,6 @@ button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
 .tg-ib:hover { background: var(--track); }
 .tg-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .tg-title { display: flex; align-items: center; flex: 1; min-width: 0; } .tg-title .more-title { flex: 1; min-width: 0; }
-.tg-back:empty { display: none; }
 .tg-find { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; background: var(--stone); color: var(--ink-2); font-size: 20px; }
 .tg-find:focus-within { outline: 2px solid var(--accent); }
 .tg-find input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0 !important; background: none; color: var(--ink); font: 16px/1.3 var(--sans); }
@@ -4379,7 +4356,7 @@ button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
 @media (max-width: 760px) {
   .ob-tags-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: none; border: 0; border-radius: var(--r-sm); color: var(--ink-2); font-size: 24px; cursor: pointer; } .ob-tags-icon[hidden] { display: none; }
   .fam.tags-screen { padding-top: 10px; }
-  .tg-head { flex-wrap: wrap; gap: 6px; } .tg-title, .tg-find { flex: 0 0 100%; } .tg-back { flex: 0 0 100%; } .tg-back .own-back { margin-bottom: 0; } .tg-new { display: none !important; }
+  .tg-head { flex-wrap: wrap; gap: 6px; } .tg-title, .tg-find { flex: 0 0 100%; } .tg-new { display: none !important; }
   .tags-screen:not([data-level="home"]) .tg-find { display: none; }
   .tags-screen[data-level="home"] :is(.tg-tags,.tg-notes), .tags-screen[data-level="group"] :is(.tg-groups,.tg-notes), .tags-screen[data-level="tag"] :is(.tg-groups,.tg-tags) { display: none; }
   .tg-caret { display: block; margin-left: -6px; } .tg-most { margin-bottom: 14px; } .tg-most h2 { font-size: 19px; margin: 10px 0 12px; }
@@ -4512,11 +4489,11 @@ button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
 </div>
 
 <div class="stats fam" id="statsPanel" hidden>
+  <header class="sg-bar">
+    <h2 class="sg-bar__t">Statistics</h2>
+    <button class="sg-bar__b sg-bar__x" id="statsClose" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
+  </header>
   <div class="stats-inner">
-    <div class="stats-head">
-      <h2>Statistics</h2>
-      <button class="import-btn ghost" id="statsClose" type="button">Close</button>
-    </div>
     <div class="stats-body" id="statsBody"></div>
   </div>
 </div>
@@ -4535,6 +4512,10 @@ button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
 </div>
 
 <div class="app" id="app">
+
+  <!-- One bar, one Close (31 Dec 2026): the name on the left, a round Close on
+       the right, the same on every page that is not in the menu. Drawn by drawBar. -->
+  <header class="sg-bar" id="pageBar" hidden></header>
 
   <!-- The functions down the left (Otter v2.1, Review 2). Every item stands in
        for an existing control: it clicks that control, so behaviour and ids stay
@@ -4560,7 +4541,6 @@ button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
 
   <div class="drawer">
     <div class="drawer-header">
-      <button type="button" class="o-btn o-btn--quiet o-btn--sm drawer-back" id="drawerBack" hidden><i class="ph ph-caret-left" aria-hidden="true"></i> <span></span></button>
       <div class="drawer-title-row">
         <h1 class="drawer-title">Notes</h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
@@ -4700,10 +4680,10 @@ button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
      It reads the page you are on and, if you choose, your notes and the web.
      It never changes the archive. -->
 <aside class="ob-ask" id="askPanel" aria-label="Ask" hidden>
-  <header class="ob-ask__head">
-    <h2 class="ob-ask__title">Ask</h2>
-    <button type="button" class="ob-ask__icon" id="askNew" title="Start a new conversation" aria-label="New conversation"><i class="ph ph-arrow-counter-clockwise"></i></button>
-    <button type="button" class="ob-ask__icon" id="askClose" title="Close (Esc)" aria-label="Close"><i class="ph ph-x"></i></button>
+  <header class="sg-bar">
+    <h2 class="sg-bar__t">Ask</h2>
+    <button type="button" class="sg-bar__b" id="askNew" title="Start a new conversation" aria-label="New conversation"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
+    <button type="button" class="sg-bar__b sg-bar__x" id="askClose" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
   </header>
   <div class="ob-ask__scope" role="group" aria-label="What Claude can look at">
     <button type="button" data-scope="page" aria-pressed="false"><i class="ph ph-file-text"></i>This page</button>
@@ -4909,6 +4889,14 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && editorFlush) editorFlush(true);
 });
 
+// An app open inside this one says when it holds something half written, so
+// Close can ask first. It sends yes or no, never the words.
+let appUnsaved = false;
+window.addEventListener('message', e => {
+  const f = document.querySelector('.app-screen__frame');
+  if (f && e.source === f.contentWindow && e.data && e.data.seaGlass === 'unsaved') appUnsaved = e.data.unsaved === true;
+});
+
 function confirmLeavingEdit() {
   // Details, if open, sends whatever is waiting.
   try { if (tagAuto && tagAuto.waiting()) tagAuto.flush().catch(() => {}); } catch (_) { /* not set up yet */ }
@@ -4917,6 +4905,10 @@ function confirmLeavingEdit() {
     const f = editorFlush; editorFlush = null; editorIsDirty = null;
     f();
     return true;
+  }
+  if (appUnsaved) {
+    if (!confirm('There is something half written here.\n\nClose without saving it?')) return false;
+    appUnsaved = false;
   }
   if (!editorIsDirty || !editorIsDirty()) return true;
   const ok = confirm(
@@ -4929,7 +4921,7 @@ function confirmLeavingEdit() {
 // Closing the tab or hitting reload bypasses every in-page route above. The
 // browser shows its own wording here; ours is not used.
 window.addEventListener('beforeunload', ev => {
-  if (editorIsDirty && editorIsDirty()) { ev.preventDefault(); ev.returnValue = ''; }
+  if (appUnsaved || (editorIsDirty && editorIsDirty())) { ev.preventDefault(); ev.returnValue = ''; }
 });
 
 const listScroll = document.getElementById('listScroll');
@@ -6572,7 +6564,7 @@ function navSnapshot() {
 }
 
 function navKey(state, withQuery) {
-  const { depth, prevList, ...rest } = state;
+  const { depth, from, steps, seg, ...rest } = state;
   if (!withQuery) rest.q = Boolean(rest.q);
   return JSON.stringify(rest);
 }
@@ -6588,33 +6580,63 @@ function recordNav() {
   navReplaceNext = false;
   if (!cur || retyped || replace) {
     next.depth = cur ? cur.depth : 0;
-    if (cur && cur.prevList) next.prevList = cur.prevList;
+    if (cur) ['from', 'steps', 'seg'].forEach(k => { if (cur[k] !== undefined) next[k] = cur[k]; });
     history.replaceState(next, '');
-  } else {
-    next.depth = (cur.depth || 0) + 1;
-    // Remember when the entry underneath is this same list with no note open,
-    // so the page's own Back button can step back to it rather than add one.
-    next.prevList = !cur.note && next.note != null && sameList(cur, next);
-    history.pushState(next, '');
+  } else history.pushState(navNext(cur, next), '');
+}
+
+// ---------- where Close goes (31 Dec 2026) ----------
+// Each entry remembers the page its section was opened from (`from`) and how
+// many steps in it is (`steps`). Close goes back to `from` from any depth; the
+// arrow, shown only past the first step, goes back one. The places in the menu
+// need neither. `seg` goes up when an app is closed: the app's own pages sit in
+// the browser's history too, so nothing can be counted back across them.
+const navNow = () => history.state && history.state.ob ? history.state : null;
+const NAV_PLACES = ['notes', 'more', 'books', 'calendar'];
+function navSection(s) {
+  if (s.screen) return /^tags/.test(s.screen) ? 'tags' : /^books-/.test(s.screen) ? 'book' : s.screen === 'meetings' ? 'calendar' : s.screen;
+  if (s.view === 'tasks' || s.view === 'lists') return 'lists';
+  return s.view === 'notes' && s.note ? 'note' : 'notes';
+}
+function navSlim(s, deep) {
+  const { from, steps, ...rest } = s;
+  // A place needs no way back, and four pages deep is far enough to remember.
+  if (from && deep && !NAV_PLACES.includes(navSection(s))) return { ...rest, from: navSlim(from, deep - 1), steps };
+  return rest;
+}
+function navNext(cur, next) {
+  next.depth = (cur.depth || 0) + 1;
+  if (cur.seg) next.seg = cur.seg;
+  if (navSection(cur) !== navSection(next)) { next.from = navSlim(cur, 4); next.steps = 1; }
+  else if (cur.from) { next.from = cur.from; next.steps = (cur.steps || 0) + 1; }
+  return next;
+}
+// The Close button, and nothing else, comes here.
+function closeSection() {
+  const cur = navNow();
+  if (!confirmLeavingEdit()) return;
+  editingId = null;
+  const from = cur && cur.from;
+  if (!from) {   // opened from a link, or an entry older than this
+    if (cur && navSection(cur) === 'note') { navReplaceNext = true; showEmptyState(); }
+    else if (cur && navSection(cur) === 'tags') { app.classList.remove('detail-open'); setViewMode('notes'); }
+    else showMoreScreen();
+    return;
   }
+  if (!main.querySelector('.app-screen') && cur.steps && (from.seg || 0) === (cur.seg || 0)) { history.go(-cur.steps); return; }
+  history.pushState({ ...from, ...(from.steps ? { steps: 1 } : {}), depth: (cur.depth || 0) + 1, seg: (cur.seg || 0) + 1 }, '');
+  redrawNav();
 }
-
-function sameList(a, b) {
-  return navKey(Object.assign({}, a, { note: null }), true) === navKey(Object.assign({}, b, { note: null }), true);
+// Draws the page the current entry stands for, adding no entry.
+function redrawNav() {
+  navRestoring = true;
+  try { restoreNav(history.state); } finally { navRestoring = false; }
 }
-
-// The page's own "Back to the list" and, on a phone, "Back to drawer"
-// (11 Nov 2026). They used to leave the browser history thinking the note was
-// still open, so after a few notes the phone's back gesture replayed every one
-// of them before reaching the list. Now they are a real step back: to the list
-// entry underneath when there is one, otherwise by swapping this note's entry
-// for the list, so nothing piles up behind it.
-// The way back from a note names the list it goes to: "← Back to #Bees (3)",
-// or "← Back to all notes (412)" when nothing narrows it (22 Nov 2026; it said
-// "All cards" even when filtered, which read as losing the filters).
-function backToListLabel() {
-  const f = describeFilters();
-  return '← Back to ' + (f ? f : 'all notes') + ' (' + displayed.length + ')';
+// A note opened from somewhere that is not the notes list (a task, a book, a
+// tag): one step, so its Close goes back there.
+function openNoteHere(t, mark) {
+  if (viewMode !== 'notes') { setViewMode('notes'); navReplaceNext = true; }
+  selectThought(t, mark);
 }
 
 // What Ask should search when the notes are filtered (8 Dec 2026): the ids
@@ -6650,9 +6672,11 @@ function clearAllFilters() {
   applyFilters();
 }
 
+// Out of a note, or the editor on it, to the list it was opened from.
 function returnToList() {
-  const cur = history.state && history.state.ob ? history.state : null;
-  if (cur && cur.note && cur.prevList && !editingId) { history.back(); return; }
+  editingId = null;
+  const cur = navNow();
+  if (cur && cur.from && cur.note) { closeSection(); return; }
   navReplaceNext = true;
   showEmptyState();
 }
@@ -6680,8 +6704,8 @@ function recordScreen(id) {
   if (navRestoring) return;
   const cur = history.state && history.state.ob ? history.state : null;
   if (cur && cur.screen === id) return;
-  const next = { ob: 1, view: viewMode, screen: id, depth: cur ? (cur.depth || 0) + 1 : 0 };
-  if (cur) history.pushState(next, ''); else history.replaceState(next, '');
+  const next = { ob: 1, view: viewMode, screen: id, depth: 0 };
+  if (cur) history.pushState(navNext(cur, next), ''); else history.replaceState(next, '');
 }
 
 function restoreNav(state) {
@@ -6695,7 +6719,7 @@ function restoreNav(state) {
     else if (SECTION_SCREENS[state.screen]) showSectionScreen(state.screen);
     return;
   }
-  if (state.view !== viewMode || main.querySelector('.more-screen, .inbox-screen, .section-screen')) setViewMode(state.view);
+  if (state.view !== viewMode || main.querySelector('.more-screen, .inbox-screen, .section-screen, .app-screen')) setViewMode(state.view);
   if (state.view === 'tasks') {
     if (!state.task) { showTaskEmptyState(); return; }
     const open = () => {
@@ -6745,51 +6769,131 @@ function restoreNav(state) {
   }).catch(() => { /* the list is showing, which is the honest fallback */ });
 }
 
-// A Back button on every page reached from another (9 Dec 2026, Stewart:
-// "I need a back button... to go back to the previous page you're on"). It
-// steps back through the same history the browser's own Back uses. Not on the
-// top pages (Health, Books, More, an empty notes page) or where a page has its own.
-const pageBack = document.createElement('button');
-pageBack.type = 'button';
-pageBack.className = 'o-btn o-btn--quiet o-btn--sm page-back';
-pageBack.innerHTML = '<i class="ph ph-caret-left" aria-hidden="true"></i> Back';
-pageBack.addEventListener('click', () => {
-  // A note opened from a book goes back to it, edited or not.
-  if (noteReturn && (editingId === noteReturn.id || selectedIndex === noteReturn.id)) {
-    const r = noteReturn;
-    if (!confirmLeavingEdit()) return;
-    noteReturn = null; editingId = null;
-    r.go();
-    return;
+// ---------- one bar, one Close (31 Dec 2026) ----------
+// Stewart: "I feel like they could all be unified with having just a 'close'
+// button on the top of their sections." This works out what the bar at the top
+// says from what is on screen, in one place, so no page draws its own way back.
+// null means no bar: the places in the menu have the menu.
+const pageBar = document.getElementById('pageBar');
+const APPS_WITH_TABS = ['ws', 'trips', 'money', 'health'];
+let barState = null;   // the entry on screen, to put back if leaving it is refused
+function barInfo() {
+  const phone = isPhone(), st = navNow() || {}, steps = st.steps || 0;
+  const open = app.classList.contains('detail-open');
+  const press = id => () => { const b = document.getElementById(id); if (b) b.click(); };
+  const up = steps > 1 ? () => history.back() : null;
+  const frame = main.querySelector('.app-screen');
+  if (frame) {
+    const a = [...MORE_ITEMS, ...MORE_APPS].find(x => x[0] === frame.dataset.screenApp);
+    return { title: a[2], close: closeSection, solo: APPS_WITH_TABS.includes(a[0]), out: phone ? '' : a[4] };
   }
-  history.back();
-});
-function placePageBack() {
-  const st = history.state && history.state.ob ? history.state : null;
-  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true }) : b.getClientRects().length > 0);
-  const skip = !st || !st.depth || !main.firstElementChild || own || /^(books|app-health|tags(-.*)?)$/.test(st.screen || '')
-    || main.querySelector('.empty-state, .more-screen:not(.section-screen) > .more-title');
-  if (skip) { if (pageBack.parentNode) pageBack.remove(); return; }
-  if (main.firstElementChild !== pageBack) main.prepend(pageBack);
+  // What the phone shows when nothing is open over it: the list.
+  const lists = viewMode === 'lists', tasks = viewMode === 'tasks';
+  const screen = main.querySelector('.more-screen');
+  if (screen && (open || !phone)) {
+    if (screen.matches('.sys-screen')) return { title: 'System health', close: closeSection, up };
+    if (screen.matches('.settings-screen')) return { title: 'Settings', close: closeSection, up };
+    if (screen.matches('.tags-screen')) {
+      if (!phone) return null;   // in the side menu
+      const t = tagsAt.tag && tagsModel().tags.get(tagsAt.tag), g = !tagsAt.tag && tagsAt.group;
+      const more = kind => ({ icon: 'ph-dots-three', label: 'More actions', attrs: `data-tg="${kind}" aria-haspopup="true"` });
+      const plus = label => ({ icon: 'ph-plus', label, attrs: 'data-tg="new"' });
+      return { up, close: closeSection, title: tagsAt.tag ? (t ? t.label : tagsAt.tag) : g || 'Tags', html: tagsAt.tag ? tagLabelHtml(t ? t.label : tagsAt.tag) : '',
+        acts: tagsAt.tag ? [more('tag-menu')] : g ? [...(g === NO_GROUP ? [] : [more('group-menu')]), plus('New tag in this group')]
+          : [{ icon: 'ph-sort-ascending', label: 'Sort tags', attrs: 'data-tg="sort" aria-haspopup="true"' }, plus('New tag')] };
+    }
+    if (screen.matches('.books-screen')) {
+      if (booksTab === 'home') return null;
+      const h = screen.querySelector('.more-title'), dots = screen.querySelector('.books-dots');
+      return { title: booksTab === 'book' ? 'Book' : h ? h.textContent : 'Books', up: up && (() => { bookScanStop(); up(); }), close: () => { bookScanStop(); closeSection(); },
+        acts: dots ? [{ icon: 'ph-dots-three', label: dots.getAttribute('aria-label'), attrs: 'aria-haspopup="true"', go: () => dots.click() }] : [] };
+    }
+    if (screen.querySelector('.meet-screen')) {
+      const toList = () => { meetOpenKey = null; drawMeetings(); main.scrollTop = 0; };
+      if (meetOpenKey) return { title: 'Meeting', up: meetFromCal && meetDay ? toList : null, close: meetFromCal ? backToCalendar : toList };
+      return meetDay ? { title: meetDayLabel(meetDay), close: backToCalendar } : null;
+    }
+    const h = screen.matches('.section-screen:not(.cal-screen)') && screen.querySelector('.more-title');
+    return h ? { title: h.textContent, close: closeSection, up } : null;
+  }
+  const composing = !!main.querySelector('[data-compose-clean]') && !editingId;
+  const search = { icon: 'ph-magnifying-glass', label: 'Search your notes', go: () => app.querySelector('.drawer [data-search-open]').click() };
+  if (lists || tasks) {
+    if (phone && open) return lists
+      ? { title: openListId ? (allLists.find(x => x.id === openListId) || {}).name || 'List' : 'New list', up: closeList, close: closeSection }
+      : { title: 'Task', up, close: closeSection };
+    return lists ? { title: 'Lists', close: closeSection, acts: phone ? [search] : [] }
+      : { title: 'To do', close: closeSection, up: () => { if (steps === 2) history.back(); else if (confirmLeavingEdit()) setViewMode('lists'); }, acts: phone ? [search] : [] };
+  }
+  if (phone && !open) return null;
+  // A note being written is not an entry of its own: Close draws what is under it.
+  if (composing) return { title: viewMode === 'journal' ? 'Journal' : 'New note', close: () => { if (confirmLeavingEdit()) { editingId = null; redrawNav(); if (viewMode === 'journal') showEmptyState(); } } };
+  if (viewMode === 'journal') return phone || document.documentElement.classList.contains('compose-clean')
+    ? { title: 'Journal', close: () => { if (confirmLeavingEdit()) showEmptyState(); }, acts: noteActs() } : null;
+  if (!editingId && !document.getElementById('noteCard')) return null;
+  // On a computer the list is beside the note, unless the notes are cards or
+  // the note was opened from somewhere else.
+  if (!phone && !cardsLayout() && !(st.note && st.from && navSection(st.from) !== 'notes')) return null;
+  if (editingId) return { title: 'Edit note', up: () => { const b = main.querySelector('.edit-cancel'); if (b) b.click(); }, close: returnToList };
+  return { title: 'Note', up, close: closeSection, acts: noteActs() };
+
+  function noteActs() {
+    if (!main.querySelector('#noteCard.is-clean')) return [];
+    const item = (icon, label, id, danger) => ({ icon, label, danger, go: press(id) });
+    return [phone ? { icon: 'ph-pencil-simple', label: 'Edit this note', go: press('noteCleanEdit') } : { icon: 'ph-arrows-out', label: 'Full page', go: press('noteFullBtn') },
+      { icon: 'ph-info', label: 'Details: title, tags and more', go: press('noteCleanShow') },
+      { icon: 'ph-printer', label: 'Export or print this note', go: press('noteCleanExport') },
+      { icon: 'ph-dots-three', label: 'More actions', attrs: 'aria-haspopup="true"', go: b => openTagMenu(b, [item('ph-tag', 'Add tags', 'noteTagAdd'), item('ph-check-square', 'Task', 'toTaskBtn'),
+        ...(document.getElementById('toJournalBtn') ? [item('ph-book-open-text', 'Journal', 'toJournalBtn')] : []),
+        { icon: 'ph-trash', label: 'Delete', danger: true, go: () => { press('deleteBtn')(); document.getElementById('cardConfirm')?.scrollIntoView({ block: 'nearest' }); } }]) }];
+  }
 }
-new MutationObserver(placePageBack).observe(main, { childList: true });
-// Pages often record their history entry after drawing, so look again then.
+let barNow = null, barQueued = false;
+function drawBar() {
+  barQueued = false;
+  barState = navNow();
+  const b = barNow = barInfo();
+  document.documentElement.classList.toggle('solo', !!(b && b.solo));
+  if (!b || !main.querySelector('.app-screen')) appUnsaved = false;
+  if (app.classList.contains('has-bar') !== !!b) app.classList.toggle('has-bar', !!b);
+  pageBar.hidden = !b;
+  if (!b) { pageBar.innerHTML = ''; pageBar.dataset.key = ''; return; }
+  const btn = (cls, attrs, icon, label) => `<button type="button" class="sg-bar__b${cls}" ${attrs} aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"><i class="ph ${icon}" aria-hidden="true"></i></button>`;
+  const html = (b.up ? btn(' sg-bar__up', 'data-bar="up"', 'ph-caret-left', 'Back one step') : '')
+    + `<h1 class="sg-bar__t">${b.html || escapeHtml(b.title)}</h1>`
+    + (b.acts || []).map((a, i) => btn('', `data-bar-act="${i}" ${a.attrs || ''}`, a.icon, a.label)).join('')
+    + (b.out ? `<a class="sg-bar__b" href="${escapeAttr(b.out)}" target="_blank" rel="noopener" aria-label="Open in its own tab" title="Open in its own tab"><i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>` : '')
+    + btn(' sg-bar__x', 'data-bar="close"', 'ph-x', 'Close');
+  // Drawn only when it changes, so a press or the keyboard keeps its button.
+  if (pageBar.dataset.key !== html) { pageBar.dataset.key = html; pageBar.innerHTML = html; }
+}
+function queueBar() { if (!barQueued) { barQueued = true; queueMicrotask(drawBar); } }
+pageBar.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !barNow) return;
+  if (b.dataset.bar) { barNow[b.dataset.bar](); return; }
+  const a = barNow.acts[+b.dataset.barAct];
+  if (a && a.go) a.go(b);
+});
+new MutationObserver(queueBar).observe(main, { childList: true });
+new MutationObserver(queueBar).observe(app, { attributes: true, attributeFilter: ['class'] });
+window.matchMedia('(max-width: 760px)').addEventListener('change', queueBar);
+// Pages often record their entry after drawing, so look again then.
 ['pushState', 'replaceState'].forEach(k => {
   const orig = history[k].bind(history);
-  history[k] = (...a) => { const r = orig(...a); queueMicrotask(placePageBack); return r; };
+  history[k] = (...a) => { const r = orig(...a); queueBar(); return r; };
 });
 
 window.addEventListener('popstate', (e) => {
-  setTimeout(placePageBack, 0);
   const state = e.state;
   if (!state || !state.ob) return;
   if (!confirmLeavingEdit()) {
     // Stay put: put back the entry Back just stepped off.
-    history.pushState(Object.assign(navSnapshot(), { depth: (state.depth || 0) + 1 }), '');
+    history.pushState({ ...(barState || navSnapshot()), depth: (state.depth || 0) + 1, seg: (state.seg || 0) + 1 }, '');
     return;
   }
-  navRestoring = true;
-  try { restoreNav(state); } finally { navRestoring = false; }
+  redrawNav();
+  queueBar();
 });
 
 function renderLinksSection(t) {
@@ -7032,7 +7136,6 @@ function selectThought(t, mark) {
         </div>
       </div>
       <div class="note-clean-bar">
-        <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(noteReturn && noteReturn.id === t.id ? noteReturn.label : backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
@@ -7126,12 +7229,6 @@ function selectThought(t, mark) {
     noteCleanBtn.setAttribute('aria-pressed', String(on));
     noteCleanBtn.querySelector('.icon-btn-word').textContent = on ? 'Show all' : 'Just the note';
     noteCleanBtn.setAttribute('aria-label', on ? 'Show all' : 'Just the note');
-  });
-  // The strip over the clean note: back to the list, Edit, Show everything.
-  document.getElementById('noteCleanBack').addEventListener('click', () => {
-    const r = noteReturn && noteReturn.id === t.id ? noteReturn : null;
-    noteReturn = null;
-    if (r) { if (confirmLeavingEdit()) r.go(); } else returnToList();
   });
   // Edit from the clean note opens the writing view, already writing: it is
   // clean too, and it has Focus, Add photo, Transcribe and Record (Stewart,
@@ -7322,19 +7419,6 @@ function selectThought(t, mark) {
   wireBookStrip(t);
 
   if (mark) requestAnimationFrame(() => scrollToMark(mark));
-
-  const back = document.createElement('button');
-  back.className = 'back-btn';
-  back.textContent = backToListLabel();
-  back.addEventListener('click', returnToList);
-  main.prepend(back);
-
-  const toList = document.createElement('button');
-  toList.type = 'button';
-  toList.className = 'list-return';
-  toList.textContent = backToListLabel();
-  toList.addEventListener('click', returnToList);
-  main.prepend(toList);
 
   app.classList.add('detail-open');
   recordNav();
@@ -7932,32 +8016,6 @@ function startEdit(t, anchorOffset, opts) {
     </div>
   `;
 
-  // The way back from the editor goes to the same filtered list as from the
-  // note (22 Nov 2026): on a phone, and in cards view on a computer.
-  const leaveEdit = () => {
-    if (!confirmLeavingEdit()) return;
-    editingId = null;
-    editorIsDirty = null;
-    returnToList();
-  };
-  const back = document.createElement('button');
-  back.className = 'back-btn';
-  back.textContent = journal ? '← Back to drawer' : backToListLabel();
-  back.addEventListener('click', journal ? () => {
-    if (!confirmLeavingEdit()) return;
-    editingId = null;
-    editorIsDirty = null;
-    app.classList.remove('detail-open');
-  } : leaveEdit);
-  main.prepend(back);
-  if (!journal && viewMode === 'notes') {
-    const toList = document.createElement('button');
-    toList.type = 'button';
-    toList.className = 'list-return';
-    toList.textContent = backToListLabel();
-    toList.addEventListener('click', leaveEdit);
-    main.prepend(toList);
-  }
   app.classList.add('detail-open');
   if (journal) wireCleanButton(main.querySelector('.index-card'), document.getElementById('editContent'));
 
@@ -8409,7 +8467,6 @@ function openWritingView(t, startWriting) {
   view.innerHTML = `
     <div class="o-write__zone" aria-hidden="true"></div>
     <div class="o-write__bar">
-      <button type="button" data-wv="close" title="Back to the note (Esc)">← Back</button>
       <button type="button" data-wv="mode">Write</button>
       <button type="button" data-wv="focus" aria-pressed="false" hidden>Focus</button>
       <button type="button" class="photo-add" data-wv="photo" aria-label="Add photo" hidden><i class="ph ph-camera" aria-hidden="true"></i><span class="btn-lbl"> Add photo</span></button>
@@ -8417,6 +8474,7 @@ function openWritingView(t, startWriting) {
       ${CAN_RECORD ? '<button type="button" class="rec-add" data-wv="rec" aria-pressed="false" aria-label="Record a sound" hidden><i class="ph ph-waveform" aria-hidden="true"></i><span class="btn-lbl"> Record</span></button>' : ''}
       <span class="o-bar__spacer"></span>
       <span class="wv-status o-meta" aria-live="polite"></span>
+      <button type="button" class="sg-bar__b sg-bar__x" data-wv="close" aria-label="Close" title="Close: back to the note (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
     <article class="o-note">
       <div class="o-dateline">${escapeHtml(dateline)}${t.type ? ' · ' + escapeHtml(typeStyle(t.type).label) : ''}</div>
@@ -8649,9 +8707,6 @@ function wireCleanButton(card, focusEl) {
 }
 const cleanButtonHtml = () => '<button class="compose-clean-btn" type="button" data-compose-clean aria-pressed="false" title="Hide everything but the note and Save"><i class="ph ph-arrows-out" aria-hidden="true"></i><span>Just the note</span></button>';
 
-// A note opened from somewhere other than a list (a book's own page): its back button returns there instead of to the notes.
-let noteReturn = null;
-let taskOpenedElsewhere = false;
 function showComposer(prefill, parentId, opts) {
   opts = opts || {};
   selectedIndex = null;
@@ -8774,17 +8829,6 @@ function showComposer(prefill, parentId, opts) {
     if (kept && kept.text && kept.text.trim()) { textEl.value = kept.text; restored = true; }
   }
   if (!startWays) textEl.addEventListener('input', () => { if (snapshot() !== original) rescueKeep(rescueKey, { text: textEl.value }); });
-  function leave() {
-    if (!confirmLeavingEdit()) return false;
-    editorIsDirty = null;
-    return true;
-  }
-
-  const back = document.createElement('button');
-  back.className = 'back-btn';
-  back.textContent = '← Back to drawer';
-  back.addEventListener('click', () => { if (leave()) app.classList.remove('detail-open'); });
-  main.prepend(back);
   app.classList.add('detail-open');
 
   wireTagSuggestions('composeTags');
@@ -13363,13 +13407,6 @@ function selectTask(t) {
     </div>
   `;
 
-  const back = document.createElement('button');
-  back.className = 'back-btn';
-  // Opened from Today or a note, Back goes there (9 Dec 2026).
-  const fromElsewhere = taskOpenedElsewhere; taskOpenedElsewhere = false;
-  back.textContent = fromElsewhere ? '← Back' : '← Back to the list';
-  back.addEventListener('click', () => { if (fromElsewhere) history.back(); else app.classList.remove('detail-open'); });
-  main.prepend(back);
   app.classList.add('detail-open');
 
   wireTaskDetail(t);
@@ -13534,7 +13571,7 @@ function wireTaskDetail(t) {
       + (sounds.length ? '<div class="task-sounds"><span class="task-label">Recordings</span>' + sounds.join('') + '</div>' : '');
     noteLinksEl.querySelectorAll('button[data-id]').forEach(btn => btn.addEventListener('click', () => {
       const found = findThought(btn.getAttribute('data-id'));
-      if (found) { setViewMode('notes'); selectThought(found); }
+      if (found) openNoteHere(found);
     }));
   }
   // Grows with its text, as the note editor's body does, and keeps the scroll.
@@ -13554,15 +13591,14 @@ function wireTaskDetail(t) {
   const noteBtn = document.getElementById('tdOpenNote');
   if (noteBtn) noteBtn.addEventListener('click', async () => {
     const found = findThought(t.thought_id);
-    if (found) { setViewMode('notes'); selectThought(found); return; }
+    if (found) { openNoteHere(found); return; }
     // The note may be older than the hundred the drawer holds.
     noteBtn.disabled = true;
     noteBtn.textContent = 'Fetching…';
     try {
       const text = await callTool('fetch', { id: t.thought_id });
       const doc = JSON.parse(text);
-      setViewMode('notes');
-      selectThought(normalizeThought({
+      openNoteHere(normalizeThought({
         id: doc.id, content: doc.text, created_at: doc.metadata && doc.metadata.created_at,
         metadata: doc.metadata || {},
       }));
@@ -13919,12 +13955,6 @@ function showDayView(iso) {
   const w = document.getElementById('dayWriteToday');
   if (w) w.addEventListener('click', openTodaysJournal);
 
-  const back = document.createElement('button');
-  back.className = 'back-btn';
-  back.textContent = '← Back to drawer';
-  back.addEventListener('click', () => app.classList.remove('detail-open'));
-  main.prepend(back);
-
   main.scrollTop = 0;
   renderList(displayed, searchMode);
   app.classList.add('detail-open');
@@ -14028,9 +14058,6 @@ function setViewMode(mode) {
   document.getElementById('modeJournal').setAttribute('aria-pressed', String(journal));
   document.getElementById('modeTasks').setAttribute('aria-pressed', String(tasks));
   document.getElementById('modeRow').hidden = !notes && !journal;
-  const back = document.getElementById('drawerBack');
-  back.hidden = !tasks && !lists;
-  back.querySelector('span').textContent = tasks ? 'Lists' : 'More';
   document.getElementById('searchRow').hidden = !notes;
   document.getElementById('taskAddRow').hidden = !tasks;
   document.getElementById('journalRow').hidden = !journal;
@@ -14073,12 +14100,6 @@ function setViewMode(mode) {
   }
   recordNav();
 }
-
-// To do goes back to Lists, and Lists to More (31 Dec 2026).
-document.getElementById('drawerBack').addEventListener('click', () => {
-  if (viewMode === 'tasks') { if (confirmLeavingEdit()) setViewMode('lists'); }
-  else showMoreScreen();
-});
 
 // Switching to the task list mid-edit is the exact way notes were being lost —
 // go and look something up, come back, the writing is gone.
@@ -14177,12 +14198,9 @@ function showListsEmpty() {
   main.innerHTML = `<div class="empty-state"><div class="glyph">§</div><p>${allLists.length ? 'Pick a list to open it, or make a new one.' : 'Make your first list with New list.'}</p></div>`;
 }
 
-function listBackHtml() {
-  return isPhone() ? '<button type="button" class="o-btn o-btn--quiet o-btn--sm lst-back"><i class="ph ph-caret-left" aria-hidden="true"></i> All lists</button>' : '';
-}
-function bindListBack() {
-  const b = main.querySelector('.lst-back');
-  if (b) b.addEventListener('click', () => { openListId = null; app.classList.remove('detail-open'); renderListRows(); showListsEmpty(); });
+function closeList() {
+  if (!confirmLeavingEdit()) return;
+  openListId = null; app.classList.remove('detail-open'); renderListRows(); showListsEmpty();
 }
 
 // The form for a new list, or for renaming one and changing its kind.
@@ -14190,8 +14208,7 @@ function showListForm(editId, resting) {
   const l = editId && allLists.find(x => x.id === editId);
   let kind = l ? l.kind : 'checklist';
   main.innerHTML = `<div class="lst-screen">
-    ${listBackHtml()}
-    <h1 class="more-title"><em>${l ? 'Change list' : 'New list'}</em></h1>
+    <h1 class="more-title lst-form-title"><em>${l ? 'Change list' : 'New list'}</em></h1>
     <form class="lst-form" autocomplete="off">
       <label class="o-label" for="lstName">Name</label>
       <input class="o-field" id="lstName" maxlength="80" placeholder="Weekly shop, Paris trip, Films to see…" value="${l ? escapeAttr(l.name) : ''}" required>
@@ -14208,7 +14225,6 @@ function showListForm(editId, resting) {
     </form></div>`;
   main.scrollTop = 0;
   if (!resting) app.classList.add('detail-open');
-  bindListBack();
   const form = main.querySelector('.lst-form');
   const status = form.querySelector('.lst-status');
   form.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
@@ -14300,7 +14316,6 @@ function drawList(id) {
   const done = ticks ? l.items.filter(i => i.done) : [];
   const keepFocus = document.activeElement && document.activeElement.id === 'lstAdd';
   main.innerHTML = `<div class="lst-screen" data-list-open="${escapeAttr(l.id)}">
-    ${listBackHtml()}
     <div class="lst-head"><h1 class="more-title"><em>${escapeHtml(l.name)}</em></h1>
       <span class="o-chip lst-kind"><i class="ph ${icon}" aria-hidden="true"></i>${escapeHtml(label)}</span></div>
     <div class="o-capture lst-add">
@@ -14320,7 +14335,6 @@ function drawList(id) {
       <button type="button" class="o-btn o-btn--quiet o-btn--sm" data-lst="archive">Archive list</button>
     </div></div>`;
   app.classList.add('detail-open');
-  bindListBack();
   renderListRows();
   const screen = main.querySelector('.lst-screen');
   const status = screen.querySelector('.lst-status');
@@ -14745,7 +14759,6 @@ function showSystemScreen() {
   recordScreen('system');
   main.innerHTML = `
     <div class="more-screen section-screen sys-screen fam" data-section="system">
-      <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
       <div class="meet-head">
         <h1 class="more-title">System health</h1>
         <button type="button" class="o-btn sys-run"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i> <span>Check now</span></button>
@@ -14799,17 +14812,10 @@ function showAppScreen(key) {
   if (!a || !a[4]) { showMoreScreen(); return; }
   if (!confirmLeavingEdit()) return;
   recordScreen('app-' + key);
-  // An app in the bar has no way back to show: the bar is it.
   main.innerHTML = `
     <div class="app-screen" data-screen-app="${escapeAttr(key)}">
-      <div class="app-screen__bar">
-        ${inBar(key) ? '' : '<button type="button" class="o-btn o-btn--quiet o-btn--sm own-back" data-app-back><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>'}
-        <span class="app-screen__title">${escapeHtml(a[2])}</span>
-        <a class="o-btn o-btn--quiet o-btn--sm" href="${escapeAttr(a[4])}" target="_blank" rel="noopener" title="Open ${escapeAttr(a[2])} in its own tab">Own tab <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
-      </div>
       <iframe class="app-screen__frame" src="${escapeAttr(a[4])}" title="${escapeAttr(a[2])}" allow="clipboard-read; clipboard-write; camera; microphone; geolocation"></iframe>
     </div>`;
-  main.querySelector('[data-app-back]')?.addEventListener('click', () => showMoreScreen());
   main.scrollTop = 0;
   app.classList.add('detail-open');
   syncNav(inBar(key) ? key : 'more');
@@ -14821,7 +14827,6 @@ function showSettingsScreen() {
   recordScreen('settings');
   main.innerHTML = `
     <div class="more-screen settings-screen fam">
-      <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-go="more"><i class="ph ph-caret-left" aria-hidden="true"></i> More</button>
       <h1 class="more-title">Settings</h1>
       <section class="fam-p"><div class="fam-p__head"><h2 id="setColours">Colours</h2><span>In every app</span></div>
         <div class="fam-seg" role="group" aria-labelledby="setColours">${[['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']].map(([k, w]) => `<button type="button" data-colours="${k}" aria-pressed="${themeBtn.colours() === k}">${w}</button>`).join('')}</div></section>
@@ -15395,14 +15400,9 @@ let wantCache = null;
 let booksLogMode = 'done';   // 'done' (finished it) or 'reading' (Reading now)
 let booksQuery = '';         // the search on the Finished shelf
 let booksAddQ = '';          // what was typed in Add a book
-const booksBackHtml = words => `<button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back own-back" data-books-back><i class="ph ph-caret-left" aria-hidden="true"></i> ${words || 'Books'}</button>`;
 const booksFabHtml = '<button type="button" class="big-add books-fab" data-books-go="add"><i class="ph ph-plus" aria-hidden="true"></i> Add a book</button>';
 function wireBookNav(screen) {
   screen.querySelectorAll('[data-books-go]').forEach(b => b.addEventListener('click', () => { bookScanStop(); showBooksScreen(b.dataset.booksGo); }));
-  screen.querySelectorAll('[data-books-back]').forEach(b => b.addEventListener('click', () => {
-    bookScanStop();
-    if (history.state && history.state.ob && history.state.depth) history.back(); else showBooksScreen('home');
-  }));
   screen.querySelectorAll('[data-book-open]').forEach(b => b.addEventListener('click', () => openBook('note', b.dataset.bookOpen)));
   screen.querySelectorAll('[data-line-open]').forEach(b => b.addEventListener('click', () => openBook('line', b.dataset.lineOpen)));
 }
@@ -15632,22 +15632,9 @@ function bookToast(screen, words, undo) {
   });
   setTimeout(() => el.remove(), 9000);
 }
-// A small menu that opens under its button and closes on a tap elsewhere.
+// The ⋯ of a book or a shelf is in the bar; its menu is the one the tags use.
 function bookMenu(btn, items) {
-  const screen = btn.closest('.books-screen');
-  const old = screen.querySelector('.books-menu'); if (old) { old._shut(); return; }
-  const m = document.createElement('div');
-  m.className = 'books-menu';
-  m.innerHTML = items.map(([icon, words], i) => `<button type="button" data-i="${i}"><i class="ph ph-${icon}" aria-hidden="true"></i>${escapeHtml(words)}</button>`).join('');
-  const away = e => { if (!m.contains(e.target) && !btn.contains(e.target)) m._shut(); };
-  const key = e => { if (e.key === 'Escape') { m._shut(); btn.focus(); } };
-  m._shut = () => { m.remove(); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', key, true); };
-  btn.after(m); btn.setAttribute('aria-expanded', 'true');
-  const host = m.offsetParent.getBoundingClientRect(), at = btn.getBoundingClientRect();
-  m.style.top = at.bottom - host.top + 8 + 'px'; m.style.right = Math.max(8, host.right - at.right) + 'px';
-  document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', key, true);
-  m.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { m._shut(); items[+b.dataset.i][2](); }));
-  m.querySelector('button').focus();
+  openTagMenu(btn.offsetWidth ? btn : pageBar.querySelector('[aria-haspopup]'), items.map(([icon, label, go]) => ({ icon: 'ph-' + icon, label, go, danger: /^(Remove|Delete|Take)/.test(label) })));
 }
 function bookSheetOpen(label, html) {
   closeBookSheet(); closeCoverSheet();
@@ -15782,12 +15769,12 @@ function drawOwnShelf(screen, said) {
     if (!main.contains(screen) || !['shelf', 'tag'].includes(booksTab)) return;
     if (wantCache && (shelfCache || shelvesOff)) drawBooks(said); else { const p = screen.querySelector('.books-ownbody'); if (p) p.innerHTML = '<p class="o-meta">Could not read your books just now.</p>'; }
   });
-  if (!isTag && !shelf && !waiting || shelvesOff && !isTag) { screen.innerHTML = booksBackHtml() + '<p class="o-meta">That shelf is not there any more.</p>'; wireBookNav(screen); return; }
+  if (!isTag && !shelf && !waiting || shelvesOff && !isTag) { screen.innerHTML = '<p class="o-meta">That shelf is not there any more.</p>'; wireBookNav(screen); return; }
   const mine = allMyBooks(), all = isTag ? mine.filter(b => hasTag(b, shelfAt)) : shelf ? booksOnShelf(shelf, mine) : [];
   const tags = isTag ? [] : bookTagCounts(all);
   if (shelfTag && !tags.some(t => t.tag.toLowerCase() === shelfTag.toLowerCase())) shelfTag = null;
   const list = shelfTag ? all.filter(b => hasTag(b, shelfTag)) : all;
-  screen.innerHTML = `${booksBackHtml()}<div class="meet-head"><h1 class="more-title">${escapeHtml(isTag ? shelfAt : shelf ? shelf.name : '…')}</h1>${shelf ? '<button type="button" class="books-dots" aria-label="Change this shelf" aria-expanded="false"><i class="ph ph-dots-three" aria-hidden="true"></i></button>' : ''}</div>
+  screen.innerHTML = `<div class="meet-head"><h1 class="more-title">${escapeHtml(isTag ? shelfAt : shelf ? shelf.name : '…')}</h1>${shelf ? '<button type="button" class="books-dots" aria-label="Change this shelf" aria-expanded="false"><i class="ph ph-dots-three" aria-hidden="true"></i></button>' : ''}</div>
     <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
     ${tags.length ? `<div class="books-tags" role="group" aria-label="Only books with this tag" style="margin-bottom:14px">${tags.map(t => bookTagHtml(t.tag, `data-only="${escapeAttr(t.tag)}" aria-pressed="${!!shelfTag && t.tag.toLowerCase() === shelfTag.toLowerCase()}"`)).join('')}</div>` : ''}
     <div class="books-ownbody">${waiting && !list.length ? '<p class="o-meta">Looking…</p>' : list.length ? `<ul class="books-grid">${list.map(b => shelfOne(b, openAttr(b), b.rating ? `<span class="books-one__under">${starsShown(b.rating)}</span>` : `<span class="books-one__t">${escapeHtml(b.title)}</span>`)).join('')}</ul>` : `<p class="o-meta">${isTag ? 'No books have this tag.' : 'Nothing here yet. Add books you’ve read.'}</p>`}</div>
@@ -15834,13 +15821,13 @@ function drawBook(screen, said) {
   const t = at.kind === 'note' ? findThought(at.id) : null;
   const line = at.kind === 'line' ? bookLines().find(b => b.id === at.id) : null;
   if (at.kind === 'line' && !line && !wantCache) {
-    screen.innerHTML = booksBackHtml('Back') + '<p class="o-meta">Opening the book…</p>';
+    screen.innerHTML = '<p class="o-meta">Opening the book…</p>';
     wireBookNav(screen);
     loadWant().then(() => { if (main.contains(screen)) drawBooks(); }).catch(err => { if (main.contains(screen)) screen.querySelector('p').textContent = 'Could not open it: ' + err.message; });
     return;
   }
   if (!t && !line) {
-    screen.innerHTML = booksBackHtml('Back') + '<p class="o-meta">That book is not on your shelves any more.</p>';
+    screen.innerHTML = '<p class="o-meta">That book is not on your shelves any more.</p>';
     wireBookNav(screen); return;
   }
   const b = t ? bookOf(t) : { ...line, wantedId: line.id, id: null };
@@ -15869,7 +15856,7 @@ function drawBook(screen, said) {
   screen.innerHTML = `
     <div class="books-hero" style="--bc:${bookColour(b.title)}">
       ${b.cover ? `<img class="books-hero__wash" data-photo="${escapeAttr(b.cover)}" alt="">` : ''}
-      <div class="books-hero__top">${booksBackHtml('Back')}${shelfCache && mineNow ? '<button type="button" class="books-dots" aria-label="Shelves, tags and more" aria-expanded="false"><i class="ph ph-dots-three" aria-hidden="true"></i></button>' : ''}</div>
+      <div class="books-hero__top">${shelfCache && mineNow ? '<button type="button" class="books-dots" aria-label="Shelves, tags and more" aria-expanded="false"><i class="ph ph-dots-three" aria-hidden="true"></i></button>' : ''}</div>
       ${bookCoverHtml(b)}
       <button type="button" class="books-hero__change">${b.cover ? 'Change cover' : 'Choose a cover'}</button>
     </div>
@@ -15940,7 +15927,7 @@ function drawBook(screen, said) {
     x.disabled = true;
     try { await fn(); } catch (err) { x.disabled = false; say.textContent = 'Not saved: ' + err.message; }
   }); };
-  act('note', async () => { noteReturn = { id: t.id, label: '← Books', go: () => openBook('note', t.id) }; if (viewMode !== 'notes') setViewMode('notes'); selectThought(t); });
+  act('note', async () => { openNoteHere(t); });
   act('done', async () => {
     const x = now || line;
     booksPrefill = { title: x.title, author: x.author, cover: x.cover, from: now ? 'reading' : 'want', again: !!x.note_id };
@@ -15958,7 +15945,7 @@ function drawBook(screen, said) {
     await callTool('drop_want_to_read', { id: line.id });
     await loadWant();
     if (!main.contains(screen)) return;
-    screen.innerHTML = `${booksBackHtml('Back')}<p class="book-said" role="status">Took “${escapeHtml(line.title)}” off the list. <button type="button" class="books-link" data-undo>Undo</button></p>`;
+    screen.innerHTML = `<p class="book-said" role="status">Took “${escapeHtml(line.title)}” off the list. <button type="button" class="books-link" data-undo>Undo</button></p>`;
     wireBookNav(screen);
     const u = screen.querySelector('[data-undo]');
     u.addEventListener('click', async () => {
@@ -15977,7 +15964,7 @@ function drawBook(screen, said) {
 // ---------- Shelves ----------
 function drawShelf(screen, said) {
   const reading = booksTab === 'reading';
-  screen.innerHTML = `${booksBackHtml()}<div class="meet-head"><h1 class="more-title">${reading ? 'Reading now' : 'Want to read'}</h1></div>
+  screen.innerHTML = `<div class="meet-head"><h1 class="more-title">${reading ? 'Reading now' : 'Want to read'}</h1></div>
     <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
     <div class="want-body">${!wantCache ? '<p class="o-meta">Reading the list…</p>'
       : reading ? (wantCache.reading.length ? `<ul class="books-grid">${wantCache.reading.map(b => shelfOne(b, `data-line-open="${escapeAttr(b.id)}"`, `<span class="books-one__t">${escapeHtml(b.title)}</span>`)).join('')}</ul>` : '<p class="o-meta">Nothing on the go. Add the one you pick up next.</p>')
@@ -16008,7 +15995,7 @@ function finishedHtml(limit) {
 }
 function drawFinished(screen, said) {
   const chip = (attr, v, label, on) => `<button type="button" class="books-chip" data-${attr}="${v}" aria-pressed="${on}">${label}</button>`;
-  screen.innerHTML = `${booksBackHtml()}<div class="meet-head"><h1 class="more-title">Finished</h1></div>
+  screen.innerHTML = `<div class="meet-head"><h1 class="more-title">Finished</h1></div>
     <p class="o-meta book-said" role="status">${escapeHtml(said || '')}</p>
     <input type="search" class="note-make-field books-find" placeholder="Find a book or author" aria-label="Find a book or author" value="${escapeAttr(booksQuery)}">
     <div class="books-chips" role="group" aria-label="Which books, and in what order">${chip('book-order', 'year', 'Newest', booksOrder === 'year')}${chip('book-order', 'rating', 'Best first', booksOrder === 'rating')}${chip('book-stars-filter', '5', '5 stars', booksStars === '5')}${chip('book-stars-filter', 'none', 'Not rated', booksStars === 'none')}</div>
@@ -16027,7 +16014,7 @@ function drawFinished(screen, said) {
 
 // ---------- Add a book: search first ----------
 function drawAddBook(screen) {
-  screen.innerHTML = `${booksBackHtml('Back')}<div class="meet-head"><h1 class="more-title">Add a book</h1></div>
+  screen.innerHTML = `<div class="meet-head"><h1 class="more-title">Add a book</h1></div>
     <input type="search" class="note-make-field books-addq" placeholder="Title, author, or a bit of both" aria-label="Title or author" maxlength="200" autocomplete="off" value="${escapeAttr(booksAddQ)}">
     <div class="books-ways"><button type="button" class="o-btn" data-way="scan"><i class="ph ph-barcode" aria-hidden="true"></i> Scan barcode</button><button type="button" class="o-btn" data-way="photo"><i class="ph ph-camera" aria-hidden="true"></i> Photo of it</button></div>
     <div class="books-spell"></div>
@@ -16243,7 +16230,7 @@ function drawReadToday(screen) {
 let logMonth = null, logDay = null;   // YYYY-MM shown, and the day being changed
 function drawReadingLog(screen) {
   if (!readingDays) {
-    screen.innerHTML = booksBackHtml() + `<h1 class="more-title">Reading log</h1><p class="o-meta">${readingDaysOff ? 'The reading log can’t be read just now.' : 'Reading the log…'}</p>`;
+    screen.innerHTML = `<h1 class="more-title">Reading log</h1><p class="o-meta">${readingDaysOff ? 'The reading log can’t be read just now.' : 'Reading the log…'}</p>`;
     wireBookNav(screen);
     if (!readingDaysOff) loadReadingDays().then(() => drawBooks(), () => drawBooks());
     return;
@@ -16265,7 +16252,6 @@ function drawReadingLog(screen) {
   const byMonth = new Map();
   done.forEach(e => { const m = e.read.length === 10 ? e.read.slice(0, 7) : ''; byMonth.set(m, [...(byMonth.get(m) || []), e.b]); });
   screen.innerHTML = `
-    ${booksBackHtml()}
     <h1 class="more-title">Reading log</h1>
     <p class="section-lead">Tap a day to change it. The first day you miss in a week is a free pass.</p>
     <div class="books-log">
@@ -16325,6 +16311,7 @@ function drawLogDay(box) {
 }
 
 function drawBooks(said) {
+  queueBar();   // a shelf renamed, or a book found, changes the bar too
   const screen = main.querySelector('.books-screen');
   if (!screen) return;
   screen.dataset.tab = booksTab;
@@ -16343,7 +16330,6 @@ function drawBookForm(screen, said) {
   const today = todayISO(), thisYear = today.slice(0, 4);
   const titles = allThoughts.filter(isBookNote).map(bookOf).filter(b => !b.want);
   screen.innerHTML = `
-    ${booksBackHtml('Back')}
     <div class="meet-head"><h1 class="more-title">${booksPrefill && booksPrefill.from !== 'typed' ? 'Finished it' : 'Add a book'}</h1></div>
     <form class="meet-newform note-make book-log" data-mode="${booksLogMode}">
       <div class="book-tools__group book-log__mode" role="group" aria-label="Finished, or reading now">
@@ -16559,7 +16545,7 @@ function drawBookForm(screen, said) {
     if (kind === 'year') { if (!yearIn.value && dayIn.value) yearIn.value = dayIn.value.slice(0, 4); yearIn.focus(); }
   };
   form.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => setWhen(b.dataset.when)));
-  form.querySelector('.book-log__cancel').addEventListener('click', () => { bookScanStop(); screen.querySelector('[data-books-back]').click(); });
+  form.querySelector('.book-log__cancel').addEventListener('click', () => { bookScanStop(); if (navNow() && navNow().depth) history.back(); else showBooksScreen('home'); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const status = form.querySelector('.note-make-status');
@@ -16962,7 +16948,6 @@ function renderStayActions(box, tasks, mail, problems) {
     if (!t) return;
     setViewMode('tasks');
     navReplaceNext = true;   // one step: Back from the task returns to where it was opened
-    taskOpenedElsewhere = true;
     selectTask(t);
   }));
   box.querySelectorAll('.o-task[data-id]').forEach(row => {
@@ -17139,6 +17124,7 @@ function backToCalendar() {
 // A meeting opened from the calendar that falls outside the Meetings
 // screen's fortnight: drawMeetings adds it so it still opens.
 let meetPending = null;
+let meetFromCal = false;   // opened by a press on the calendar, so Close goes back to it
 
 function showMeetingsScreen(openKey, fromCal, day) {
   if (!confirmLeavingEdit()) return;
@@ -17148,6 +17134,7 @@ function showMeetingsScreen(openKey, fromCal, day) {
   meetOpenKey = openKey || null;
   meetPending = fromCal || null;
   meetDay = day || null;
+  meetFromCal = !!(fromCal || day);
   recordScreen('meetings');
   main.innerHTML = `<div class="more-screen section-screen fam" data-section="meetings">${calTabsHtml('meetings')}<div class="meet-screen"></div></div>`;
   main.scrollTop = 0;
@@ -17171,6 +17158,8 @@ async function drawMeetings(force) {
   if (meetOpenKey && meetPending && meetPending.key === meetOpenKey && !meetData.meetings.some(x => x.key === meetOpenKey)) meetData.meetings.push(meetPending);
   const m = meetOpenKey && meetData.meetings.find(x => x.key === meetOpenKey);
   if (m) drawMeeting(screen, m); else { meetOpenKey = null; drawMeetingList(screen); }
+  screen.classList.toggle('meet-day-screen', !m && !!meetDay);
+  queueBar();
 }
 
 function drawMeetingList(screen) {
@@ -17198,7 +17187,6 @@ function drawMeetingList(screen) {
   const coming = day ? [] : meetData.meetings.filter(m => m.date >= today);
   const past = day ? [] : meetData.meetings.filter(m => m.date < today).reverse();
   screen.innerHTML = `
-    ${day ? `<button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back meet-tocal"><i class="ph ph-caret-left" aria-hidden="true"></i> Back to the calendar</button>` : ''}
     <div class="meet-head">
       <h1 class="more-title"><em>${day ? escapeHtml(meetDayLabel(day)) : 'Meetings'}</em></h1>
       <button type="button" class="big-add meet-new"><i class="ph ph-plus" aria-hidden="true"></i> New meeting</button>
@@ -17224,8 +17212,6 @@ function drawMeetingList(screen) {
       <a class="o-btn o-btn--sm" href="https://twosides.thewishingstream.com/prep.html" target="_blank" rel="noopener">Prep deck <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
     </div>`;
   screen.querySelectorAll('[data-meet]').forEach(b => b.addEventListener('click', () => { meetOpenKey = b.dataset.meet; drawMeetings(); main.scrollTop = 0; }));
-  const toCal = screen.querySelector('.meet-tocal');
-  if (toCal) toCal.addEventListener('click', backToCalendar);
   const form = screen.querySelector('.meet-newform');
   screen.querySelector('.meet-new').addEventListener('click', () => { form.hidden = false; form.querySelector('#meetNewTitle').focus(); });
   form.querySelector('[data-x="cancel"]').addEventListener('click', () => { form.hidden = true; });
@@ -17356,7 +17342,6 @@ function drawMeeting(screen, m) {
   // Prep is read, not edited, so bold shows as bold, without its marks.
   const words = s => s.split('\n').map(l => l.trim() ? `<p>${escapeHtml(l.replace(/^\s*[-*•]\s+/, '• ')).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|[.,;:!?]|$)/g, '$1<em>$2</em>')}</p>` : '').join('');
   screen.innerHTML = `
-    <button type="button" class="o-btn o-btn--quiet o-btn--sm meet-back"><i class="ph ph-caret-left" aria-hidden="true"></i> ${meetDay ? escapeHtml(meetDayLabel(meetDay)) : 'All meetings'}</button>
     <header class="meet-hero" data-cal="${calKind(m)}">
       <h1 class="more-title meet-title">${escapeHtml(m.title)}</h1>
       <p class="o-dateline">${when.map(escapeHtml).join('<br>')}</p>
@@ -17432,8 +17417,6 @@ function drawMeeting(screen, m) {
     actList.querySelectorAll('[data-act-x]').forEach(b => b.addEventListener('click', () => { d.actions.splice(+b.dataset.actX, 1); save(); drawActs(); }));
   };
   drawActs();
-
-  screen.querySelector('.meet-back').addEventListener('click', () => { meetOpenKey = null; drawMeetings(); main.scrollTop = 0; });
 
   const recBox = screen.querySelector('.meet-rec');
   const recGo = recBox.querySelector('.meet-rec__go');
@@ -17645,13 +17628,12 @@ async function fileMeeting(m, d, save) {
 async function openNoteById(id, btn) {
   if (!confirmLeavingEdit()) return;
   const found = findThought(id);
-  if (found) { setViewMode(isJournalEntry(found) ? 'journal' : 'notes'); selectThought(found); return; }
+  if (found) { if (isJournalEntry(found)) { setViewMode('journal'); selectThought(found); } else openNoteHere(found); return; }
   const label = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Fetching…'; }
   try {
     const doc = JSON.parse(await callTool('fetch', { id }));
-    setViewMode('notes');
-    selectThought(normalizeThought({ id: doc.id, content: doc.text, created_at: doc.metadata && doc.metadata.created_at, metadata: doc.metadata || {} }));
+    openNoteHere(normalizeThought({ id: doc.id, content: doc.text, created_at: doc.metadata && doc.metadata.created_at, metadata: doc.metadata || {} }));
   } catch (err) {
     if (btn) { btn.disabled = false; btn.innerHTML = label; btn.title = 'Could not fetch it — ' + err.message; }
   }
@@ -18752,7 +18734,7 @@ function showTagsScreen(group, tag) {
   if (!main.querySelector('.tags-screen')) {
     tagsFind = '';
     main.innerHTML = `<div class="more-screen section-screen tags-screen fam">
-      <header class="tg-head"><div class="tg-back"></div><div class="tg-title"></div>
+      <header class="tg-head"><div class="tg-title"></div>
         <label class="tg-find"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="text" id="tagsFind" enterkeyhint="search" autocomplete="off" placeholder="Find a tag" aria-label="Find a tag"></label>
         <button type="button" class="o-btn o-btn--primary tg-new" data-tg="new"><i class="ph ph-plus" aria-hidden="true"></i> New tag</button></header>
       <div class="tg-cols"><section class="fam-p tg-groups" aria-label="Groups"></section><section class="fam-p tg-tags" aria-label="Tags"></section><section class="fam-p tg-notes" aria-label="Notes"></section></div>
@@ -18796,10 +18778,8 @@ function drawTags(moved) {
 
   const icon = (act, ic, label, extra) => `<button type="button" class="tg-ib" data-tg="${act}" aria-label="${label}" title="${label}"${extra || ''}><i class="ph ${ic}" aria-hidden="true"></i></button>`;
   const more = act => icon(act, 'ph-dots-three', 'More actions', ' aria-haspopup="true"');
-  screen.querySelector('.tg-back').innerHTML = !phone ? '' : `<button type="button" class="own-back o-btn o-btn--quiet o-btn--sm" data-tg="back"><i class="ph ph-caret-left" aria-hidden="true"></i> ${level === 'home' ? 'Notes' : level === 'group' || !group ? 'Tags' : escapeHtml(group.name)}</button>`;
-  screen.querySelector('.tg-title').innerHTML = !phone || level === 'home' ? `<h1 class="more-title">Tags</h1>${phone ? icon('sort', 'ph-sort-ascending', 'Sort tags', ' aria-haspopup="true"') + icon('new', 'ph-plus', 'New tag') : ''}`
-    : level === 'group' ? `<h1 class="more-title">${escapeHtml(tagsAt.group)}</h1>${tagsAt.group === NO_GROUP ? '' : more('group-menu')}${icon('new', 'ph-plus', 'New tag in this group')}`
-    : `<h1 class="more-title tg-big">${tagLabelHtml(name)}</h1>${more('tag-menu')}`;
+  screen.querySelector('.tg-title').innerHTML = phone ? '' : '<h1 class="more-title">Tags</h1>';
+  queueBar();
 
   const found = q ? m.shown.concat([...m.tags.values()].filter(t => !t.used && !t.hidden)).filter(t => t.label.toLowerCase().includes(q))
     .sort((a, b) => b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q) || b.notes.length - a.notes.length) : [];
@@ -18839,25 +18819,21 @@ function drawTags(moved) {
 // The archive or its headings were read again, or a tag was hidden.
 function refreshTagsScreen() { if (main.querySelector('.tags-screen')) drawTags(); }
 
-main.addEventListener('click', e => {
-  const screen = e.target.closest('.tags-screen');
-  if (!screen) return;
+app.addEventListener('click', e => {
+  // Its sort, + and ⋯ are in the bar on a phone.
+  const screen = main.querySelector('.tags-screen');
+  if (!screen || !e.target.closest('.tags-screen, #pageBar')) return;
   const tg = e.target.closest('[data-tg-tag]'), gr = e.target.closest('[data-tg-group]'), nt = e.target.closest('[data-tg-note]'), act = e.target.closest('[data-tg]');
   if (tg) { showTagsScreen(null, tg.dataset.tgTag); return; }
   if (gr) { if (tagsFind) { tagsFind = ''; screen.querySelector('#tagsFind').value = ''; } showTagsScreen(gr.dataset.tgGroup); return; }
   if (nt) {
-    const t = findThought(nt.dataset.tgNote), at = { ...tagsAt };
-    if (!t) return;
-    const label = at.tag ? (tagsModel().tags.get(at.tag) || {}).label || at.tag : at.group;
-    if (viewMode !== 'notes') setViewMode('notes');
-    noteReturn = { id: t.id, label: '← ' + label, go: () => showTagsScreen(at.tag ? null : at.group, at.tag) };
-    selectThought(t);
+    const t = findThought(nt.dataset.tgNote);
+    if (t) openNoteHere(t);
     return;
   }
   if (!act) return;
   const label = tagsAt.tag && (tagsModel().tags.get(tagsAt.tag) || {}).label;
   ({
-    back: () => { const g = tagsAt.group; if (tagsAt.tag && g) showTagsScreen(g); else if (tagsAt.tag || g) showTagsScreen(); else { app.classList.remove('detail-open'); setViewMode('notes'); showEmptyState(); syncNav(); } },
     new: () => openNewTag('', tagsAt.group && tagsAt.group !== NO_GROUP ? tagsAt.group : ''),
     make: () => openNewTag(tagsFind.trim(), ''),
     hidden: () => { tagsShowHidden = !tagsShowHidden; drawTags(); },

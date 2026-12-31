@@ -10,6 +10,10 @@
      This page is served publicly, so nothing private may be written into it.
      Look: design/usage/DESIGN.md. Tests: node tests/usage_page_test.js -->
 <script>
+/* Opened inside Sea Glass, whose bar already says the name (31 Dec 2026). */
+try { if (window.self !== window.top) document.documentElement.classList.add('in-frame'); } catch (_) { document.documentElement.classList.add('in-frame'); }
+</script>
+<script>
 /* Follow the colours chosen in Sea Glass (same site, same storage), before first paint. */
 (function () {
   var t = null; try { t = localStorage.getItem('ob-theme'); } catch (e) {}
@@ -33,6 +37,7 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .u-page{max-width:var(--page);margin:0 auto;padding:var(--s6) var(--s4) 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)}
 .u-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3)}
+.in-frame .u-title{display:none}
 .u-title{font-size:var(--t-l);font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .u-head{font-size:var(--t-h);font-weight:700;letter-spacing:-.015em;line-height:1.25}
 .u-note{color:var(--ink-2);font-size:var(--t-s);max-width:62ch}
