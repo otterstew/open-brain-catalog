@@ -661,11 +661,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 
   /* The notes line and the folded filters (5 Nov 2026). */
   .drawer:not(.filters-open) .facet-bar, .drawer:not(.filters-open) .facet-panel { display: none; }
-  /* Phone: the Mac's Tags column replaces the Filter panel (9 Dec 2026). */
-  #railTags.on-phone { display: block; margin: var(--s2) 0 var(--s3); padding: var(--s2) var(--s2) var(--s3); background: var(--side); border-radius: var(--r-md); }
-  .drawer:not(.filters-open) #railTags.on-phone { display: none; }
-  @media (max-width: 760px) { .drawer .facet-bar, .drawer .facet-panel { display: none !important; } }
-  #railTags.on-phone .ob-railtag, #railTags.on-phone .ob-railhead__btn { min-height: 40px; }
   .notes-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); }
   .notes-head[hidden] { display: none; }
   .nh-count { font-size: var(--t-xs); color: var(--ink-2); margin-right: auto; white-space: nowrap; }
@@ -1962,19 +1957,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
   .import-tags { display: flex; flex-direction: column; gap: 9px; }
   .import-tags-head { font-size: 13px; color: var(--ink-2); }
   .import-tag-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
-  .import-tag {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: transparent; color: var(--ink);
-    border: 1px solid var(--ink-2); border-radius: var(--r-sm);
-    font-family: var(--mono); font-size: 11px; 
-    padding: 5px 8px;
-  }
-  .import-tag button {
-    background: none; border: none; color: var(--ink-2);
-    font-size: 14px; line-height: 1; padding: 0; cursor: pointer;
-  }
-  .import-tag button:hover { color: var(--fail-text); }
-  .import-tag.is-new { border-color: var(--accent-mark); color: var(--accent-deep); }
+  .import-tag button { background: none; border: none; color: inherit; width: 24px; height: 24px; margin: -3px -6px -3px 0; font-size: 18px; line-height: 1; padding: 0; cursor: pointer; }
   .import-tag-empty { font-size: 12px; color: var(--ink-2); font-style: italic; }
   .import-tag-add { display: flex; gap: 6px; }
   .import-tag-input {
@@ -3627,7 +3610,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .card-row-preview{font-family:var(--sans); font-weight:600; font-size:.95rem; line-height:1.3; color:var(--ink)}
 .card-row-meta{margin-top:5px}
 .card-row-type{color:var(--ink-3)}
-.card-row-tag{font-family:var(--mono); font-size:11.5px; color:var(--gold)}
 .o-tabbar{grid-template-columns:repeat(5,1fr)}
 .ob-rail__mark{white-space:nowrap}
 /* 8 Dec 2026: the round floating new-note button is gone; New note is the + at the top of the list. */
@@ -3687,73 +3669,11 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .note-card-dot{background:var(--ink-3)!important}
 .note-card-foot{display:flex; justify-content:space-between; gap:var(--s2)}
 
-/* ── Tags in the rail (7 Dec 2026) ── */
-.o-rail{max-height:100vh; position:sticky; top:0}
-.ob-railtags{flex:1 1 auto; min-height:0; overflow-y:auto; margin:var(--s4) calc(-1 * var(--s3)) 0; padding:0 var(--s3) var(--s4)}
-.ob-railtags__head{display:flex; align-items:center; justify-content:space-between}
-.ob-railtags__clear{border:0; background:none; color:var(--accent-deep); font:500 12px/1 var(--sans); cursor:pointer; padding:4px 0; min-height:28px}
-.ob-railtags__clear:hover{color:var(--ink)}
-.ob-railtags__close{margin-left:var(--s3)}
-.ob-railhead{margin-left:calc(var(--depth,0) * 12px)}
-.ob-railhead__btn,.ob-railtag{display:flex; align-items:center; gap:8px; width:100%; min-height:32px; padding:0 8px; border:0; border-radius:var(--r-md);
-  background:transparent; color:var(--ink-2); font:500 13.5px/1.2 var(--sans); text-align:left; cursor:pointer}
-.ob-railhead__btn{color:var(--ink); font-weight:600}
-.ob-railhead__btn:hover,.ob-railtag:hover{background:var(--stone)}
-.ob-railhead__btn i{font-size:12px; color:var(--ink-3); transition:transform .15s var(--ease)}
-.ob-railhead__btn[aria-expanded="true"] i{transform:rotate(90deg)}
-.ob-railhead__btn span:first-of-type,.ob-railtag__name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.ob-railtag{padding-left:28px; font-weight:400}
-.ob-railtag.is-sub{padding-left:44px}
-.ob-railtag__hash{color:var(--gold); font-weight:600; width:10px; flex:none}
-.ob-railtag__n{margin-left:auto; font:500 11.5px/1 var(--mono); color:var(--ink-3); flex:none}
-.ob-railtag[aria-current="true"]{background:var(--gold-tint); color:var(--ink); font-weight:600}
-.ob-railtag[aria-current="true"] .ob-railtag__n{color:var(--ink-2)}
-@media (max-width:760px){ .ob-railtags{display:none} }
-
-/* ── Organising tags (7 Dec 2026) ── */
-.ob-railtags__acts{display:inline-flex; gap:var(--s3)}
-#railTags.on-phone .ob-railtags__acts{margin-left:auto}
-.ob-railtags__clear[aria-pressed="true"]{color:var(--on-ink); background:var(--accent); padding:4px 10px; border-radius:var(--r-sm)}
-.ob-railtags__hint{margin:var(--s1) 8px var(--s2); font:12px/1.45 var(--sans); color:var(--ink-3)}
-.ob-railrow{display:flex; align-items:center; border-radius:var(--r-md)}
-.ob-railrow > button:first-child{flex:1; min-width:0}
-.ob-railrow.is-drop{box-shadow:inset 0 0 0 2px var(--accent-mark); background:var(--accent-tint)}
-.ob-railrow.is-dragging{opacity:.45}
-[data-drop-top].is-drop{box-shadow:inset 0 0 0 2px var(--accent-mark); border-radius:var(--r-md)}
-.ob-grip{color:var(--ink-3); cursor:grab; font-size:14px}
-.ob-railmore{flex:none; width:28px; height:28px; border:0; border-radius:var(--r-sm); background:transparent; color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center}
-.ob-railmore:hover{background:var(--stone); color:var(--ink)}
-/* ── Hidden tags and the wider Organise column (8 Dec 2026) ── */
-.ob-railtags__hidden{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s1) 8px var(--s2); font:12px/1.4 var(--sans); color:var(--ink-3)}
-.ob-railtags__hidden span{flex:1 1 auto}
-.ob-railtags__kept{margin:0 8px var(--s2)}
-.ob-railtags__kept .ob-railtags__clear{display:inline-flex; align-items:center; gap:6px}
-.ob-railmeta{margin-top:var(--s3); padding-top:var(--s2); border-top:1px solid var(--stone)}
-.ob-railhead--meta.is-hidden > .ob-railrow > .ob-railhead__btn{color:var(--ink-3)}
 .meta-group > summary{list-style:none; cursor:pointer}
 .meta-group > summary::-webkit-details-marker{display:none}
 .heading-btn.meta-system{margin-top:var(--s3)}
-.ob-railrow.is-hidden .ob-railtag, .ob-railhead.is-hidden > .ob-railrow > .ob-railhead__btn{color:var(--ink-3)}
-.ob-railrow.is-hidden .ob-railtag__name{text-decoration:line-through; text-decoration-color:color-mix(in oklab, var(--ink-3) 60%, transparent)}
-.ob-railrow.is-hidden .ob-railtag__hash{color:var(--ink-3)}
-.ob-railtags__filtered{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:var(--s1) 0 var(--s2); padding:8px 10px; border-radius:var(--r-md);
-  background:var(--gold-tint); color:var(--ink); font:12px/1.45 var(--sans)}
-.ob-railtags__filtered i{color:var(--gold); font-size:14px}
-.ob-railtags__filtered span{flex:1 1 140px; min-width:0}
+.o-rail{max-height:100vh; position:sticky; top:0}
 .facet-narrowed{flex-basis:100%; margin:0 0 var(--s2); padding:6px 10px; border-radius:var(--r-md); background:var(--gold-tint); color:var(--ink); font:12px/1.45 var(--sans)}
-.ob-railrow.is-empty .ob-railtag{color:var(--ink-3)}
-.ob-railrow.is-empty .ob-railtag__hash{color:var(--ink-3)}
-.ob-railtag__off{font-size:13px; color:var(--ink-3); flex:none}
-.ob-raileye[aria-pressed="true"]{color:var(--accent-deep)}
-@media (min-width:761px){
-  .app.tags-organising{grid-template-columns:360px 480px minmax(0,1fr)}
-  .app.tags-organising.ref-open{grid-template-columns:360px 480px minmax(0,1fr) 320px}
-  .app.tags-organising.on-screen{grid-template-columns:360px 380px minmax(0,1fr)}
-  .app.tags-organising.on-screen.ref-open{grid-template-columns:360px 380px minmax(0,1fr) 320px}
-  .app.tags-organising .ob-railtag__name,
-  .app.tags-organising .ob-railhead__btn span:first-of-type{white-space:normal; overflow:visible; overflow-wrap:anywhere}
-  .app.tags-organising .ob-railhead__btn,.app.tags-organising .ob-railtag{padding-top:5px; padding-bottom:5px}
-}
 .chip.chip-hidden{opacity:.6; text-decoration:line-through}
 .chip.chip-hiding{outline:1px dashed var(--ink-3); outline-offset:1px}
 .alpha-btn.alpha-hide{width:auto; padding:0 10px; display:inline-flex; align-items:center; gap:4px}
@@ -3775,11 +3695,10 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 .tag-chips{flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:40px; padding:5px 8px; border-radius:var(--r-md); background:var(--stone); cursor:text}
 .tag-chips:focus-within{outline:2px solid var(--accent-mark); outline-offset:0}
 .tag-chips__list{display:contents}
-.tag-chip{display:inline-flex; align-items:center; gap:4px; padding:2px 2px 2px 8px; border-radius:var(--r-sm); background:var(--gold-tint); color:var(--gold); font:600 13px/1.4 var(--sans)}
-.tag-chip.is-new{background:transparent; box-shadow:inset 0 0 0 1px var(--gold)}
-.tag-chip__new{font:500 10.5px/1 var(--mono); color:var(--ink-3); margin-left:2px}
+.tag-chip{padding:2px 2px 2px 9px; gap:4px}
+.tag-chip__new{font:500 12px/1 var(--sans); margin-left:2px}
 .tag-chip__x{border:0; background:transparent; color:inherit; font:600 15px/1 var(--sans); width:24px; height:24px; border-radius:var(--r-xs); cursor:pointer; opacity:.75}
-.tag-chip__x:hover{opacity:1; background:color-mix(in oklab,var(--gold) 20%,transparent)}
+.tag-chip__x:hover{opacity:1; background:rgb(255 255 255 / .2)}
 .tag-chips__field{flex:1 1 140px}
 .tag-chips__entry{width:100%; min-height:30px; border:0; background:transparent; color:var(--ink); font:15px/1.3 var(--sans); outline:none; padding:0 4px}
 .tag-chips__entry::placeholder{color:var(--ink-3)}
@@ -3836,10 +3755,9 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal; font-weight:700}
 #facetPanel .chip { font-family: var(--sans); font-size: var(--t-sm); background: transparent; border: 1px solid var(--stone); border-radius: 999px; padding: 3px 10px; min-height: 28px; color: var(--ink); gap: 6px; }
 #facetPanel .chip .dot { display: none; }
 #facetPanel .chip .chip-count { color: var(--ink-3); font-size: var(--t-xs); margin-left: 0; }
-#facetPanel .chip .chip-hash { color: var(--gold); }
 #facetPanel .chip:hover { border-color: var(--ink-3); }
 #facetPanel .chip.active { background: var(--accent) !important; border-color: var(--accent); color: var(--on-ink); }
-#facetPanel .chip.active .chip-count, #facetPanel .chip.active .chip-hash { color: var(--on-ink); }
+#facetPanel .chip.active .chip-count { color: var(--on-ink); }
 #facetPanel .chip.chip-hidden { opacity: .55; text-decoration: none; }
 #facetPanel .chip.chip-hidden * { text-decoration: none; }
 #facetPanel .facet-narrowed { font-size: var(--t-sm); color: var(--ink-2); margin: 0 0 var(--s3); }
@@ -4350,6 +4268,119 @@ a.books-link { display: inline-flex; align-items: center; }
 .fam .o-btn, .fam .o-btn:hover { border-color: transparent; }
 .fam .o-stone__sub { white-space: normal; }
 .fam #statsClose { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-ctl); background: var(--stone); color: var(--ink); font: 600 15px/1 var(--sans); }
+/* ── Tags (31 Dec 2026): a small solid label in its group's colour ──
+   White text on every hue passes 4.5:1. Pale (.tl--off) means not on yet. */
+:root { --hue-violet: #70549a; --hue-teal: #2c7470; --hue-green: #3b7558; --hue-sea: #34707f; --hue-ochre: #80601f; --hue-moss: #5f6f2d; --hue-clay: #97552c; --hue-indigo: #4f5fa3; --hue-slate: #566873; --hue-brown: #7a5a46; --hue-brick: #9a4b3a; }
+[data-hue="violet"] { --h: var(--hue-violet); } [data-hue="teal"] { --h: var(--hue-teal); } [data-hue="green"] { --h: var(--hue-green); } [data-hue="sea"] { --h: var(--hue-sea); }
+[data-hue="ochre"] { --h: var(--hue-ochre); } [data-hue="moss"] { --h: var(--hue-moss); } [data-hue="clay"] { --h: var(--hue-clay); } [data-hue="indigo"] { --h: var(--hue-indigo); }
+[data-hue="slate"] { --h: var(--hue-slate); } [data-hue="brown"] { --h: var(--hue-brown); } [data-hue="brick"] { --h: var(--hue-brick); }
+.tl { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 9px; border: 0; border-radius: 7px; background: var(--h, var(--hue-slate)); color: #fff; font: 600 15px/1.25 var(--sans); letter-spacing: 0; text-align: left; text-transform: none; }
+.tl > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl--sm { padding: 2px 6px; border-radius: 6px; font-size: 12.5px; }
+.tl--off { background: light-dark(color-mix(in oklab, var(--h, var(--hue-slate)) 17%, #fff), color-mix(in oklab, var(--h, var(--hue-slate)) 46%, #1a282e)); color: var(--ink); }
+button.tl { position: relative; cursor: pointer; }
+button.tl::after { content: ""; position: absolute; inset: -7px -3px; }
+button.tl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { button.tl:hover { background: color-mix(in oklab, var(--h, var(--hue-slate)) 86%, var(--ink)); } button.tl--off:hover { background: light-dark(color-mix(in oklab, var(--h, var(--hue-slate)) 30%, #fff), color-mix(in oklab, var(--h, var(--hue-slate)) 62%, #1a282e)); } }
+.tl-set { display: flex; flex-wrap: wrap; gap: 14px 9px; }
+.tl-x { flex: none; width: 24px; height: 24px; margin: -3px -6px -3px -2px; padding: 0; border: 0; background: none; color: inherit; font: 400 18px/1 var(--sans); cursor: pointer; }
+.card-row-meta { align-items: center; justify-content: flex-start; gap: 0 8px; }
+.card-row-meta .tl, .note-card-foot .tl { max-width: 45%; }
+.card-row-meta > .tl.tl--sm::after { content: none; } .card-row-meta > .tl.tl--sm { font-size: 12.5px; }
+.note-card-foot { align-items: center; }
+.note-tags { display: none; }
+.index-card.is-clean .note-tags { display: flex; flex-wrap: wrap; gap: 12px 8px; margin: 14px 28px 0; }
+@media (max-width: 760px) { .index-card.is-clean .note-tags { margin: 12px 16px 0; } }
+.index-card.is-details .note-tags { display: none !important; }
+.ob-tags-icon { display: none; }
+@media (max-width: 760px) { .drawer-title-row .ob-search-icon ~ .ob-tags-icon { margin-left: 0; } }
+
+@media (min-width: 761px) { .app:has(.tags-screen) > .drawer { display: none; } .app:has(.tags-screen) > .main { grid-column: 2 / -1; } }
+.fam.tags-screen { max-width: none; }
+.tags-screen .tg-row { border-radius: 14px; margin: 0 -10px; }
+.tags-screen .tg-row--g { margin-left: calc(-10px + var(--depth, 0) * 18px); }
+.tags-screen .tg-row.is-sub { padding-left: 20px; }
+.tags-screen .tg-row.is-on { background: var(--accent-tint); }
+.tags-screen .tg-row.is-dragging { opacity: .45; }
+.tags-screen .is-drop { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 14px; }
+.tg-go { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 4px 10px; border: 0; background: none; color: var(--ink); font: 16px/1.3 var(--sans); text-align: left; cursor: pointer; border-radius: 14px; }
+.tg-row.is-on .tg-name { font-weight: 600; }
+@media (hover: hover) { .tg-row:not(.is-on):hover { background: color-mix(in oklab, var(--ink) 5%, transparent); } }
+.tg-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tg-n { margin-left: auto; flex: none; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tg-go > .tl { flex: 0 1 auto; min-width: 0; } .tg-go > i { color: var(--ink-3); font-size: 17px; }
+.tg-caret { display: none; }
+.tg-sq { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--h, var(--hue-slate)); color: #fff; font-size: 19px; }
+.tg-ib { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 14px; background: none; color: var(--ink); font-size: 24px; cursor: pointer; }
+.tg-ib:hover { background: var(--track); }
+.tg-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.tg-title { display: flex; align-items: center; flex: 1; min-width: 0; } .tg-title .more-title { flex: 1; min-width: 0; }
+.tg-back:empty { display: none; }
+.tg-find { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; background: var(--stone); color: var(--ink-2); font-size: 20px; }
+.tg-find:focus-within { outline: 2px solid var(--accent); }
+.tg-find input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0 !important; background: none; color: var(--ink); font: 16px/1.3 var(--sans); }
+.tg-find input::placeholder { color: var(--ink-2); }
+.tags-screen .fam-p { margin: 0; } .tags-screen .fam-p__head { align-items: center; min-height: 44px; margin-bottom: 4px; } .tags-screen .fam-p__head h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tg-none, .tg-hidden { margin: 10px 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.tg-hidden { display: flex; align-items: center; gap: 8px; } .tg-hidden span { flex: 1; }
+.tg-hidden button, .tg-text { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: 600 16px/1.2 var(--sans); cursor: pointer; }
+.tg-idle summary { display: flex; align-items: center; min-height: 46px; color: var(--ink-2); font-size: 15px; cursor: pointer; }
+.tg-make { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; color: var(--accent); font: 600 16px/1.3 var(--sans); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.tg-list { list-style: none; margin: 0; padding: 0; }
+.tg-note { display: block; width: 100%; padding: 12px 10px; margin: 0; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 16px/1.35 var(--sans); text-align: left; cursor: pointer; }
+.tags-screen .tg-list { margin: 0 -10px; }
+@media (hover: hover) { .tg-note:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); } }
+.tg-note b { display: block; font-weight: 600; overflow-wrap: anywhere; } .tg-line { display: block; margin-top: 2px; font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 7px; margin-top: 7px; font-size: 14px; color: var(--ink-2); }
+.tg-more { width: 100%; justify-content: center; margin-top: 10px; }
+@media (min-width: 761px) {
+  .fam.tags-screen { display: flex; flex-direction: column; height: calc(100dvh - 48px); padding: 0; container: tags / inline-size; }
+  .tg-find { width: 230px; } .tg-hn { font-weight: 400; }
+  .tg-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px,.85fr) minmax(230px,.95fr) minmax(300px,1.5fr); gap: 12px; }
+  .tg-cols > .fam-p { overflow-y: auto; }
+  @container tags (max-width: 820px) { .tg-cols { grid-template-columns: 200px 210px minmax(0,1fr); gap: 8px; } .tg-cols > .fam-p { padding: 12px 14px; } .tg-sq { display: none; } }
+}
+@media (max-width: 760px) {
+  .ob-tags-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: none; border: 0; border-radius: var(--r-sm); color: var(--ink-2); font-size: 24px; cursor: pointer; } .ob-tags-icon[hidden] { display: none; }
+  .fam.tags-screen { padding-top: 10px; }
+  .tg-head { flex-wrap: wrap; gap: 6px; } .tg-title, .tg-find { flex: 0 0 100%; } .tg-back { flex: 0 0 100%; } .tg-back .own-back { margin-bottom: 0; } .tg-new { display: none !important; }
+  .tags-screen:not([data-level="home"]) .tg-find { display: none; }
+  .tags-screen[data-level="home"] :is(.tg-tags,.tg-notes), .tags-screen[data-level="group"] :is(.tg-groups,.tg-notes), .tags-screen[data-level="tag"] :is(.tg-groups,.tg-tags) { display: none; }
+  .tg-caret { display: block; margin-left: -6px; } .tg-most { margin-bottom: 14px; } .tg-most h2 { font-size: 19px; margin: 10px 0 12px; }
+  .tg-big .tl { font-size: 21px; padding: 8px 13px; border-radius: 10px; }
+}
+
+/* The menu, the sheet and the boxes: see-through, so you keep your place. */
+.tg-wrap { position: fixed; inset: 0; z-index: 90; }
+.tg-pop { position: absolute; box-sizing: border-box; color: var(--ink); background: light-dark(rgb(255 255 255 / .74),rgb(36 54 62 / .76)); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-radius: 22px; box-shadow: 0 10px 34px rgb(0 0 0 / .18); }
+@media (prefers-reduced-transparency: reduce) { .tg-pop { background: var(--paper) !important; } }
+.is-menu .tg-pop { width: 244px; padding: 8px; }
+.is-menu button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 16px/1.3 var(--sans); text-align: left; cursor: pointer; }
+.is-menu button i { font-size: 21px; } .is-menu button:is(:hover,:focus-visible) { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.is-menu .is-on { color: var(--accent); font-weight: 600; } .is-menu .is-danger { color: light-dark(#a3221a,#ffa79e); }
+.tg-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; } .tg-bar h2 { margin: 0; font-size: 20px; } .tg-bar .tg-text { margin-right: -8px; }
+.is-pick .tg-pop { width: 400px; max-height: min(560px, calc(100dvh - 24px)); overflow-y: auto; padding: 10px 18px 16px; }
+.tg-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 11px; margin: 4px 0 6px; border-radius: 14px; background: light-dark(#fff,#0f1a1f); } .tg-field:focus-within { outline: 2px solid var(--accent); }
+.tg-on { display: contents; } .tg-field input { flex: 1 1 130px; min-width: 0; height: 32px; padding: 0; border: 0; outline: 0 !important; background: none; color: var(--ink); font: 16px/1.3 var(--sans); } .tg-field input::placeholder { color: var(--ink-2); }
+.tg-lb { margin: 14px 0 10px; font-size: 14px; color: var(--ink-2); }
+.tg-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 8px; margin: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 16px/1.3 var(--sans); text-align: left; cursor: pointer; } .tg-opt.tg-make { color: var(--accent); font-weight: 600; margin-top: 8px; }
+.tg-opt.is-hi, .tg-opt:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.is-box { display: grid; place-items: center; padding: 16px; background: rgb(5 14 18 / .36); }
+.is-box .tg-pop { position: static; width: min(420px,100%); max-height: 100%; overflow-y: auto; padding: 14px 22px 22px; background: light-dark(rgb(247 250 250 / .95),rgb(24 37 43 / .95)); }
+.is-box .tg-bar { justify-content: flex-start; } .is-box .tg-bar h2 { order: -1; flex: 1; }
+.is-box label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+.is-box :is(input,select) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: light-dark(#fff,#0f1a1f); color: var(--ink); font: 17px/1.3 var(--sans); } .is-box #ntNew { margin-top: 8px; }
+.tg-art { display: block; width: 132px; margin: 4px auto 0; } .tg-see { margin: 0 0 6px; } .tg-hint { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.tg-status { margin: 10px 0; min-height: 1.4em; font-size: 15px; color: var(--ink); } .tg-save { width: 100%; justify-content: center; min-height: 50px !important; font-size: 16px; }
+.fam .o-btn.tg-danger { background: light-dark(#a3221a,#f2897f) !important; color: light-dark(#fff,#2a0d0a) !important; }
+@media (max-width: 760px) {
+  .is-pick { background: rgb(5 14 18 / .36); }
+  .is-pick .tg-pop, .is-box .tg-pop { position: absolute; left: 0; right: 0; bottom: 0; width: auto; max-height: 88dvh; padding-bottom: max(24px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: light-dark(rgb(247 250 250 / .92),rgb(24 37 43 / .92)); }
+  .tg-pop > .tg-bar::before, .is-box form::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--ink-2); opacity: .4; }
+  .is-pick .tg-pop { padding-top: 18px; } .is-box .tg-pop { padding-top: 20px; }
+}
+@media (max-width: 760px) { .ob-railtoast { bottom: calc(var(--tabbar-h, 0px) + 14px) !important; } }
+.ob-railtoast__act { min-height: 44px; margin: -10px -8px -10px 14px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* FAMILY LOOK END */
 </style>
 </head>
@@ -4481,14 +4512,14 @@ a.books-link { display: inline-flex; align-items: center; }
     <!-- 31 Dec 2026 (Stewart): Today is gone. Journal is the other side of
          Notes; Lists, with To do inside, is in More. -->
     <button type="button" class="o-rail__item" data-go="modeNotes" data-view="notes" data-also="journal" title="Notes and Journal"><i class="ph ph-notebook"></i><span class="ob-rail__label">Notes</span></button>
+    <!-- 31 Dec 2026 (Stewart): Tags has a page of its own, in place of the tree that was here. -->
+    <button type="button" class="o-rail__item" data-go="tags" data-view="tags" title="Tags: groups, tags and their notes"><i class="ph ph-tag"></i><span class="ob-rail__label">Tags</span></button>
     <button type="button" class="o-rail__item" data-go="calendar" data-view="calendar" data-also="meetings" title="Calendar: the week or month, and meetings"><i class="ph ph-calendar-blank"></i><span class="ob-rail__label">Calendar</span></button>
     <!-- 31 Dec 2026 (Stewart): Health and Books took the places Today and Ask had;
          Ask is in More (and still ⌘J). -->
     <button type="button" class="o-rail__item" data-go="health" data-view="health" title="Health: food, exercise and the sunrise swims"><i class="ph ph-heartbeat"></i><span class="ob-rail__label">Health</span></button>
     <button type="button" class="o-rail__item" data-go="books" data-view="books" title="Books: your library, streak and reading log"><i class="ph ph-books"></i><span class="ob-rail__label">Books</span></button>
     <button type="button" class="o-rail__item" data-go="more" data-view="more" data-also="stays money lists tasks" title="Lists and to do, your other apps, statistics and settings"><i class="ph ph-dots-three-circle"></i><span class="ob-rail__label">More</span><span class="o-num ob-rail__n" data-task-n></span></button>
-    <!-- Tags, Bear-style (7 Dec 2026): your headings fold open to their tags; one click filters the list. -->
-    <div class="ob-railtags" id="railTags" aria-label="Tags"></div>
   </nav>
 
   <div class="drawer">
@@ -4497,6 +4528,7 @@ a.books-link { display: inline-flex; align-items: center; }
       <div class="drawer-title-row">
         <h1 class="drawer-title">Notes</h1>
         <button type="button" class="ob-search-icon" data-search-open aria-label="Search by meaning" title="Search by meaning"><i class="ph ph-magnifying-glass"></i></button>
+        <button type="button" class="ob-tags-icon" id="tagsBtn" aria-label="Tags" title="Tags"><i class="ph ph-tag"></i></button>
         <button type="button" class="ob-compose" id="composeBtn" aria-label="New note" title="New note"><i class="ph ph-note-pencil"></i></button>
         <div class="header-actions">
           <button class="refresh-btn" id="newBtn" title="New thought" aria-label="New thought">
@@ -4658,7 +4690,7 @@ a.books-link { display: inline-flex; align-items: center; }
 <nav class="o-tabbar ob-tabbar" id="tabbar" aria-label="Sections">
   <!-- 7 Dec 2026 (Night tide v1.0): four places — Notes, Today, Search, More —
        and one new-note button in thumb reach. -->
-  <button type="button" data-go="modeNotes" data-view="notes" data-also="journal"><i class="ph ph-notebook"></i>Notes</button>
+  <button type="button" data-go="modeNotes" data-view="notes" data-also="journal tags"><i class="ph ph-notebook"></i>Notes</button>
   <!-- 9 Dec 2026: Calendar in the bar, out of More (Stewart). -->
   <button type="button" data-go="calendar" data-view="calendar" data-also="meetings"><i class="ph ph-calendar-blank"></i>Calendar</button>
   <!-- 31 Dec 2026: Today left the bar; Journal is the switch at the top of Notes. -->
@@ -5501,7 +5533,7 @@ async function loadTopicHeadings() {
     const v = JSON.parse(await callTool('topic_vocabulary', { format: 'json' }));
     const map = new Map();
     Object.entries(v.headings || {}).forEach(([tag, h]) => {
-      if (h && h.heading) map.set(tag.trim().toLowerCase(), h);
+      if (h && h.heading) map.set(tag.trim().toLowerCase(), { ...h, label: tag.trim() });
     });
     topicHeadings = map.size ? map : null;
     headingSides = new Map(Object.entries(v.sides || {}));
@@ -5603,12 +5635,12 @@ function renderHeadingGroups(counts) {
     const inGroup = new Set(g.tags.map(([n]) => n));
     const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
     g.tags.filter(([norm]) => !under(norm)).forEach(([norm, v]) => {
-      row.appendChild(facetChip(norm, '# ' + v.label, v.n, activeTopics, 'var(--gold)'));
+      row.appendChild(facetChip(norm, v.label, v.n, activeTopics, `var(--hue-${tagHue(norm)})`));
       const kids = g.tags.filter(([n]) => under(n) === norm);
       if (!kids.length) return;
       const sub = document.createElement('div');
       sub.className = 'chip-subrow';
-      kids.forEach(([n, kv]) => sub.appendChild(facetChip(n, '# ' + kv.label, kv.n, activeTopics, 'var(--gold)')));
+      kids.forEach(([n, kv]) => sub.appendChild(facetChip(n, kv.label, kv.n, activeTopics, `var(--hue-${tagHue(n)})`)));
       row.appendChild(sub);
     });
     wrap.appendChild(btn);
@@ -5666,8 +5698,7 @@ function facetChip(norm, label, count, activeSet, colour) {
   const off = isTag && hiddenTopics.has(norm);
   if (off) chip.classList.add('chip-hidden');
   if (isTag && topicHideMode) chip.classList.add('chip-hiding');
-  // Tags show as #tag, the hash in gold as on the cards (9 Dec 2026).
-  const text = /^# /.test(label) ? '<span class="chip-hash">#</span>' + escapeHtml(label.slice(2)) : escapeHtml(label);
+  const text = escapeHtml(label);
   chip.innerHTML = '<span class="dot" style="background:' + colour + '"></span>'
     + text
     + (count !== 1 ? '<span class="chip-count">' + count + '</span>' : '')
@@ -5696,7 +5727,7 @@ function renderAlphaStrip(counts) {
   const common = document.createElement('button');
   common.className = 'alpha-btn' + (topicLetter === null ? ' on' : '');
   common.type = 'button';
-  common.textContent = topicHeadings ? 'Headings' : 'Common';
+  common.textContent = topicHeadings ? 'Groups' : 'Common';
   common.title = topicHeadings ? 'Topics grouped under their headings' : 'Topics used more than once';
   common.addEventListener('click', () => { topicLetter = null; renderFacetPanel(); });
   alphaStrip.appendChild(common);
@@ -5766,19 +5797,6 @@ function toggleMetaFilter(key, norm) {
 }
 function toggleSystemNotes() { document.getElementById('shelfToggle').click(); }
 
-// The extra headings in the rail, after the tag headings.
-function metaRailHtml() {
-  const open = railTagsOpenSet();
-  return `<div class="ob-railmeta">` + META_HEADINGS.map(h => {
-    const list = metaSorted(h);
-    if (!list.length || (h.key === 'kinds' && list.length < 2)) return '';
-    const set = h.set();
-    const isOpen = open.has('§' + h.key) || set.size > 0;
-    const rows = isOpen ? list.map(([norm, v]) => `<div class="ob-railrow"><button type="button" class="ob-railtag" data-meta="${h.key}" data-meta-val="${escapeAttr(norm)}"${set.has(norm) ? ' aria-current="true"' : ''} title="Show notes with ${escapeAttr(v.label)}"><span class="ob-railtag__name">${escapeHtml(v.label)}</span><span class="ob-railtag__n">${v.n}</span></button></div>`).join('') : '';
-    return `<div class="ob-railhead ob-railhead--meta"><div class="ob-railrow"><button type="button" class="ob-railhead__btn" data-heading="§${h.key}" aria-expanded="${isOpen}"><i class="ph ph-caret-right" aria-hidden="true"></i><span>${h.label}</span><span class="ob-railtag__n">${set.size ? set.size + ' on' : list.length}</span></button></div>${rows}</div>`;
-  }).join('') + `<div class="ob-railhead ob-railhead--meta${showShelved ? '' : ' is-hidden'}"><div class="ob-railrow"><button type="button" class="ob-railhead__btn" data-system-notes aria-pressed="${showShelved}" title="${showShelved ? 'Showing only the machine’s changelogs and work orders. Press to go back to your notes' : 'The machine’s changelogs and work orders, hidden. Press to show only these'}"><i class="ph ${showShelved ? 'ph-eye' : 'ph-eye-slash'}" aria-hidden="true"></i><span>System notes</span><span class="ob-railtag__n">${showShelved ? 'only these' : 'hidden'}</span></button></div></div></div>`;
-}
-
 // The same headings at the end of the Filter's Tags panel (phone and computer).
 function renderMetaGroups() {
   const open = railTagsOpenSet();
@@ -5844,7 +5862,7 @@ function renderFacetPanel() {
       return;
     }
     entries.forEach(([norm, v]) =>
-      facetChips.appendChild(facetChip(norm, '# ' + v.label, v.n, activeTopics, 'var(--gold)')));
+      facetChips.appendChild(facetChip(norm, v.label, v.n, activeTopics, `var(--hue-${tagHue(norm)})`)));
     if (!topicLetter && !topicHideMode) renderMetaGroups();
     return;
   }
@@ -5905,147 +5923,15 @@ function renderFacets() {
   renderFacetPanel();
 }
 
-// ---------- tags in the rail (7 Dec 2026) ----------
-// Bear's tag list: each heading (Practice, Home, Work…) folds open to its tags
-// with their counts. Clicking a tag shows just that tag's notes; clicking it
-// again shows everything. Several tags at once is still the Filter's job.
-// Which headings are open is remembered on this device.
+// Which of the Filter's extra headings (People, Kind…) are open, on this device.
 const RAIL_TAGS_OPEN = 'ob.railTagsOpen';
 let railTagsOpen = null;
-let railOrganise = false;   // Organise: drag tags and headings, or edit them with ⋯ (7 Dec 2026)
 function railTagsOpenSet() {
   if (railTagsOpen) return railTagsOpen;
   try { railTagsOpen = new Set(JSON.parse(localStorage.getItem(RAIL_TAGS_OPEN) || '[]')); } catch (_) { railTagsOpen = new Set(); }
   return railTagsOpen;
 }
 function saveRailTagsOpen() { try { localStorage.setItem(RAIL_TAGS_OPEN, JSON.stringify([...railTagsOpenSet()])); } catch (_) {} }
-
-// On the phone the same Tags column sits at the top of the notes list, behind
-// the Tags button, in place of the Filter panel (9 Dec 2026, Stewart: "manage
-// them the same way as they are on the Mac"). One element, moved between the
-// rail and the drawer, so every button works the same in both places.
-let railTagsHome = null;
-function placeRailTags(host) {
-  if (!railTagsHome) railTagsHome = { parent: host.parentNode, next: host.nextSibling };
-  const panel = document.getElementById('facetPanel');
-  if (isPhone()) {
-    host.classList.add('on-phone');
-    if (panel && host.previousElementSibling !== panel) panel.after(host);
-  } else if (host.classList.contains('on-phone')) {
-    host.classList.remove('on-phone');
-    railTagsHome.parent.insertBefore(host, railTagsHome.next);
-  }
-}
-function renderRailTags() {
-  tagCountsCache = null;
-  const host = document.getElementById('railTags');
-  if (!host) return;
-  placeRailTags(host);
-  const counts = topicCounts();
-  if (!counts.size) { host.innerHTML = allThoughts.length || showShelved ? metaRailHtml() : ''; return; }
-  const open = railTagsOpenSet();
-  const only = activeTopics.size === 1 ? [...activeTopics][0] : null;
-  const groups = headingGroups(counts);
-  const org = railOrganise;
-  const app = document.getElementById('app');
-  if (app) app.classList.toggle('tags-organising', org);
-  const hid = hiddenInForce();
-  const asPicked = tagCountsAsPicked();
-  const shownN = norm => asPicked.byTag.get(norm) || 0;
-  // While a search or a non-tag filter is on, tags with nothing to show leave
-  // the column (Stewart, 8 Dec: "1. seems good probs with some sort of warning
-  // that a filter is on?"). A picked tag always stays, so it can be unpicked;
-  // Organise always shows everything.
-  const trim = (asPicked.narrowed || keptOnly) && !org;
-  const keepNorm = norm => tagListed(norm) && (!asPicked.narrowed || shownN(norm) > 0 || activeTopics.has(norm));
-  const inUse = hiddenTagsInUse();
-  const leftOut = trim ? [...counts.keys()].filter(n => !keepNorm(n)).length : 0;
-  const eye = (attr, val, off, what) => `<button type="button" class="ob-railmore ob-raileye" ${attr}="${escapeAttr(val)}" aria-pressed="${off}" aria-label="${off ? 'Show' : 'Hide'} ${escapeAttr(what)}" title="${off ? 'Hidden from the list. Press to show ' + escapeAttr(what) + ' again' : 'Hide ' + escapeAttr(what) + ' from the list (remembered on this device)'}"><i class="ph ${off ? 'ph-eye-slash' : 'ph-eye'}"></i></button>`;
-  const tagRow = (norm, v, depth, heading) => `<div class="ob-railrow${depth ? ' is-sub' : ''}${hiddenTopics.has(norm) ? ' is-hidden' : ''}${shownN(norm) ? '' : ' is-empty'}"${org ? ` draggable="true" data-drag-tag="${escapeAttr(v.label)}" data-drop-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"` : ''}><button type="button" class="ob-railtag${depth ? ' is-sub' : ''}" data-tag="${escapeAttr(norm)}" data-label="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}"${only === norm && !org ? ' aria-current="true"' : ''} title="${org ? escapeAttr(v.label) + ': drag onto a heading or another tag, or press ⋯' : (hiddenTopics.has(norm) ? escapeAttr(v.label) + ' is hidden from the list. Click to show just its notes' : 'Show notes tagged ' + escapeAttr(v.label))}">${org ? '<i class="ph ph-dots-six-vertical ob-grip" aria-hidden="true"></i>' : ''}<span class="ob-railtag__hash" aria-hidden="true">#</span><span class="ob-railtag__name">${escapeHtml(v.label)}</span>${hiddenTopics.has(norm) && !org ? '<i class="ph ph-eye-slash ob-railtag__off" aria-label="hidden"></i>' : ''}<span class="ob-railtag__n"${shownN(norm) !== v.n ? ` title="${shownN(norm)} of its ${v.n} notes show with your search, filters and hidden tags"` : ''}>${shownN(norm)}</span></button>${org ? eye('data-hide-tag', norm, hiddenTopics.has(norm), '#' + v.label) : ''}${org ? `<button type="button" class="ob-railmore" data-edit-tag="${escapeAttr(v.label)}" data-in-heading="${escapeAttr(heading)}" aria-label="Move or change ${escapeAttr(v.label)}" title="Move or change"><i class="ph ph-dots-three"></i></button>` : ''}</div>`;
-  host.innerHTML = `<div class="o-rail__group ob-railtags__head"${org ? ' data-drop-top' : ''}>${host.classList.contains('on-phone') ? '' : 'Tags'}<span class="ob-railtags__acts">${activeTopics.size && !org && !hid.tags.length ? '<button type="button" class="ob-railtags__clear" data-tags-clear>Show all</button>' : ''}<button type="button" class="ob-railtags__clear" data-organise aria-pressed="${org}" title="${org ? 'Finish organising' : 'Move tags between headings, put tags under tags, rename headings'}">${org ? 'Done' : 'Organise'}</button>${host.classList.contains('on-phone') ? '<button type="button" class="lh-top ob-railtags__close" data-tags-close aria-expanded="true" title="Close tags">Tags</button>' : ''}</span></div>`
-    + (hid.tags.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>Hiding ${hid.tags.length} ${hid.tags.length === 1 ? 'tag' : 'tags'} · ${hid.notes} ${hid.notes === 1 ? 'note' : 'notes'}</span><button type="button" class="ob-railtags__clear" data-tags-unhide title="See their notes for now. What you hid is kept.">Show hidden</button></div>` : '')
-    + (peekHidden && inUse.length ? `<div class="ob-railtags__hidden"><i class="ph ph-eye" aria-hidden="true"></i><span>Showing ${inUse.length} hidden ${inUse.length === 1 ? 'tag' : 'tags'} for now</span><button type="button" class="ob-railtags__clear" data-tags-rehide title="Hide them again">Hide again</button></div>` : '')
-    + (org && inUse.length ? `<div class="ob-railtags__kept"><button type="button" class="ob-railtags__clear" data-tags-forget>Unhide all ${inUse.length}</button></div>` : '')
-    + (trim && asPicked.narrowed ? `<div class="ob-railtags__filtered" role="status"><i class="ph ph-funnel" aria-hidden="true"></i><span><b>Filter on</b>${otherFiltersInWords() ? ': ' + escapeHtml(otherFiltersInWords()) : ''}. Only tags with notes in it are shown${leftOut ? ' (' + leftOut + ' left out)' : ''}.</span><button type="button" class="ob-railtags__clear" data-tags-filters-clear title="Take off every filter and the search">Clear filter</button></div>` : '')
-    + (org ? '<p class="ob-railtags__hint">Drag a tag onto a heading, or onto another tag to put it underneath. Drag a heading onto another heading, or up here for the top level. Or use ⋯. The eye hides a tag’s notes from the list until you show them again.</p>' : '')
-    + groups.filter(g => !trim || g.allNorms.some(keepNorm)).map(g => {
-    const isOpen = org || open.has(g.heading) || g.tags.some(([n]) => n === only);
-    const inGroup = new Set(g.tags.map(([n]) => n));
-    const under = (norm) => { const p = parentTagOf(norm); return p && p !== norm && inGroup.has(p) ? p : null; };
-    const kids = (n) => g.tags.filter(([k]) => under(k) === n && (!trim || keepNorm(k)));
-    const rows = isOpen ? g.tags.filter(([n]) => !under(n) && (!trim || keepNorm(n) || kids(n).length)).map(([n, v]) =>
-      tagRow(n, v, 0, g.heading) + kids(n).map(([k, kv]) => tagRow(k, kv, 1, g.heading)).join('')).join('') : '';
-    const real = g.placed !== false && g.heading !== 'No heading yet';
-    const own = g.tags.map(([n]) => n);
-    const headOff = own.length > 0 && own.every(n => hiddenTopics.has(n));
-    return `<div class="ob-railhead${g.depth ? ' is-sub' : ''}${headOff ? ' is-hidden' : ''}" style="--depth:${g.depth || 0}">
-      <div class="ob-railrow"${org && real ? ` draggable="true" data-drag-heading="${escapeAttr(g.heading)}" data-drop-heading="${escapeAttr(g.heading)}"` : ''}>
-      <button type="button" class="ob-railhead__btn" data-heading="${escapeAttr(g.heading)}" aria-expanded="${isOpen}">
-        <i class="ph ${org && real ? 'ph-dots-six-vertical ob-grip' : 'ph-caret-right'}" aria-hidden="true"></i><span>${escapeHtml(g.heading)}</span><span class="ob-railtag__n">${asPicked.forHeading(g.allNorms)}</span></button>
-      ${org && own.length ? eye('data-hide-heading', g.heading, headOff, 'every tag under ' + g.heading) : ''}
-      ${org && real ? `<button type="button" class="ob-railmore" data-edit-heading="${escapeAttr(g.heading)}" aria-label="Change heading ${escapeAttr(g.heading)}" title="Rename, move or set Personal/Work"><i class="ph ph-dots-three"></i></button>` : ''}</div>
-      ${rows}</div>`;
-  }).join('') + (org ? '' : metaRailHtml());
-}
-
-document.addEventListener('click', e => {
-  const host = e.target.closest && e.target.closest('#railTags');
-  if (!host) return;
-  // Phone: close the tags from the top as well as from the Tags button under
-  // them (9 Dec 2026, Stewart).
-  if (e.target.closest('[data-tags-close]')) { if (railOrganise) { railOrganise = false; renderRailTags(); } setFiltersOpen(false); return; }
-  if (e.target.closest('[data-organise]')) { railOrganise = !railOrganise; renderRailTags(); return; }
-  if (e.target.closest('[data-system-notes]')) { toggleSystemNotes(); return; }
-  const meta = e.target.closest('[data-meta]');
-  if (meta) {
-    const phone = isPhone();
-    if (phone) setFiltersOpen(false);
-    toggleMetaFilter(meta.dataset.meta, meta.dataset.metaVal);
-    if (phone) revealListOnPhone();
-    return;
-  }
-  if (e.target.closest('[data-tags-unhide]')) { setPeekHidden(true); return; }
-  if (e.target.closest('[data-tags-rehide]')) { setPeekHidden(false); return; }
-  if (e.target.closest('[data-tags-kept]')) { setKeptOnly(!keptOnly); return; }
-  if (e.target.closest('[data-tags-forget]')) { unhideEveryTag(); return; }
-  if (e.target.closest('[data-tags-filters-clear]')) { clearAllFilters(); return; }
-  const hideTag = e.target.closest('[data-hide-tag]');
-  if (hideTag) { const n = hideTag.dataset.hideTag; setTopicsHidden([n], !hiddenTopics.has(n)); return; }
-  const hideHead = e.target.closest('[data-hide-heading]');
-  if (hideHead) {
-    const g = headingGroups(topicCounts()).find(x => x.heading === hideHead.dataset.hideHeading);
-    const own = g ? g.tags.map(([n]) => n) : [];
-    if (own.length) setTopicsHidden(own, !own.every(n => hiddenTopics.has(n)));
-    return;
-  }
-  const editTag = e.target.closest('[data-edit-tag]');
-  if (editTag) { openTagPlaceDialog('tag', editTag.dataset.editTag, editTag.dataset.inHeading); return; }
-  const editHead = e.target.closest('[data-edit-heading]');
-  if (editHead) { openTagPlaceDialog('heading', editHead.dataset.editHeading); return; }
-  if (railOrganise) {
-    const t = e.target.closest('[data-label]');
-    if (t) { openTagPlaceDialog('tag', t.dataset.label, t.dataset.inHeading); return; }
-    if (e.target.closest('[data-heading]')) return;
-  }
-  const head = e.target.closest('[data-heading]');
-  if (head) {
-    const set = railTagsOpenSet(), h = head.dataset.heading;
-    if (set.has(h)) set.delete(h); else set.add(h);
-    saveRailTagsOpen(); renderRailTags();
-    return;
-  }
-  const clear = e.target.closest('[data-tags-clear]');
-  const tag = e.target.closest('[data-tag]');
-  if (!clear && !tag) return;
-  if (viewMode !== 'notes') document.getElementById('modeNotes').click();
-  const norm = tag && tag.dataset.tag;
-  const already = norm && activeTopics.size === 1 && activeTopics.has(norm);
-  activeTopics = new Set(clear || already ? [] : [norm]);
-  const phone = isPhone() && !clear;
-  if (phone) setFiltersOpen(false);
-  applyFilters();
-  if (phone) revealListOnPhone();
-});
 
 // Every filter but the tags: kind, person, author, source.
 function passesOtherFilters(t) {
@@ -6093,7 +5979,8 @@ function tagCountsAsPicked() {
 }
 
 function applyFilters() {
-  try { renderRailTags(); } catch (_) { /* the rail tags must never stop the list */ }
+  tagCountsCache = null;
+  try { refreshTagsScreen(); } catch (_) { /* the Tags page must never stop the list */ }
   const base = searchMode ? displayed.baseResults : allThoughts;
   let filtered = base.filter(t => inNotesView(t) && !hiddenByTags(t) && passesOtherFilters(t));
   if (activeTopics.size > 0) {
@@ -6207,7 +6094,7 @@ function describeFilters() {
     }
     rest = [...rest];
     if (rest.length) parts.push(rest.length > 4 ? rest.length + ' tags'
-      : rest.map(t => '#' + ((counts.get(t) || {}).label || t)).join(' '));
+      : rest.map(t => (counts.get(t) || {}).label || t).join(' '));
   }
   [...activeTypes].forEach(t => parts.push(typeStyle(t === '__unfiled__' ? null : t).label));
   [...activeAuthors, ...activePeople, ...activeSources].forEach(v => parts.push(v));
@@ -6269,7 +6156,7 @@ function noteCardGrid(items) {
       <span class="o-card__title">${escapeHtml(t.title || snippet.slice(0, 80) || 'Untitled')}</span>
       ${t.author ? `<span class="note-card-author">${escapeHtml(t.author)}</span>` : ''}
       ${t.title && snippet ? `<span class="o-card__text">${escapeHtml(snippet)}</span>` : ''}
-      <span class="o-meta o-num note-card-foot">${escapeHtml(formatDate(t.created_at))}${(t.topics || []).length ? `<span class="card-row-tag">#${escapeHtml(t.topics[0])}</span>` : ''}</span>`;
+      <span class="o-meta o-num note-card-foot">${escapeHtml(formatDate(t.created_at))}${rowTagsHtml(t)}</span>`;
     card.addEventListener('click', () => {
       if (editingId && t.id !== editingId) openReference(t);
       else if (!editingId) selectThought(t);
@@ -6331,7 +6218,7 @@ function renderMainList(items, homeF) {
         <span class="result-date">${formatDate(t.created_at)}</span></span>
       <span class="result-title">${escapeHtml(t.title || (t.content || '').replace(/\s+/g, ' ').slice(0, 140))}</span>
       ${t.author ? `<span class="result-author">${escapeHtml(t.author)}</span>` : ''}
-      ${(t.topics || []).length ? `<span class="result-tags">${escapeHtml(t.topics.slice(0, 6).map(x => '#' + x).join('  '))}</span>` : ''}`;
+      ${(t.topics || []).length ? `<span class="result-tags">${rowTagsHtml(t)}</span>` : ''}`;
     row.addEventListener('click', () => selectThought(t));
     rows.appendChild(row);
   });
@@ -6369,7 +6256,7 @@ function activeTopicChips() {
       }
     });
   }
-  rest.forEach(n => out.push({ label: '#' + ((counts.get(n) || {}).label || n), norms: [n] }));
+  rest.forEach(n => out.push({ label: (counts.get(n) || {}).label || n, norms: [n] }));
   return out;
 }
 
@@ -6420,7 +6307,7 @@ function listHeadHtml(n) {
     '<button type="button" data-lh-view="list" aria-pressed="' + !cardView + '">List</button>' +
     '<button type="button" data-lh-view="cards" aria-pressed="' + cardView + '">Cards</button></span>' +
     // Opens the folded filters at the top of the drawer (5 Nov 2026).
-    '<button type="button" class="lh-top" data-lh-top aria-controls="facetBar">' + (isPhone() ? 'Tags' : 'Filter') + '</button></div>';
+    '<button type="button" class="lh-top" data-lh-top aria-controls="facetBar">Filter</button></div>';
 }
 
 listScroll.addEventListener('click', (e) => {
@@ -6461,7 +6348,7 @@ function renderNotesHead(n) {
   notesHeadBox.innerHTML =
     '<span class="nh-count o-num">' + n + ' note' + (n === 1 ? '' : 's') + '</span>' +
     '<button type="button" class="nh-filter" data-nh-filter aria-expanded="' + open + '" aria-controls="facetBar">' +
-      '<i class="ph ' + (isPhone() ? 'ph-hash' : 'ph-funnel-simple') + '" aria-hidden="true"></i><span>' + (isPhone() ? 'Tags' : 'Filter') + '</span>' +
+      '<i class="ph ' + 'ph-funnel-simple' + '" aria-hidden="true"></i><span>Filter</span>' +
       (inForce > 0 ? '<span class="nh-n o-num">' + inForce + '</span>' : '') + '</button>' +
     '<span class="nh-views" role="group" aria-label="Show notes as">' +
       '<button type="button" data-lh-view="list" aria-pressed="' + !cardView + '"><i class="ph ph-list" aria-hidden="true"></i>List</button>' +
@@ -6485,7 +6372,7 @@ function syncNotesLayout() {
   notesHeadBox.hidden = viewMode !== 'notes';
   if (viewMode !== 'notes' && drawerEl.classList.contains('filters-open')) setFiltersOpen(false);
 }
-window.matchMedia('(max-width: 760px)').addEventListener('change', () => { syncNotesLayout(); renderList(displayed, searchMode); try { renderRailTags(); } catch (_) {} });
+window.matchMedia('(max-width: 760px)').addEventListener('change', () => { syncNotesLayout(); renderList(displayed, searchMode); refreshTagsScreen(); });
 
 // Back from a note on a phone lands where you were in the list. The drawer is
 // hidden while the note shows, and a hidden box forgets how far it had
@@ -6592,7 +6479,7 @@ function renderList(items, isSearch) {
         <div class="card-row-meta">
           <span class="card-row-date">${listDate(t.created_at)}</span>
           <span class="card-row-type">${style.label}</span>
-          ${(t.topics || []).length ? `<span class="card-row-tag">#${escapeHtml(t.topics[0])}</span>` : ''}
+          ${rowTagsHtml(t)}
           ${isPinned(t) ? '<span class="card-row-shelf">pinned</span>' : t.shelved ? '<span class="card-row-shelf">bookkeeping</span>' : ''}
         </div>
       </div>
@@ -6742,6 +6629,7 @@ const SCREEN_SHOWS = {
   more: () => showMoreScreen(),
   settings: () => showSettingsScreen(),
   system: () => showSystemScreen(),
+  tags: () => showTagsScreen(),
   books: () => showBooksScreen('home'),
   ...Object.fromEntries(['read', 'reading', 'want', 'log', 'add', 'form'].map(t => ['books-' + t, () => showBooksScreen(t)])),
   'books-library': () => showBooksScreen('read'),
@@ -6765,6 +6653,7 @@ function restoreNav(state) {
     if (state.view && state.view !== viewMode) setViewMode(state.view);
     if (SCREEN_SHOWS[state.screen]) SCREEN_SHOWS[state.screen]();
     else if (/^books-at-(note|line)-/.test(state.screen)) { const m = /^books-at-(note|line)-(.+)$/.exec(state.screen); openBook(m[1], m[2]); }
+    else if (/^tags-[gt]-/.test(state.screen)) { const at = state.screen.slice(7); if (state.screen[5] === 't') showTagsScreen(null, at); else showTagsScreen(at); }
     else if (/^app-/.test(state.screen)) showAppScreen(state.screen.slice(4));
     else if (SECTION_SCREENS[state.screen]) showSectionScreen(state.screen);
     return;
@@ -6840,8 +6729,8 @@ pageBack.addEventListener('click', () => {
 });
 function placePageBack() {
   const st = history.state && history.state.ob ? history.state : null;
-  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : b.getClientRects().length > 0);
-  const skip = !st || !st.depth || !main.firstElementChild || own || /^(books|app-health)$/.test(st.screen || '')
+  const own = [...main.querySelectorAll('.own-back, .note-clean-back, .lst-back, .back-btn, .ex-back')].some(b => b.checkVisibility ? b.checkVisibility({ visibilityProperty: true }) : b.getClientRects().length > 0);
+  const skip = !st || !st.depth || !main.firstElementChild || own || /^(books|app-health|tags(-.*)?)$/.test(st.screen || '')
     || main.querySelector('.empty-state, .more-screen:not(.section-screen) > .more-title');
   if (skip) { if (pageBack.parentNode) pageBack.remove(); return; }
   if (main.firstElementChild !== pageBack) main.prepend(pageBack);
@@ -7057,7 +6946,7 @@ function selectThought(t, mark) {
     ? `<button class="field-tag-btn" data-source="${escapeAttr(t.source)}" type="button">${escapeHtml(t.source)}</button>`
     : '<span class="field-value empty">—</span>';
   const tagsHtml = t.topics.length
-    ? '<div class="field-tags">' + t.topics.map(tag => `<button class="field-tag-btn" data-topic="${escapeAttr(tag)}" type="button">#${escapeHtml(tag)}</button>`).join('') + '</div>'
+    ? '<div class="field-tags">' + t.topics.map(tag => tagLabelHtml(tag, { button: true, small: true, attrs: `data-tag-page="${escapeAttr(tag)}"` })).join('') + '</div>'
     : '<span class="field-value empty">—</span>';
   const urlHtml = t.source_url
     ? `<a href="${escapeAttr(t.source_url)}" target="_blank" rel="noopener">${escapeHtml(t.source_url)}</a>`
@@ -7108,11 +6997,12 @@ function selectThought(t, mark) {
       <div class="note-clean-bar">
         <button type="button" class="note-clean-back" id="noteCleanBack">${escapeHtml(noteReturn && noteReturn.id === t.id ? noteReturn.label : backToListLabel())}</button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanEdit" title="Edit in the writing view: Focus, Add photo, Transcribe, Record" aria-label="Edit this note"><i class="ph ph-pencil-simple" aria-hidden="true"></i><span class="icon-btn-word">Edit</span></button>
-        <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
+        <button type="button" class="icon-btn icon-btn--word" id="noteCleanShow" title="Title, tags, author, date, source and URL, ready to change" aria-label="Details: title, tags and more"><i class="ph ph-info" aria-hidden="true"></i><span class="icon-btn-word">Details</span></button>
         <button type="button" class="icon-btn icon-btn--word" id="noteCleanExport" title="Print, save as PDF, or save as a web page" aria-label="Export or print this note"><i class="ph ph-printer" aria-hidden="true"></i><span class="icon-btn-word">Export</span></button>
         <div class="note-more">
           <button type="button" class="icon-btn" id="noteCleanMore" aria-haspopup="true" aria-expanded="false" title="Task, journal, delete" aria-label="More actions"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
           <div class="note-more-menu" id="noteCleanMenu" hidden>
+            <button type="button" class="icon-btn icon-btn--word" data-clean-go="noteTagAdd"><i class="ph ph-tag" aria-hidden="true"></i><span class="icon-btn-word">Add tags</span></button>
             <button type="button" class="icon-btn icon-btn--word" data-clean-go="toTaskBtn"><i class="ph ph-check-square" aria-hidden="true"></i><span class="icon-btn-word">Task</span></button>
             ${isJournalEntry(t) ? '' : '<button type="button" class="icon-btn icon-btn--word" data-clean-go="toJournalBtn"><i class="ph ph-book-open-text" aria-hidden="true"></i><span class="icon-btn-word">Journal</span></button>'}
             <button type="button" class="icon-btn icon-btn--word note-more-delete" data-clean-go="deleteBtn"><i class="ph ph-trash" aria-hidden="true"></i><span class="icon-btn-word">Delete</span></button>
@@ -7121,6 +7011,7 @@ function selectThought(t, mark) {
         <button type="button" class="icon-btn icon-btn--word note-full-btn" id="noteFullBtn" title="Just the note, filling the screen. Write there to edit; Close comes back here."><i class="ph ph-arrows-out" aria-hidden="true"></i><span class="icon-btn-word">Full page</span></button>
       </div>
       <h1 class="note-clean-title">${escapeHtml(t.title || t.content.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled note')}</h1>
+      ${noteTagsHtml(t)}
       ${bookStripHtml(t)}
       <div class="note-colour-row">
         <span class="note-colour-label">Card colour</span>
@@ -7358,16 +7249,6 @@ function selectThought(t, mark) {
     });
   });
 
-  main.querySelectorAll('[data-topic]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tag = btn.getAttribute('data-topic');
-      // Open the topics dropdown at this tag's letter, so the filter you just
-      // switched on is visible rather than hidden inside a closed control.
-      openFacet = 'topics';
-      topicLetter = (tag.trim()[0] || '').toUpperCase();
-      filterToSingleValue(activeTopics, tag);
-    });
-  });
   const authorBtn = main.querySelector('[data-author]');
   if (authorBtn) authorBtn.addEventListener('click', () => filterToSingleValue(activeAuthors, authorBtn.getAttribute('data-author')));
   const sourceBtn = main.querySelector('[data-source]');
@@ -7924,7 +7805,7 @@ function tagChipField(input) {
     const k = known();
     list.innerHTML = tags.map((t, i) => {
       const isNew = !k.has(t.toLowerCase());
-      return `<span class="tag-chip${isNew ? ' is-new' : ''}" title="${isNew ? 'New tag: not used on any other note yet' : escapeAttr(t)}">#${escapeHtml(t)}${isNew ? '<span class="tag-chip__new">new</span>' : ''}<button type="button" class="tag-chip__x" data-rm="${i}" aria-label="Remove tag ${escapeAttr(t)}">×</button></span>`;
+      return `<span class="tl tag-chip${isNew ? ' is-new' : ''}" data-hue="${tagHue(t)}" title="${isNew ? 'New tag: not used on any other note yet' : escapeAttr(t)}">${escapeHtml(t)}${isNew ? '<span class="tag-chip__new">new</span>' : ''}<button type="button" class="tag-chip__x" data-rm="${i}" aria-label="Remove tag ${escapeAttr(t)}">×</button></span>`;
     }).join('');
     entry.placeholder = tags.length ? 'Add a tag…' : (suggestLater ? 'Add tags, or leave empty to have them suggested after saving' : 'Add a tag…');
   }
@@ -9194,7 +9075,6 @@ document.getElementById('shelfToggle').addEventListener('click', () => {
   showShelved = !showShelved;
   try { localStorage.setItem('ob.showShelved', showShelved ? '1' : '0'); } catch (e) { /* storage blocked */ }
   renderShelfToggle();
-  try { renderRailTags(); } catch (_) {}
   if (searchMode && lastSearchQuery) runSearch(lastSearchQuery);
   else loadAll();
 });
@@ -10435,7 +10315,7 @@ function renderTagDraft() {
   } else {
     importTagRow.innerHTML = tagDraft.map(function (t, i) {
       const isNew = tagOriginal.indexOf(t) === -1;
-      return '<span class="import-tag' + (isNew ? ' is-new' : '') + '">' + escapeHtml(t) +
+      return '<span class="tl import-tag' + (isNew ? ' is-new' : '') + '" data-hue="' + tagHue(t) + '">' + escapeHtml(t) +
              '<button type="button" data-tag-index="' + i + '" ' +
              'aria-label="Remove ' + escapeAttr(t) + '">&times;</button></span>';
     }).join('');
@@ -14635,6 +14515,8 @@ function openFromLink() {
 // and Health joined it); and Settings, a screen of its own for the things a
 // device needs now and then (colours, refresh, lock).
 const MORE_ITEMS = [
+  // 31 Dec 2026 (Stewart): the way in on a phone, with the tag icon at the top of Notes.
+  ['tags', 'ph-tag', 'Tags', 'Groups, tags and their notes'],
   // 31 Dec 2026 (Stewart): Today went, so Lists came back here, with To do
   // inside it. Journal is the switch at the top of Notes.
   ['modeLists', 'ph-list-checks', 'Lists', 'To do, shopping, packing and the rest'],
@@ -14664,7 +14546,7 @@ const SETTINGS_ITEMS = [
 
 // The square behind each icon takes a colour from the family; it only helps the
 // eye find a row and means nothing else (30 Dec 2026).
-const MORE_COLOUR = { trips: 'blue', money: 'sand', health: 'violet', books: 'violet', statsBtn: 'blue', usage: 'sand' };
+const MORE_COLOUR = { tags: 'violet', trips: 'blue', money: 'sand', health: 'violet', books: 'violet', statsBtn: 'blue', usage: 'sand' };
 
 function moreStonesHtml(items) {
   return `<div class="o-stones">${items.map(([id, icon, label, sub, url]) => {
@@ -14683,6 +14565,7 @@ function moreStonesHtml(items) {
 
 function moreItemsShown(list) {
   return list.filter(([id]) => {
+    if (id === 'tags') return isPhone();   // on a computer it is in the rail
     if (id === 'ask' || id === 'system' || id === 'usage' || SECTION_SCREENS[id]) return true;
     if (id === 'speakNote') return !!micButtonHtml();
     if (id === 'recordNote') return CAN_RECORD;
@@ -14935,6 +14818,7 @@ function wireMoreButtons() {
     if (id === 'settings') { showSettingsScreen(); return; }
     if (id === 'ask') { window.obAskOpen(); return; }
     if (id === 'system') { showSystemScreen(); return; }
+    if (id === 'tags') { showTagsScreen(); return; }
     if (/^mode/.test(id)) {
       // Lists: always its first page, with no list open.
       if (!confirmLeavingEdit()) return;
@@ -17968,6 +17852,7 @@ document.querySelectorAll('#rail [data-go], #tabbar [data-go]').forEach(b => b.a
   const id = b.dataset.go;
   if (id === 'more') { showMoreScreen(); return; }
   if (id === 'books') { showBooksScreen('home'); return; }
+  if (id === 'tags') { showTagsScreen(); return; }
   // Already in it: leave it as it is rather than load it again.
   if (id === 'health') { if (!main.querySelector('[data-screen-app="health"]')) showAppScreen('health'); return; }
   if (SECTION_SCREENS[id]) { showSectionScreen(id); return; }
@@ -18302,14 +18187,20 @@ async function tagPlaceDo(name, args, note) {
   await loadTopicHeadings();
   railToast(note || text);
 }
-function railToast(text) {
+function railToast(text, act) {
   let t = document.getElementById('railToast');
   if (!t) { t = document.createElement('div'); t.id = 'railToast'; t.className = 'ob-railtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = text; t.hidden = false;
-  clearTimeout(railToast.timer); railToast.timer = setTimeout(() => { t.hidden = true; }, 4000);
+  if (act) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ob-railtoast__act'; b.textContent = act.label;
+    b.addEventListener('click', () => { t.hidden = true; act.go(); });
+    t.appendChild(b);
+  }
+  clearTimeout(railToast.timer); railToast.timer = setTimeout(() => { t.hidden = true; }, act ? 8000 : 4000);
 }
 
-function openTagPlaceDialog(kind, name, inHeading) {
+function openTagPlaceDialog(kind, name, start) {
   const heads = allHeadingNames();
   const opt = (v, label, sel) => `<option value="${escapeAttr(v)}"${sel ? ' selected' : ''}>${escapeHtml(label)}</option>`;
   let body = '';
@@ -18317,10 +18208,10 @@ function openTagPlaceDialog(kind, name, inHeading) {
     const placed = topicHeadings && topicHeadings.get(name.trim().toLowerCase());
     const cur = placed ? placed.heading : '';
     const parent = placed && placed.parent ? placed.parent : '';
-    body = `<h3 id="tpTitle">Tag <span class="tp-tag">#${escapeHtml(name)}</span></h3>
-      <label class="tp-l" for="tpHeading">Heading</label>
-      <select id="tpHeading">${cur ? '' : opt('', 'Choose a heading…', true)}${heads.map(h => opt(h, h, h === cur)).join('')}${opt('__new', 'New heading…', false)}</select>
-      <input id="tpNewHeading" class="tp-in" placeholder="Name of the new heading" hidden>
+    body = `<h3 id="tpTitle">Move ${tagLabelHtml(name)}</h3>
+      <label class="tp-l" for="tpHeading">Group</label>
+      <select id="tpHeading">${cur ? '' : opt('', 'Choose a group…', true)}${heads.map(h => opt(h, h, h === cur)).join('')}${opt('__new', 'New group…', false)}</select>
+      <input id="tpNewHeading" class="tp-in" placeholder="Name of the new group" hidden>
       <label class="tp-l" for="tpParent">Sits under</label>
       <select id="tpParent"></select>
       <p class="tp-hint">Its own sub-tags move with it. Notes keep all their tags: this only changes where the tag is shelved.</p>`;
@@ -18328,7 +18219,7 @@ function openTagPlaceDialog(kind, name, inHeading) {
       const hv = d.querySelector('#tpHeading').value;
       const heading = hv === '__new' ? d.querySelector('#tpNewHeading').value.trim() : hv;
       const under = d.querySelector('#tpParent').value;
-      if (!heading && !under) { status.textContent = 'Choose a heading.'; return false; }
+      if (!heading && !under) { status.textContent = 'Choose a group.'; return false; }
       await tagPlaceDo('move_tag', under ? { topic: name, parent_topic: under } : { topic: name, heading, parent_topic: null });
       return true;
     }, d => {
@@ -18340,7 +18231,7 @@ function openTagPlaceDialog(kind, name, inHeading) {
           if (h && h.heading === hs.value && norm !== name.trim().toLowerCase()) inH.push(topicCounts().get(norm)?.label || norm);
         });
         inH.sort((a, b) => a.localeCompare(b));
-        ps.innerHTML = opt('', 'Nothing: the top of the heading', !parent) + inH.map(t => opt(t, '#' + t, t.toLowerCase() === parent.toLowerCase())).join('');
+        ps.innerHTML = opt('', 'Nothing: straight in the group', !parent) + inH.map(t => opt(t, t, t.toLowerCase() === parent.toLowerCase())).join('');
         if (hs.value === '__new') nh.focus();
       };
       hs.addEventListener('change', fill); fill();
@@ -18348,19 +18239,19 @@ function openTagPlaceDialog(kind, name, inHeading) {
   } else {
     const side = headingSides.get(name) || '';
     const parent = headingParents.get(name) || '';
-    body = `<h3 id="tpTitle">Heading</h3>
+    body = `<h3 id="tpTitle">Group</h3>
       <label class="tp-l" for="tpName">Name</label>
       <input id="tpName" class="tp-in" value="${escapeAttr(name)}">
       <label class="tp-l" for="tpUnder">Sits under</label>
-      <select id="tpUnder">${opt('', 'Nothing: a top-level heading', !parent)}${heads.filter(h => h !== name).map(h => opt(h, h, h === parent)).join('')}</select>
+      <select id="tpUnder">${opt('', 'Nothing: a group of its own', !parent)}${heads.filter(h => h !== name).map(h => opt(h, h, h === parent)).join('')}</select>
       <label class="tp-l" for="tpSide">Shows on</label>
       <select id="tpSide">${side ? '' : opt('', 'Both Personal and Work', true)}${opt('personal', 'Personal', side === 'personal')}${opt('work', 'Work', side === 'work')}</select>
-      <p class="tp-hint">Its tags and sub-headings go with it. A heading under another takes that heading's side.</p>`;
+      <p class="tp-hint">Its tags and the groups under it go with it. A group under another takes that group’s side.</p>`;
     host(body, async (d, status) => {
       const rename = d.querySelector('#tpName').value.trim();
       const under = d.querySelector('#tpUnder').value;
       const sv = d.querySelector('#tpSide').value;
-      if (!rename) { status.textContent = 'Give the heading a name.'; return false; }
+      if (!rename) { status.textContent = 'Give the group a name.'; return false; }
       const args = { heading: name };
       if (rename !== name) args.rename_to = rename;
       if (under !== parent) args.parent = under || null;
@@ -18372,7 +18263,7 @@ function openTagPlaceDialog(kind, name, inHeading) {
   }
   function host(html, save, wire) {
     const wrap = document.createElement('div');
-    wrap.className = 'ob-tpwrap';
+    wrap.className = 'ob-tpwrap fam';
     wrap.innerHTML = `<form class="ob-tpdialog" role="dialog" aria-modal="true" aria-labelledby="tpTitle">${html}
       <p class="tp-status" role="status"></p>
       <div class="tp-acts"><button type="button" class="o-btn" data-tp-cancel>Cancel</button><button type="submit" class="o-btn o-btn--primary">Save</button></div></form>`;
@@ -18391,16 +18282,16 @@ function openTagPlaceDialog(kind, name, inHeading) {
       catch (err) { status.textContent = err.message; }
       finally { btn.disabled = false; }
     });
-    (d.querySelector('select, input') || d).focus();
+    ((start && d.querySelector('#' + start)) || d.querySelector('select, input') || d).focus();
   }
 }
 
-// Drag and drop in Organise mode.
+// Drag a tag onto a group or another tag, a group onto a group or the top.
 (() => {
   let drag = null;
-  const host = () => document.getElementById('railTags');
+  const host = () => main.querySelector('.tags-screen');
   document.addEventListener('dragstart', e => {
-    const row = e.target.closest && e.target.closest('#railTags [draggable="true"]');
+    const row = e.target.closest && e.target.closest('.tags-screen [draggable="true"]');
     if (!row) return;
     drag = row.dataset.dragTag ? { kind: 'tag', name: row.dataset.dragTag } : { kind: 'heading', name: row.dataset.dragHeading };
     e.dataTransfer.effectAllowed = 'move';
@@ -18413,7 +18304,7 @@ function openTagPlaceDialog(kind, name, inHeading) {
   });
   const target = e => {
     if (!drag || !e.target.closest) return null;
-    const t = e.target.closest('#railTags [data-drop-heading], #railTags [data-drop-tag], #railTags [data-drop-top]');
+    const t = e.target.closest('.tags-screen [data-drop-heading], .tags-screen [data-drop-tag], .tags-screen [data-drop-top]');
     if (!t) return null;
     if (drag.kind === 'heading' && t.dataset.dropTag) return null;
     if (drag.kind === 'tag' && t.dataset.dropTop !== undefined) return null;
@@ -18438,6 +18329,472 @@ function openTagPlaceDialog(kind, name, inHeading) {
     } catch (err) { railToast(err.message); }
   });
 })();
+
+// ---------- Tags, a place of their own (31 Dec 2026) ----------
+// Stewart: "tags looks messy on desktop and would benefit from being its own
+// menu option with a separate page". Groups (the headings of topic_headings),
+// then the tags in one, then the notes under a tag: three panels on a
+// computer, one page at a time on a phone. A tag is a small solid label in its
+// group's colour everywhere it shows. Tags used to be a tree in the rail with
+// an Organise mode; dragging, the hidden tags and the dialogs came from there.
+const TAG_HUES = ['violet', 'teal', 'green', 'sea', 'ochre', 'moss', 'clay', 'indigo', 'slate', 'brown', 'brick'];
+const GROUP_LOOK = {
+  'traditions': ['violet', 'ph-yin-yang'], 'practice': ['teal', 'ph-flower-lotus'], 'mindfulness teacher training': ['teal', 'ph-chalkboard-teacher'],
+  'mind & body': ['green', 'ph-heartbeat'], 'nonduality & spirituality': ['violet', 'ph-infinity'], 'ideas & society': ['sea', 'ph-lightbulb'],
+  'books & writing': ['ochre', 'ph-book-open'], 'science and nature': ['moss', 'ph-leaf'], 'home & money': ['clay', 'ph-house-line'],
+  'family & life': ['brick', 'ph-users'], 'family history': ['brown', 'ph-tree-structure'], 'work & career': ['slate', 'ph-briefcase'],
+  'work projects': ['slate', 'ph-kanban'], 'ai': ['indigo', 'ph-sparkle'], 'ai products': ['indigo', 'ph-cube'], 'personal projects': ['sea', 'ph-hammer'],
+  'person notes': ['slate', 'ph-user'],
+};
+const NO_GROUP = 'No group yet';
+function groupLook(name) {
+  const k = String(name || '').trim().toLowerCase();
+  if (!k || name === NO_GROUP) return ['slate', 'ph-tag'];
+  if (GROUP_LOOK[k]) return GROUP_LOOK[k];
+  // A group made later always gets the same colour, worked out from its name.
+  let n = 0;
+  for (const c of k) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return [TAG_HUES[n % TAG_HUES.length], 'ph-folder-simple'];
+}
+const tagNorm = x => String(x || '').trim().toLowerCase();
+const tagGroup = norm => { const h = topicHeadings && topicHeadings.get(norm); return h ? h.heading : NO_GROUP; };
+const tagHue = label => groupLook(tagGroup(tagNorm(label)))[0];
+// The label itself. o: small, off (pale: not on this note yet), tag/attrs for a button.
+function tagLabelHtml(label, o = {}) {
+  const el = o.button ? 'button type="button"' : 'span';
+  return `<${el} class="tl${o.small ? ' tl--sm' : ''}${o.off ? ' tl--off' : ''}" data-hue="${tagHue(label)}"${o.attrs ? ' ' + o.attrs : ''}>${o.icon ? `<i class="ph ${o.icon}" aria-hidden="true"></i>` : ''}<span>${escapeHtml(label)}</span>${o.after || ''}</${el.split(' ')[0]}>`;
+}
+// At most two on a row of a list; the pin has its own mark there.
+const rowTagsHtml = t => (t.topics || []).filter(x => tagNorm(x) !== 'pinned').slice(0, 2).map(x => tagLabelHtml(x, { small: true })).join('');
+
+let tagsAt = { group: null, tag: null };
+let tagsFind = '', tagsShowHidden = false, tagsLimit = 60;
+let tagsSort = 'group';
+try { tagsSort = localStorage.getItem('ob.tagsSort') || 'group'; } catch (_) {}
+
+// A tag's number is the notes its page shows: one kept back by another hidden
+// tag is not counted (the rule of 8 Dec 2026), unless hidden tags are shown.
+function tagsModel() {
+  const tags = new Map();
+  const get = (norm, label) => {
+    if (!tags.has(norm)) {
+      const h = topicHeadings && topicHeadings.get(norm);
+      tags.set(norm, { norm, label: (h && h.label) || label, group: tagGroup(norm), parent: parentTagOf(norm), hidden: hiddenTopics.has(norm), used: false, notes: [] });
+    }
+    return tags.get(norm);
+  };
+  noteThoughts().forEach(t => {
+    const seen = new Map();
+    (t.topics || []).forEach(x => { const n = tagNorm(x); if (n && !seen.has(n)) seen.set(n, x.trim()); });
+    const off = tagsShowHidden ? [] : [...seen.keys()].filter(n => hiddenTopics.has(n));
+    seen.forEach((label, n) => { const e = get(n, label); e.used = true; if (!off.some(x => x !== n)) e.notes.push(t); });
+  });
+  if (topicHeadings) topicHeadings.forEach((h, n) => get(n, h.label || n));
+  const all = [...tags.values()];
+  const shown = all.filter(t => !t.used || tagsShowHidden || (!t.hidden && t.notes.length));
+  const groups = new Map();
+  const group = name => { if (!groups.has(name)) groups.set(name, { name, tags: [], depth: name === NO_GROUP ? 0 : headingDepth(name) }); return groups.get(name); };
+  shown.forEach(t => {
+    if (!t.used && t.hidden) return;
+    group(t.group).tags.push(t);
+    for (let p = headingParents.get(t.group), i = 0; p && i < 9; p = headingParents.get(p), i++) group(p);
+  });
+  const list = [...groups.values()];
+  list.forEach(g => {
+    g.tags.sort((a, b) => b.notes.length - a.notes.length || a.label.localeCompare(b.label));
+    const ids = new Map();
+    [g.name, ...headingDescendants(g.name)].forEach(n => groups.has(n) && groups.get(n).tags.forEach(t => t.notes.forEach(x => ids.set(x.id, x))));
+    g.notes = [...ids.values()];
+  });
+  const order = (a, b) => (a.name === NO_GROUP) - (b.name === NO_GROUP) || b.notes.length - a.notes.length || a.name.localeCompare(b.name);
+  const sorted = [], done = new Set();
+  const place = g => { if (done.has(g.name)) return; done.add(g.name); sorted.push(g); list.filter(c => headingParents.get(c.name) === g.name).sort(order).forEach(place); };
+  list.filter(g => !headingParents.has(g.name) || !groups.has(headingParents.get(g.name))).sort(order).forEach(place);
+  list.forEach(g => { if (!done.has(g.name)) sorted.push(g); });
+  return { tags, shown: shown.filter(t => t.used), groups: sorted, hidden: all.filter(t => t.used && !(!t.hidden && t.notes.length)).length };
+}
+
+const nNotes = n => n + (n === 1 ? ' note' : ' notes');
+const nTags = n => n + (n === 1 ? ' tag' : ' tags');
+const tagsScreenId = (group, tag) => tag ? 'tags-t-' + tag : group ? 'tags-g-' + group : 'tags';
+
+function showTagsScreen(group, tag) {
+  if (!confirmLeavingEdit()) return;
+  selectedIndex = null;
+  editingId = null;
+  closeReference();
+  tag = tag ? tagNorm(tag) : null;
+  const moved = tagsAt.group !== (group || null) || tagsAt.tag !== tag;
+  tagsAt = { group: tag ? tagGroup(tag) : group || null, tag };
+  if (moved) tagsLimit = 60;
+  recordScreen(tagsScreenId(group, tag));
+  if (!main.querySelector('.tags-screen')) {
+    tagsFind = '';
+    main.innerHTML = `<div class="more-screen section-screen tags-screen fam">
+      <header class="tg-head"><div class="tg-back"></div><div class="tg-title"></div>
+        <label class="tg-find"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="text" id="tagsFind" enterkeyhint="search" autocomplete="off" placeholder="Find a tag" aria-label="Find a tag"></label>
+        <button type="button" class="o-btn o-btn--primary tg-new" data-tg="new"><i class="ph ph-plus" aria-hidden="true"></i> New tag</button></header>
+      <div class="tg-cols"><section class="fam-p tg-groups" aria-label="Groups"></section><section class="fam-p tg-tags" aria-label="Tags"></section><section class="fam-p tg-notes" aria-label="Notes"></section></div>
+    </div>`;
+    main.querySelector('#tagsFind').addEventListener('input', e => { tagsFind = e.target.value; drawTags(); });
+    main.scrollTop = 0;
+  } else if (moved && isPhone()) { main.scrollTop = 0; tagsFind = ''; main.querySelector('#tagsFind').value = ''; }
+  drawTags(moved);
+  app.classList.add('detail-open');
+  syncNav('tags');
+}
+
+function tagRowHtml(t, sub) {
+  const on = tagsAt.tag === t.norm;
+  return `<div class="tg-row${sub ? ' is-sub' : ''}${on ? ' is-on' : ''}" draggable="${!isPhone()}" data-drag-tag="${escapeAttr(t.label)}" data-drop-tag="${escapeAttr(t.label)}">
+    <button type="button" class="tg-go" data-tg-tag="${escapeAttr(t.norm)}"${on ? ' aria-current="true"' : ''}>${tagLabelHtml(t.label, { off: !t.used })}${t.hidden ? '<i class="ph ph-eye-slash" role="img" aria-label="Hidden"></i>' : ''}<span class="tg-n">${t.used ? t.notes.length : ''}</span></button></div>`;
+}
+function groupRowHtml(g) {
+  const [hue, icon] = groupLook(g.name), on = tagsAt.group === g.name, real = g.name !== NO_GROUP;
+  return `<div class="tg-row tg-row--g${on ? ' is-on' : ''}" style="--depth:${g.depth}"${real ? ` draggable="${!isPhone()}" data-drag-heading="${escapeAttr(g.name)}" data-drop-heading="${escapeAttr(g.name)}"` : ''}>
+    <button type="button" class="tg-go" data-tg-group="${escapeAttr(g.name)}"${on ? ' aria-current="true"' : ''}><span class="tg-sq" data-hue="${hue}"><i class="ph ${icon}" aria-hidden="true"></i></span><span class="tg-name">${escapeHtml(g.name)}</span><span class="tg-n">${isPhone() ? nTags(g.tags.filter(t => t.used).length) : g.notes.length}</span><i class="ph ph-caret-right tg-caret" aria-hidden="true"></i></button></div>`;
+}
+function tagNoteHtml(t, here) {
+  const line = rowSnippet(t);
+  return `<li><button type="button" class="tg-note" data-tg-note="${escapeAttr(t.id)}"><b>${escapeHtml(t.title || (t.content || '').replace(/\s+/g, ' ').slice(0, 90) || 'Untitled note')}</b>${line ? `<span class="tg-line">${escapeHtml(line)}</span>` : ''}
+    <span class="tg-foot"><span>${escapeHtml(listDate(t.created_at))}</span>${(t.topics || []).filter(x => tagNorm(x) !== here && tagNorm(x) !== 'pinned').slice(0, 3).map(x => tagLabelHtml(x, { small: true })).join('')}</span></button></li>`;
+}
+
+function drawTags(moved) {
+  const screen = main.querySelector('.tags-screen');
+  if (!screen) return;
+  const phone = isPhone(), m = tagsModel(), q = tagsFind.trim().toLowerCase();
+  // On a computer all three panels show, so something is always open.
+  if (!phone && !tagsAt.tag && !tagsAt.group && m.groups.length) tagsAt.group = m.groups[0].name;
+  const tag = tagsAt.tag && m.tags.get(tagsAt.tag), group = m.groups.find(g => g.name === tagsAt.group) || null;
+  const level = tagsAt.tag ? 'tag' : tagsAt.group ? 'group' : 'home';
+  screen.dataset.level = level;
+  screen.classList.toggle('is-finding', !!q);
+  const cols = ['.tg-groups', '.tg-tags', '.tg-notes'].map(s => screen.querySelector(s)), was = cols.map(c => c.scrollTop);
+  const name = tag ? tag.label : tagsAt.tag || '';
+
+  const icon = (act, ic, label, extra) => `<button type="button" class="tg-ib" data-tg="${act}" aria-label="${label}" title="${label}"${extra || ''}><i class="ph ${ic}" aria-hidden="true"></i></button>`;
+  const more = act => icon(act, 'ph-dots-three', 'More actions', ' aria-haspopup="true"');
+  screen.querySelector('.tg-back').innerHTML = !phone ? '' : `<button type="button" class="own-back o-btn o-btn--quiet o-btn--sm" data-tg="back"><i class="ph ph-caret-left" aria-hidden="true"></i> ${level === 'home' ? 'Notes' : level === 'group' || !group ? 'Tags' : escapeHtml(group.name)}</button>`;
+  screen.querySelector('.tg-title').innerHTML = !phone || level === 'home' ? `<h1 class="more-title">Tags</h1>${phone ? icon('sort', 'ph-sort-ascending', 'Sort tags', ' aria-haspopup="true"') + icon('new', 'ph-plus', 'New tag') : ''}`
+    : level === 'group' ? `<h1 class="more-title">${escapeHtml(tagsAt.group)}</h1>${tagsAt.group === NO_GROUP ? '' : more('group-menu')}${icon('new', 'ph-plus', 'New tag in this group')}`
+    : `<h1 class="more-title tg-big">${tagLabelHtml(name)}</h1>${more('tag-menu')}`;
+
+  const found = q ? m.shown.concat([...m.tags.values()].filter(t => !t.used && !t.hidden)).filter(t => t.label.toLowerCase().includes(q))
+    .sort((a, b) => b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q) || b.notes.length - a.notes.length) : [];
+  const foundHtml = () => `<div class="fam-p__head"><h2>Matching tags</h2><span>${found.length}</span></div>${found.map(t => tagRowHtml(t)).join('')}` +
+    (m.tags.has(q) ? '' : `<button type="button" class="tg-make" data-tg="make"><i class="ph ph-plus" aria-hidden="true"></i> Make “${escapeHtml(tagsFind.trim())}”</button>`);
+  const hiddenHtml = m.hidden || tagsShowHidden ? `<p class="tg-hidden"><i class="ph ph-eye-slash" aria-hidden="true"></i><span>${tagsShowHidden ? 'Hidden tags are showing' : m.hidden + ' hidden ' + (m.hidden === 1 ? 'tag' : 'tags')}</span><button type="button" data-tg="hidden">${tagsShowHidden ? 'Hide again' : 'Show'}</button></p>` : '';
+
+  let home;
+  if (!m.tags.size) home = '<p class="tg-none">No tags yet. New tag makes the first one.</p>';
+  else if (phone && q) home = foundHtml();
+  else if (phone && tagsSort !== 'group') home = `<div class="fam-p__head"><h2>${tagsSort === 'most' ? 'Most used' : 'A to Z'}</h2><span>${nTags(m.shown.length)}</span></div>` +
+    m.shown.slice().sort((a, b) => (tagsSort === 'most' ? b.notes.length - a.notes.length : 0) || a.label.localeCompare(b.label)).map(t => tagRowHtml(t)).join('') + hiddenHtml;
+  else home = (phone ? `<div class="tg-most"><h2>Used most</h2><div class="tl-set">${m.shown.slice().sort((a, b) => b.notes.length - a.notes.length).slice(0, 8).map(t => tagLabelHtml(t.label, { button: true, attrs: `data-tg-tag="${escapeAttr(t.norm)}"` })).join('')}</div></div>` : '')
+    + `<div class="fam-p__head" data-drop-top><h2>Groups</h2><span>${m.groups.filter(g => g.name !== NO_GROUP).length}</span></div>` + m.groups.map(groupRowHtml).join('') + hiddenHtml;
+  cols[0].innerHTML = home;
+
+  if (q && !phone) cols[1].innerHTML = foundHtml();
+  else if (group) {
+    const here = new Set(group.tags.map(t => t.norm)), used = group.tags.filter(t => t.used), idle = group.tags.filter(t => !t.used);
+    // A sub-tag sits under its tag, however deep; one whose parent is not listed stands alone.
+    const under = t => t.parent && t.parent !== t.norm && here.has(t.parent) && m.tags.get(t.parent).used ? t.parent : null;
+    const seen = new Set();
+    const rows = (p, d) => used.filter(t => under(t) === p && !seen.has(t.norm)).map(t => { seen.add(t.norm); return tagRowHtml(t, d) + rows(t.norm, 1); }).join('');
+    cols[1].innerHTML = (phone ? '' : `<div class="fam-p__head"><h2>${escapeHtml(group.name)}</h2>${group.name === NO_GROUP ? '' : more('group-menu')}</div>`)
+      + rows(null, 0) + used.filter(t => !seen.has(t.norm)).map(t => tagRowHtml(t)).join('')
+      + (!used.length ? '<p class="tg-none">None of its tags is on a note yet.</p>' : '')
+      + (idle.length ? `<details class="tg-idle"${used.length ? '' : ' open'}><summary>Not on your notes<span class="tg-n">${idle.length}</span></summary>${idle.map(t => tagRowHtml(t)).join('')}</details>` : '');
+  } else cols[1].innerHTML = '';
+
+  const notes = (tag ? tag.notes : group && !phone ? group.notes : []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const head = tagsAt.tag ? `<div class="fam-p__head"><h2>${phone ? nNotes(notes.length) : tagLabelHtml(name)}</h2>${phone ? '' : `<span class="tg-hn">${nNotes(notes.length)}</span>${more('tag-menu')}`}</div>`
+    : `<div class="fam-p__head"><h2>${group ? 'All of ' + escapeHtml(group.name) : ''}</h2><span>${nNotes(notes.length)}</span></div>`;
+  cols[2].innerHTML = !tagsAt.tag && !group ? '' : head + (notes.length ? `<ul class="tg-list">${notes.slice(0, tagsLimit).map(t => tagNoteHtml(t, tagsAt.tag)).join('')}</ul>` : `<p class="tg-none">${tagsAt.tag && !tag ? 'There is no tag called “' + escapeHtml(name) + '”.' : 'No notes under this tag.'}</p>`)
+    + (notes.length > tagsLimit ? `<button type="button" class="o-btn tg-more" data-tg="more-notes">Show ${Math.min(60, notes.length - tagsLimit)} more</button>` : '');
+  cols.forEach((c, i) => { c.scrollTop = i === 2 && moved ? 0 : was[i]; });
+}
+// The archive or its headings were read again, or a tag was hidden.
+function refreshTagsScreen() { if (main.querySelector('.tags-screen')) drawTags(); }
+
+main.addEventListener('click', e => {
+  const screen = e.target.closest('.tags-screen');
+  if (!screen) return;
+  const tg = e.target.closest('[data-tg-tag]'), gr = e.target.closest('[data-tg-group]'), nt = e.target.closest('[data-tg-note]'), act = e.target.closest('[data-tg]');
+  if (tg) { showTagsScreen(null, tg.dataset.tgTag); return; }
+  if (gr) { if (tagsFind) { tagsFind = ''; screen.querySelector('#tagsFind').value = ''; } showTagsScreen(gr.dataset.tgGroup); return; }
+  if (nt) {
+    const t = findThought(nt.dataset.tgNote), at = { ...tagsAt };
+    if (!t) return;
+    const label = at.tag ? (tagsModel().tags.get(at.tag) || {}).label || at.tag : at.group;
+    if (viewMode !== 'notes') setViewMode('notes');
+    noteReturn = { id: t.id, label: '← ' + label, go: () => showTagsScreen(at.tag ? null : at.group, at.tag) };
+    selectThought(t);
+    return;
+  }
+  if (!act) return;
+  const label = tagsAt.tag && (tagsModel().tags.get(tagsAt.tag) || {}).label;
+  ({
+    back: () => { const g = tagsAt.group; if (tagsAt.tag && g) showTagsScreen(g); else if (tagsAt.tag || g) showTagsScreen(); else { app.classList.remove('detail-open'); setViewMode('notes'); showEmptyState(); syncNav(); } },
+    new: () => openNewTag('', tagsAt.group && tagsAt.group !== NO_GROUP ? tagsAt.group : ''),
+    make: () => openNewTag(tagsFind.trim(), ''),
+    hidden: () => { tagsShowHidden = !tagsShowHidden; drawTags(); },
+    'more-notes': () => { tagsLimit += 60; drawTags(); },
+    sort: () => openTagMenu(act, [['group', 'ph-folders', 'By group'], ['most', 'ph-chart-bar-horizontal', 'Most used'], ['az', 'ph-sort-ascending', 'A to Z']].map(([k, ic, l]) => ({ icon: ic, label: l, on: tagsSort === k, go: () => { tagsSort = k; try { localStorage.setItem('ob.tagsSort', k); } catch (_) {} drawTags(); } }))),
+    'group-menu': () => openTagMenu(act, [{ icon: 'ph-pencil-simple', label: 'Rename or move', go: () => openTagPlaceDialog('heading', tagsAt.group) }, { icon: 'ph-plus', label: 'New tag in this group', go: () => openNewTag('', tagsAt.group) }]),
+    'tag-menu': () => { if (!label) return; const n = tagsAt.tag, off = hiddenTopics.has(n); openTagMenu(act, [
+      { icon: 'ph-pencil-simple', label: 'Rename', go: () => openRenameTag(label) },
+      { icon: 'ph-folder-simple', label: 'Move to a group', go: () => openTagPlaceDialog('tag', label) },
+      { icon: 'ph-arrow-elbow-down-right', label: 'Put under a tag', go: () => openTagPlaceDialog('tag', label, 'tpParent') },
+      { icon: off ? 'ph-eye' : 'ph-eye-slash', label: off ? 'Show its notes' : 'Hide its notes', go: () => { setTopicsHidden([n], !off); refreshTagsScreen(); railToast(off ? 'Its notes are back in Notes' : 'Its notes are hidden from Notes'); } },
+      { icon: 'ph-funnel-simple', label: 'Show in Notes', go: () => { app.classList.remove('detail-open'); if (viewMode !== 'notes') setViewMode('notes'); filterToSingleValue(activeTopics, n); syncNav(); } },
+      { icon: 'ph-trash', label: 'Delete tag', danger: true, go: () => openDeleteTag(label) }]); },
+  })[act.dataset.tg]();
+});
+
+// ---------- The see-through menu, sheet and boxes the tags use ----------
+// One at a time, on the body: under what was pressed on a computer, a sheet
+// from the bottom on a phone. Escape or a press outside closes it.
+let tagPopClose = null;
+function openTagPop(anchor, cls, html, o = {}) {
+  if (tagPopClose) tagPopClose();
+  const wrap = document.createElement('div');
+  wrap.className = 'tg-wrap fam ' + cls;
+  wrap.innerHTML = `<div class="tg-pop" role="${o.role || 'dialog'}"${o.role ? '' : ' aria-modal="true"'} aria-label="${escapeAttr(o.label || '')}">${html}</div>`;
+  document.body.appendChild(wrap);
+  const pop = wrap.firstElementChild;
+  const place = () => {
+    if (!anchor || !anchor.isConnected || (isPhone() && !cls.includes('is-menu'))) { pop.style.left = pop.style.top = ''; return; }
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(12, Math.min(innerWidth - w - 12, o.right ? r.right - w : r.left)) + 'px';
+    pop.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.bottom + 8)) + 'px';
+  };
+  let closed = false;
+  const close = quiet => {
+    if (closed) return; closed = true; tagPopClose = null;
+    wrap.remove(); document.removeEventListener('keydown', key, true); removeEventListener('resize', place);
+    if (o.onClose && quiet !== true) o.onClose();
+    if (anchor && anchor.isConnected && quiet !== true) anchor.focus({ preventScroll: true });
+  };
+  const key = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    if (e.key === 'Tab') {
+      const f = [...pop.querySelectorAll('button, input, select')].filter(x => !x.disabled && x.offsetWidth);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  document.addEventListener('keydown', key, true);
+  addEventListener('resize', place);
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  tagPopClose = close;
+  place();
+  return { wrap, pop, close, place };
+}
+function openTagMenu(anchor, items) {
+  const { pop, close } = openTagPop(anchor, 'is-menu', items.map((x, i) => `<button type="button" role="menuitem" data-i="${i}" class="${x.danger ? 'is-danger' : ''}${x.on ? ' is-on' : ''}"${x.on ? ' aria-current="true"' : ''}><i class="ph ${x.icon}" aria-hidden="true"></i>${escapeHtml(x.label)}</button>`).join(''), { role: 'menu', right: true, label: 'Actions' });
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { close(); items[b.dataset.i].go(); } });
+  pop.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const f = [...pop.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+    f[(i + (e.key === 'ArrowDown' ? 1 : f.length - 1)) % f.length].focus();
+  });
+  pop.querySelector('button').focus({ preventScroll: true });
+}
+// A box with fields and one button. save() returns what to say afterwards, or
+// throws with what is wrong, which stays on show with nothing lost.
+function openTagBox(o) {
+  const { pop, close } = openTagPop(null, 'is-box' + (o.cls ? ' ' + o.cls : ''), `<form><div class="tg-bar"><button type="button" class="tg-text" data-x>Cancel</button><h2>${o.title}</h2></div>${o.html}<p class="tg-status" role="status"></p><button type="submit" class="o-btn ${o.danger ? 'tg-danger' : 'o-btn--primary'} tg-save">${o.button}</button></form>`, { label: o.title });
+  const form = pop.querySelector('form'), say = form.querySelector('.tg-status'), go = form.querySelector('[type=submit]');
+  form.querySelector('[data-x]').addEventListener('click', () => close());
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    go.disabled = true; say.textContent = o.busy || 'Saving…';
+    try { const said = await o.save(form); close(true); if (said) railToast(said); }
+    catch (err) { say.textContent = err.message; go.disabled = false; }
+  });
+  if (o.wire) o.wire(form);
+  const first = form.querySelector('input'); if (first) { first.focus(); first.select(); } else go.focus();
+}
+
+const TAG_DRAWING = `<svg class="tg-art" viewBox="0 0 120 96" aria-hidden="true"><g transform="rotate(-9 60 48)"><path d="M26 30h48a10 10 0 0 1 7.6 3.5l17 19.8a7 7 0 0 1 0 9.1l-17 19.8A10 10 0 0 1 74 85.700H26a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" transform="translate(-2 -14)" fill="var(--hue-ochre)"/><path d="M26 30h48a10 10 0 0 1 7.600 3.500l17 19.800a7 7 0 0 1 0 9.100l-17 19.800A10 10 0 0 1 74 85.700H26a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" transform="translate(8 -6)" fill="var(--teal)"/><circle cx="92" cy="52" r="5.500" fill="var(--paper)"/><path d="M36 44h30M36 56h20" stroke="var(--paper)" stroke-width="5" stroke-linecap="round" opacity=".85"/></g></svg>`;
+const cleanTagName = x => String(x || '').replace(/^[#\s]+/, '').replace(/\s+/g, ' ').trim();
+function checkTagName(name, from) {
+  if (!name) throw new Error('Give the tag a name.');
+  if (name.length > 60) throw new Error('That is long for a tag. Keep it under 60 letters.');
+  if (name.includes(',')) throw new Error('A tag can’t have a comma in it.');
+  const had = tagsModel().tags.get(tagNorm(name));
+  if (had && tagNorm(name) !== tagNorm(from)) throw new Error('There is already a tag called ' + had.label + '.');
+}
+function openNewTag(name, group, then) {
+  const heads = allHeadingNames();
+  openTagBox({
+    title: 'New tag', button: 'Save tag', cls: 'is-new',
+    html: `${TAG_DRAWING}<label for="ntName">Name</label><input id="ntName" value="${escapeAttr(name || '')}" autocomplete="off" maxlength="80">
+      <label for="ntGroup">Group</label><select id="ntGroup"><option value="">Choose a group…</option>${heads.map(h => `<option${h === group ? ' selected' : ''}>${escapeHtml(h)}</option>`).join('')}<option value="__new">New group…</option></select>
+      <input id="ntNew" placeholder="Name of the new group" aria-label="Name of the new group" autocomplete="off" hidden>
+      <p class="tg-lb">It will look like this</p><div class="tg-see"></div>`,
+    wire: f => {
+      const n = f.querySelector('#ntName'), g = f.querySelector('#ntGroup'), h = f.querySelector('#ntNew');
+      const see = () => { h.hidden = g.value !== '__new'; f.querySelector('.tg-see').innerHTML = `<span class="tl" data-hue="${groupLook(g.value === '__new' ? h.value : g.value)[0]}"><span>${escapeHtml(cleanTagName(n.value) || 'Your tag')}</span></span>`; };
+      f.addEventListener('input', see); g.addEventListener('change', () => { see(); if (!h.hidden) h.focus(); }); see();
+    },
+    save: async f => {
+      const label = cleanTagName(f.querySelector('#ntName').value), gv = f.querySelector('#ntGroup').value;
+      const heading = gv === '__new' ? cleanTagName(f.querySelector('#ntNew').value) : gv;
+      checkTagName(label);
+      if (!heading) throw new Error('Choose a group.');
+      await tagPlaceCall('move_tag', { topic: label, heading });
+      await loadTopicHeadings();
+      if (then) then(label); else showTagsScreen(null, label);
+      return 'Tag saved';
+    },
+  });
+}
+// The notes in hand take the change straight away, rather than reading the
+// whole archive again.
+function retag(from, to) {
+  const seen = new Set();
+  [allThoughts, (displayed && displayed.baseResults) || []].forEach(list => list.forEach(t => {
+    if (seen.has(t)) return; seen.add(t);
+    if (!(t.topics || []).some(x => tagNorm(x) === from)) return;
+    t.topics = t.topics.map(x => tagNorm(x) === from ? to : x).filter(Boolean);
+    t._haystack = undefined;
+  }));
+  activeTopics.delete(from);
+}
+function openRenameTag(label) {
+  openTagBox({
+    title: 'Rename tag', button: 'Save',
+    html: `<label for="rtName">Name</label><input id="rtName" value="${escapeAttr(label)}" autocomplete="off" maxlength="80"><p class="tg-hint">It changes on every note that has it. Anything filed under the old name later gets the new one.</p>`,
+    save: async f => {
+      const to = cleanTagName(f.querySelector('#rtName').value);
+      if (to === label) return '';
+      checkTagName(to, label);
+      const said = await tagPlaceCall('rename_tag', { topic: label, rename_to: to });
+      retag(tagNorm(label), to);
+      await loadTopicHeadings();
+      showTagsScreen(null, to);
+      return said;
+    },
+  });
+}
+function openDeleteTag(label) {
+  const norm = tagNorm(label), n = allThoughts.filter(t => (t.topics || []).some(x => tagNorm(x) === norm)).length;
+  openTagBox({
+    title: 'Delete this tag?', button: 'Delete tag', danger: true, busy: 'Deleting…',
+    html: `<p class="tg-see">${tagLabelHtml(label)}</p><p class="tg-hint">${n ? 'It comes off ' + nNotes(n) + '. The notes themselves stay.' : 'None of your notes has it.'}</p>`,
+    save: async () => {
+      const group = tagGroup(norm);
+      const said = await tagPlaceCall('delete_tag', { topic: label });
+      retag(norm, null);
+      hiddenTopics.delete(norm); saveHiddenTopics();
+      await loadTopicHeadings();
+      showTagsScreen(group);
+      return said;
+    },
+  });
+}
+
+// ---------- Add tags to a note ----------
+// Solid is on the note, pale is not yet. Every way out keeps what was chosen;
+// Undo in the line that follows puts it back.
+function suggestTags(t, have) {
+  const m = tagsModel(), score = new Map();
+  const add = (n, s) => { if (!have.has(n) && m.tags.has(n) && !hiddenTopics.has(n)) score.set(n, (score.get(n) || 0) + s); };
+  // Tags named in the note, then those on the notes it is linked to.
+  const text = ' ' + [t.title, t.content].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+  m.shown.forEach(x => { const w = x.norm.replace(/[^a-z0-9]+/g, ' ').trim(); if (w.length > 2 && text.includes(' ' + w + ' ')) add(x.norm, 3); });
+  (t.linked_thought_ids || []).forEach(id => { const o = findThought(id); if (o) new Set((o.topics || []).map(tagNorm)).forEach(n => add(n, 1)); });
+  return [...score].sort((a, b) => b[1] - a[1] || m.tags.get(b[0]).notes.length - m.tags.get(a[0]).notes.length).slice(0, 6).map(([n]) => m.tags.get(n).label);
+}
+function openTagPicker(t, anchor) {
+  const before = (t.topics || []).slice();
+  let on = before.slice(), all = false, hi = 0;
+  const m = tagsModel(), has = () => new Set(on.map(tagNorm));
+  const suggested = suggestTags(t, has());
+  const lately = [];
+  noteThoughts().slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).some(x => {
+    (x.topics || []).forEach(l => { const n = tagNorm(l); if (n && n !== 'pinned' && !hiddenTopics.has(n) && !has().has(n) && !lately.some(y => tagNorm(y) === n) && !suggested.some(y => tagNorm(y) === n)) lately.push(l.trim()); });
+    return lately.length > 12;
+  });
+  const { pop, close, place } = openTagPop(anchor, 'is-pick', `<div class="tg-bar"><h2>Add tags</h2><button type="button" class="tg-text" data-done>Done</button></div>
+    <div class="tg-field"><span class="tg-on"></span><input type="text" id="tagPick" autocomplete="off" autocapitalize="none" enterkeyhint="done" placeholder="Find or make a tag" aria-label="Find or make a tag"></div><div class="tg-offer"></div>`,
+    { label: 'Add tags', onClose: () => saveNoteTags(t, before, on) });
+  const input = pop.querySelector('#tagPick'), offer = pop.querySelector('.tg-offer');
+  const pale = l => tagLabelHtml(l, { button: true, off: !has().has(tagNorm(l)), attrs: `data-pick="${escapeAttr(l)}" aria-pressed="${has().has(tagNorm(l))}"` });
+  const matches = q => [...m.tags.values()].filter(x => !has().has(x.norm) && x.label.toLowerCase().includes(q))
+    .sort((a, b) => b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q) || b.notes.length - a.notes.length).slice(0, 7);
+  const paint = () => {
+    pop.querySelector('.tg-on').innerHTML = on.map((l, i) => tagLabelHtml(l, { after: `<button type="button" class="tl-x" data-off="${i}" aria-label="Take off ${escapeAttr(l)}">×</button>` })).join('');
+    const q = input.value.trim().toLowerCase();
+    if (q) {
+      const list = matches(q), known = m.tags.has(tagNorm(cleanTagName(q)));
+      hi = Math.max(0, Math.min(hi, list.length - (known ? 1 : 0)));
+      offer.innerHTML = (list.length ? '<p class="tg-lb">Matching tags</p>' : '') + list.map((x, i) => `<button type="button" class="tg-opt${i === hi ? ' is-hi' : ''}" data-pick="${escapeAttr(x.label)}">${tagLabelHtml(x.label)}<span class="tg-n">${escapeHtml(x.group)}</span></button>`).join('')
+        + (known ? '' : `<button type="button" class="tg-opt tg-make${hi === list.length ? ' is-hi' : ''}" data-pick-new><i class="ph ph-plus" aria-hidden="true"></i> Make “${escapeHtml(cleanTagName(input.value))}”</button>`);
+    } else if (all) {
+      offer.innerHTML = m.groups.filter(g => g.tags.length).map(g => `<p class="tg-lb">${escapeHtml(g.name)}</p><div class="tl-set">${g.tags.map(x => pale(x.label)).join('')}</div>`).join('');
+    } else {
+      offer.innerHTML = (suggested.length ? `<p class="tg-lb">Suggested for this note</p><div class="tl-set">${suggested.map(pale).join('')}</div>` : '')
+        + (lately.length ? `<p class="tg-lb">Used lately</p><div class="tl-set">${lately.slice(0, 10).map(pale).join('')}</div>` : '')
+        + '<button type="button" class="tg-opt tg-make" data-all><i class="ph ph-list" aria-hidden="true"></i> See all tags</button>';
+    }
+    place();
+  };
+  const toggle = l => { l = cleanTagName(l); const n = tagNorm(l); if (!n) return; if (has().has(n)) on = on.filter(x => tagNorm(x) !== n); else on.push(l); input.value = ''; hi = 0; paint(); };
+  const make = () => { const l = cleanTagName(input.value).replace(/,/g, ''); if (l) toggle(l); };
+  input.addEventListener('input', () => { hi = 0; paint(); });
+  input.addEventListener('keydown', e => {
+    const opts = offer.querySelectorAll('.tg-opt');
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      if (!input.value.trim()) { if (e.key === 'Enter') close(); return; }
+      const o = opts[hi]; if (o && o.dataset.pick) toggle(o.dataset.pick); else make();
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && input.value.trim()) { e.preventDefault(); hi = Math.max(0, Math.min(opts.length - 1, hi + (e.key === 'ArrowDown' ? 1 : -1))); paint(); }
+    else if (e.key === 'Backspace' && !input.value && on.length) { on.pop(); paint(); }
+  });
+  pop.addEventListener('click', e => {
+    if (e.target.closest('[data-done]')) { if (input.value.trim()) { const q = tagNorm(cleanTagName(input.value)), x = m.tags.get(q); if (x && !has().has(q)) on.push(x.label); } close(); return; }
+    const off = e.target.closest('[data-off]'), pick = e.target.closest('[data-pick]');
+    if (off) { on.splice(+off.dataset.off, 1); paint(); }
+    else if (pick) toggle(pick.dataset.pick);
+    else if (e.target.closest('[data-pick-new]')) make();
+    else if (e.target.closest('[data-all]')) { all = true; paint(); }
+    else return;
+    if (!isPhone()) input.focus();
+  });
+  paint();
+  // On a phone the keyboard would cover the choices, so it waits to be asked for.
+  if (!isPhone()) input.focus(); else pop.querySelector('[data-done]').focus({ preventScroll: true });
+}
+async function saveNoteTags(t, before, after, undone) {
+  if (before.length === after.length && before.every((x, i) => x === after[i])) return;
+  const put = topics => {
+    [findThought(t.id), t].forEach(x => { if (x) { x.topics = topics.slice(); x._haystack = undefined; } });
+    try { applyFilters(); } catch (_) {}
+    if (selectedIndex === t.id && !editingId && document.getElementById('noteCard')) selectThought(findThought(t.id) || t);
+    refreshTagsScreen();
+  };
+  put(after);
+  try { await tagPlaceCall('update_thought', { id: t.id, topics: after }); }   // throws on a refusal; callTool does not
+  catch (err) { put(before); railToast('Not saved: ' + err.message); return; }
+  if (undone) { railToast('Put back'); return; }
+  const more = after.filter(x => !before.includes(x)).length, less = before.filter(x => !after.includes(x)).length;
+  railToast(more && !less ? (more === 1 ? 'Tag added' : 'Tags added') : less && !more ? (less === 1 ? 'Tag taken off' : 'Tags taken off') : 'Tags changed',
+    { label: 'Undo', go: () => saveNoteTags(t, after, before, true) });
+}
+const noteTagsHtml = t => `<div class="note-tags" id="noteTags">${(t.topics || []).filter(x => tagNorm(x) !== 'pinned').map(x => tagLabelHtml(x, { button: true, attrs: `data-tag-page="${escapeAttr(x)}" title="See every note under ${escapeAttr(x)}"` })).join('')}<button type="button" class="tl tl--off tl-add" id="noteTagAdd"><i class="ph ph-plus" aria-hidden="true"></i><span>Add tags</span></button></div>`;
+main.addEventListener('click', e => {
+  const page = e.target.closest('[data-tag-page]');
+  if (page) { showTagsScreen(null, page.dataset.tagPage); return; }
+  if (e.target.closest('#noteTagAdd')) { const t = findThought(selectedIndex) || ((displayed && displayed.baseResults) || []).find(x => x.id === selectedIndex); if (t) openTagPicker(t, e.target.closest('#noteTagAdd')); }
+});
+document.getElementById('tagsBtn').addEventListener('click', () => showTagsScreen());
 </script>
 
 </body>

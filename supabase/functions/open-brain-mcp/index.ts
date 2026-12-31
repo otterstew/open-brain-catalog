@@ -3821,6 +3821,37 @@ function buildServer(): McpServer {
     },
   );
 
+  // Rename or delete a tag (31 Dec 2026), for the catalog's Tags page. Each is
+  // one database function, so a tag changes everywhere or nowhere.
+  server.registerTool(
+    "rename_tag",
+    {
+      title: "Rename a Tag",
+      description: "Rename a tag on every note that has it, keeping its group, the tags under it and whether it is hidden. The old name folds into the new one from then on. Refused if the new name is already a tag, or the app depends on the old one.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: true, idempotentHint: false },
+      inputSchema: { topic: z.string().describe("The tag as it is now"), rename_to: z.string().describe("Its new name") },
+    },
+    async ({ topic, rename_to }) => {
+      const { data, error } = await supabase.rpc("rename_tag", { p_from: topic, p_to: rename_to });
+      if (error) return { ...tagPlaceText(error.message), isError: true };
+      return tagPlaceText(`Renamed to ${data.to}, on ${data.notes} note${data.notes === 1 ? "" : "s"}`);
+    },
+  );
+  server.registerTool(
+    "delete_tag",
+    {
+      title: "Delete a Tag",
+      description: "Take a tag off every note and off its group. The notes stay; tags under it move up. Ask the user before calling this. Refused for tags the app depends on.",
+      annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: true, idempotentHint: false },
+      inputSchema: { topic: z.string().describe("The tag to delete") },
+    },
+    async ({ topic }) => {
+      const { data, error } = await supabase.rpc("delete_tag", { p_tag: topic });
+      if (error) return { ...tagPlaceText(error.message), isError: true };
+      return tagPlaceText(`Tag deleted, off ${data.notes} note${data.notes === 1 ? "" : "s"}`);
+    },
+  );
+
   server.registerTool(
     "update_list_item",
     {
